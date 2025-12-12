@@ -3,7 +3,7 @@
   "version": 1,
   "newProjectRoot": "projects",
   "projects": {
-    "UPMS": {
+    "Learnify": {
       "projectType": "application",
       "schematics": {
         "@schematics/angular:component": {
@@ -27,8 +27,14 @@
               }
             ],
             "styles": [
-              "src/styles.scss"
+              "src/styles.scss",
+              "node_modules/bootstrap/dist/css/bootstrap.min.css",      
+  "node_modules/bootstrap-icons/font/bootstrap-icons.css"
             ],
+
+            "scripts": [
+  "node_modules/bootstrap/dist/js/bootstrap.bundle.min.js"   
+],
             "server": "src/main.server.ts",
             "outputMode": "server",
             "ssr": {
@@ -63,10 +69,10 @@
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "UPMS:build:production"
+              "buildTarget": "Learnify:build:production"
             },
             "development": {
-              "buildTarget": "UPMS:build:development"
+              "buildTarget": "Learnify:build:development"
             }
           },
           "defaultConfiguration": "development"
