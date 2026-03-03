@@ -1,0 +1,174 @@
+@use '../../styles/auth-form' as *;
+
+:host {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+background: linear-gradient(135deg, #000428, #004e92);
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: cover;
+    min-height: 100vh;
+    z-index: 1;
+    position: relative;
+    overflow: hidden;
+}
+
+
+.form-box.Login {
+  left: 0;
+  padding: 0 40px;
+    background-color: var(--background-color) ;
+
+}
+
+.form-box.Login .animation {
+  transform: translateX(-120%);
+  opacity: 0;
+  filter: blur(10px);
+  transition: 0.7s ease-in-out;
+transition-delay: calc(0.03s * var(--S));
+
+
+}
+
+
+.btn::before {
+  content: '';
+  position: absolute;
+  height: 300%;
+  width: 100%;
+  background: linear-gradient(var(--secound-color), var(--main-color), var(--secound-color), var(--main-color));
+  top: -100%;
+  left: 0;
+  z-index: -1;
+  transition: 0.5s;
+}
+
+.btn:hover:before {
+  top: 0;
+}
+
+
+.container.loaded .form-box.Login .animation {
+  transform: translateX(0%);
+  opacity: 1;
+  filter: blur(0px);
+}
+
+.container.exit .form-box.Login .animation {
+  transform: translateX(-120%);
+  opacity: 0;
+  filter: blur(10px);
+  transition: 0.5s ease;
+  transition-delay: 0s;
+}
+
+.info-content.Login {
+  right: 0;
+  transform: translateX(100%);
+  transition: 1.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+.info-content::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.45);
+  z-index: -1;
+}
+
+
+
+.container.shape-loaded .info-content.Login {
+  transform: translateX(0%);
+}
+
+.info-content.Login .animation {
+  transform: translateX(120%);
+  opacity: 0;
+  filter: blur(10px);
+  transition: 0.7s ease-in-out;
+transition-delay: calc(0.03s * var(--S));}
+
+
+.container.loaded .info-content.Login .animation {
+  transform: translateX(0%);
+  opacity: 1;
+  filter: blur(0px);
+}
+
+.container.exit .info-content.Login .animation {
+  transform: translateX(120%);
+  opacity: 0;
+  filter: blur(10px);
+  transition: 0.5s ease;
+  transition-delay: 0s;
+}
+ h5{
+  color: var(--color);
+  text-align: center;
+      margin : 15px 0 15px 0;
+      font-size: 15px;
+
+}
+
+h5::before{
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 35%;
+  height: 5%;
+  background-color: var(--secound-color);
+}
+h5::after{
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: 0;
+  width: 35%;
+  height: 5%;
+  background-color: var(--secound-color);
+}
+
+
+.form-box.Login .text-forget{
+  display: flex;
+  justify-content: space-between;
+  
+}
+
+.form-box.Login .text-forget a , label { 
+  color: var(--color);
+  margin-top: 10px;
+  font-size: 12px;
+
+}
+.form-box.Login .text-forget input[type="checkbox"] {
+width: 20px;
+height: 20px;
+border: 1px solid var(--secound-color);
+background-color: transparent;
+cursor: pointer;
+color-scheme: light;
+accent-color: var(--secound-color);
+
+
+
+}
+
+.form-box.Login .regi-link a  {
+  display: block;
+  border: 1px solid var(--main-color);
+  width: 100%;
+  height: 50%;
+  padding:10px;
+  border-radius: 10px;
+
+}
+

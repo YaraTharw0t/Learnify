@@ -1,1 +1,41 @@
-<p>register works!</p>
+<div class="container" #container>
+
+  <div class="info-content Register">
+      <h2 class="animation" [style]="'--li:17; --S:0'">WELCOME!</h2>
+      <p class="animation" [style]="'--li:18; --S:1'">We're delighted to have you here. If you need any assistance, feel free to reach out.</p>
+  </div>
+
+  <div class="form-box Register">
+    <h2 class="animation" [style]="'--li:17; --S:0'">Activate Account</h2>
+        <p class="animation" [style]="'--li:17; --S:1'">Access your account to continue using university services.</p>
+
+    <form (ngSubmit)="onRegister()">
+      <div class="input-box animation" [style]="'--li:19; --S:2'">
+        <input type="text" [(ngModel)]="Code" name="Code" required />
+        <label>Code</label>
+<i class="bi bi-code-slash"></i>
+      </div>
+      <div class="input-box animation" [style]="'--li:20; --S:3'">
+        <input
+          [(ngModel)]="Password"
+          name="password"
+          [type]="showpass ? 'text' : 'password'"
+          required
+        />
+        <label>Password</label>
+        <i
+          [ngClass]="showpass ? 'bi bi-eye' : 'bi bi-eye-slash'"
+          (click)="showpass = !showpass"
+        ></i>
+      </div>
+      <div class="input-box animation" [style]="'--li:21; --S:4'">
+        <button class="btn" type="submit">Activate Account</button>
+      </div>
+      <div class="regi-link animation" [style]="'--li:22; --S:5'">
+        <p>Already have an account? <br />
+          <a (click)="goToLogin()">Sign In</a>
+        </p>
+      </div>
+    </form>
+  </div>
+</div>

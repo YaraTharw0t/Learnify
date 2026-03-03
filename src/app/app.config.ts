@@ -8,11 +8,13 @@ import { provideClientHydration, withEventReplay } from '@angular/platform-brows
 import { env } from '../enviroment/env';
 import { provideHttpClient, withFetch } from '@angular/common/http';
 
+
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideZonelessChangeDetection(),
-    provideRouter(routes), provideClientHydration(withEventReplay()),
+    provideRouter(routes),
+provideClientHydration(withEventReplay()),
     provideHttpClient(withFetch()),
     {
       
@@ -24,5 +26,6 @@ export const appConfig: ApplicationConfig = {
                 preset: Aura
             }
         })
+        ,
   ]
 };
