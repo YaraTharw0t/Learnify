@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { Auth } from './auth';
+import { Mainlayout } from './mainlayout';
 
-describe('Auth', () => {
-  let component: Auth;
-  let fixture: ComponentFixture<Auth>;
+describe('Mainlayout', () => {
+  let component: Mainlayout;
+  let fixture: ComponentFixture<Mainlayout>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [Auth]
+      imports: [Mainlayout]
     })
     .compileComponents();
 
-    fixture = TestBed.createComponent(Auth);
+    fixture = TestBed.createComponent(Mainlayout);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

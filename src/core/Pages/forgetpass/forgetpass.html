@@ -1,1 +1,38 @@
-<p>forgetpass works!</p>
+<section>
+  <div class="container" #container>
+    <div class="form-box forgetpass">
+      <h2 class="animation" [style]="'--D:0; --S:21'">Reset Password</h2>
+      <p class="animation" [style]="'--D:1; --S:22'">Enter your University ID or Email to receive an OTP code.</p>
+
+      <form [formGroup]="Forgetpass" >
+        <div class="input-box animation" [style]="'--D:2; --S:23'">
+          <input type="text" formControlName="username" 
+                 [ngClass]="{'is-invalid-input': Forgetpass.get('username')?.touched && Forgetpass.get('username')?.invalid}"
+                 required />
+          <label>ID or University Email</label>       
+          <i class="bi bi-person"></i>
+        </div>
+        
+        <app-err-msg [control]="Forgetpass.get('username')" [message]="requiredIdOrEmail"></app-err-msg>
+
+        <div class="input-box animation" [style]="'--D:4; --S:25'">
+        <button class="btn" type="submit">sent code </button>
+        </div>
+
+        @if (errorMessage) {
+          <app-err-msg [message]="errorMessage"></app-err-msg>
+        }
+       
+
+        <div class="regi-link animation" [style]="'--D:7; --S:28'">
+          <p>Remembered your password? <a routerLink="/login" >Sign In</a></p>
+        </div>
+      </form>
+    </div>
+
+    <div class="info-content forgetpass">
+      <h2 class="animation" [style]="'--D:0; --S:20'">Reset Your Access</h2>
+      <p class="animation" [style]="'--D:1; --S:21'">We'll help you get back to your account quickly and securely.</p>
+    </div>
+  </div>
+</section>

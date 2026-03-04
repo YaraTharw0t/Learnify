@@ -1,0 +1,19 @@
+.btn{
+ transition: 
+    background-color 0.3s ease,
+    color 0.3s ease,
+    transform 0.2s ease;
+}
+
+
+.active-router{
+  background-color: blue !important;
+  color: #fff !important;
+  transform: translateY(-5px);
+}
+
+:host{
+  position: relative;
+  z-index: 10;
+}
+

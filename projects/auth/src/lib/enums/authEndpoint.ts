@@ -1,7 +1,7 @@
 
 export class AuthEndpoint {
-    static LOGIN =``
-    static SIGNUP  =``
+    static LOGIN =`/api/v1/auth/login`
+    static ActivateAccount  =`/api/v1/auth/activate`
     static CHANGEPASSWORD  =``
     static DELETEACCOUNT  =``
     static EDITPROFILE  =``

@@ -4,16 +4,24 @@
   <div class="form-box Login">
     <h2 class="animation" [style]="'--D:0; --S:21'">Login</h2>
     <p class="animation" [style]="'--D:1; --S:22'">Access your account to continue using university services.</p>
-    <form (ngSubmit)="onLogin()">
+    <form [formGroup]="LoginForm" (ngSubmit)="onLogin()">
       <div class="input-box animation" [style]="'--D:2; --S:23'">
-        <input type="text" [(ngModel)]="university_id" name="university_id" required />
-        <label>University ID</label>
-        <i class="bi bi-person"></i>
+        <input type="text" 
+        formControlName="username" 
+          [ngClass]="{'is-invalid-input': LoginForm.get('username')?.touched && LoginForm.get('username')?.invalid}"
+        name="university_id" required />
+<label> ID or University Email </label>       
+ <i class="bi bi-person"></i>
       </div>
+<app-err-msg 
+          [control]="LoginForm.get('username')" 
+          [message]="requiredIdOrEmail">
+        </app-err-msg>
       <div class="input-box animation" [style]="'--D:3; --S:24'">
         <input
-          [(ngModel)]="Password"
           name="password"
+          formControlName="password" 
+          [ngClass]="{'is-invalid-input': LoginForm.get('password')?.touched && LoginForm.get('password')?.invalid}"
           [type]="showpass ? 'text' : 'password'"
           required
         />
@@ -23,6 +31,10 @@
           (click)="showpass = !showpass"
         ></i>
       </div>
+      <app-err-msg 
+          [control]="LoginForm.get('password')" 
+          [message]="requiredPassword">
+        </app-err-msg>
       <div class="text-forget animation"  [style]="'--D:4; --S:25'">
         <div class="d-flex align-items-center gap-2"> 
           <input type="checkbox" id="yes">

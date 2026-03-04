@@ -1,4 +1,4 @@
-import { BASE_URL } from './../../projects/auth/src/lib/baseurl';
+import { BASE_URL } from 'auth';
 import { ApplicationConfig, provideBrowserGlobalErrorListeners, provideZonelessChangeDetection } from '@angular/core';
 import { provideRouter } from '@angular/router';
 import { providePrimeNG } from 'primeng/config';
@@ -16,11 +16,10 @@ export const appConfig: ApplicationConfig = {
     provideRouter(routes),
 provideClientHydration(withEventReplay()),
     provideHttpClient(withFetch()),
-    {
-      
-      provide :BASE_URL,
-      useValue :env.apiUrl
-    },
+   {
+  provide: BASE_URL, 
+  useValue: env.apiUrl 
+},
      providePrimeNG({
             theme: {
                 preset: Aura

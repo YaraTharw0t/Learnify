@@ -21,6 +21,27 @@ export const routes: Routes = [
         {
             path:'forgetpass', loadComponent:()=>import('../core/Pages/forgetpass/forgetpass').then(c=>c.Forgetpass),title:'forgetpass'
         }
-    ] }
+    ] },
+
+    
+{path: '', loadComponent:()=>import('../features/layouts/mainlayout/mainlayout').then(c=>c.Mainlayout),
+    children:[
+        {path:'', redirectTo:'login' , pathMatch :'full'},
+
+        {
+            path:'home', loadComponent:()=>import('../features/pages/home/home').then(c=>c.Home),title:'home',
+        }
+        ,
+        // {
+        //     path:'ActivateAccount', loadComponent:()=>import('../core/Pages/register/register').then(c=>c.Register),title:'Activate Account',
+
+        // }
+        // ,
+        // {
+        //     path:'forgetpass', loadComponent:()=>import('../core/Pages/forgetpass/forgetpass').then(c=>c.Forgetpass),title:'forgetpass'
+        // }
+    ] },
+
+    
 
 ]

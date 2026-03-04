@@ -1,14 +1,17 @@
+import {  AuthResponse,AuthService} from 'auth';;
 import { CommonModule, isPlatformBrowser } from '@angular/common';
-import { AfterViewInit, Component, effect, ElementRef, inject, OnInit, PLATFORM_ID } from '@angular/core';
+import { AfterViewInit, Component,  ElementRef, inject, OnInit, PLATFORM_ID } from '@angular/core';
 import { NavigationEnd, Router, RouterLink } from "@angular/router";
-import { FormsModule } from "@angular/forms";
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from "@angular/forms";
 import { filter } from 'rxjs';
+import {  Password_Pattern } from '../../constants/regex-constants';
+import { ErrMsg } from '../../../shared/err-msg/err-msg';
 
 
 
 @Component({
   selector: 'app-login',
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule,ReactiveFormsModule, RouterLink,ErrMsg],
   templateUrl: './login.html',
   styleUrls: 
   [
@@ -23,36 +26,18 @@ export class Login implements OnInit , AfterViewInit {
 
   private el = inject(ElementRef)
   private router = inject(Router)
-  // private animationServices = inject(AnimationServices)
+  private authservice = inject(AuthService)
+  private platformId = inject(PLATFORM_ID); // بنعرف المنصة اللي شغالين عليها
+   showpass =false
 
-    private platformId = inject(PLATFORM_ID)
-  
-   private navigateHandler = (event: any) => {
-  const route = event.detail.route
-  console.log('route', route)
-  if (route !== '/login') {
-    this.exitAnimation(route)
-  }
-}
+ errorMessage: string = '';
 
+  requiredIdOrEmail: string = 'Please enter your Student ID or Email';
+  requiredPassword: string = 'Please enter your password';
+
+ // for animation in angular 
   ngOnInit() {
 
-
-//     if( isPlatformBrowser(this.platformId)){
-//  window.addEventListener('auth-navigate',(event:any)=>{
-//       const route = event.detail.route
-//         console.log('route', route)
-//       if (route !== '/login'){
-//       this.exitAnimation(route)
-
-//     }
-//     })
-//     }
-
-   
- if(isPlatformBrowser(this.platformId)){
-    window.addEventListener('auth-navigate', this.navigateHandler)
-  }
 
 
 
@@ -65,16 +50,6 @@ export class Login implements OnInit , AfterViewInit {
     });
   }
 
-
-
-ngOnDestroy() {
-
-  if(isPlatformBrowser(this.platformId)){
-  window.removeEventListener('auth-navigate', this.navigateHandler)
-
-  }
-}
-
   ngAfterViewInit() {
 
     setTimeout(()=>{
@@ -85,22 +60,20 @@ ngOnDestroy() {
     
   }
 
-  startAnimation(){
-    const container = this.el.nativeElement.querySelector('.container')
-   container?.classList.remove('loaded');
-   container?.classList.remove('shape-loaded');
-   container?.classList.remove('exit');
-    container?.classList.add('shape-loaded')
-    
-   
-    setTimeout(()=>{
-
-    container?.classList.add('loaded')
-    }, 500)
+ startAnimation() {
+    if (isPlatformBrowser(this.platformId)) {
+      const container = this.el.nativeElement.querySelector('.container');
+      container?.classList.remove('loaded', 'shape-loaded', 'exit');
+      container?.classList.add('shape-loaded');
+      
+      setTimeout(() => {
+        container?.classList.add('loaded');
+      }, 500);
+    }
   }
 
 
-exitAnimation(route: string){
+exitAnimation(route: string, userValue: any){
    const container = this.el.nativeElement.querySelector('.container');
      container?.classList.add('exit');
    container?.classList.remove('loaded');
@@ -115,20 +88,56 @@ exitAnimation(route: string){
 
 
   goTORegister(){
-    this.exitAnimation('/ActivateAccount')
+
+
+    const userValue = this.LoginForm.get('identifier')?.value;
+  
+  // بننادي دالة الأنميشن بس وهي اللي هتعمل الـ Navigate في الآخر
+  this.exitAnimation('/ActivateAccount', userValue);
 
  
   
   }
 
-  showpass =false
 
-  university_id : string = '';
-  Password: string = '';
+  //for formgroup
+  LoginForm: FormGroup = new FormGroup({
+    username : new FormControl(null,[Validators.required]),
+  password : new FormControl(null,[Validators.required ,Validators.minLength(5), Validators.maxLength(15), Validators.pattern(Password_Pattern)] )
+  })
 
- 
 
- onLogin(){
 
- }
+
+
+
+
+ onLogin() { 
+  this.LoginForm.markAllAsTouched();
+
+  if (this.LoginForm.invalid) {
+      // بنحدد الرسالة بناءً على الحقل الفاضي
+      if (this.LoginForm.get('username')?.invalid) {
+        this.errorMessage = this.requiredIdOrEmail;
+      } else {
+        this.errorMessage = this.requiredPassword;
+      }
+  } else {
+      this.errorMessage = '';
+      console.log('Sending to API:', this.LoginForm.value);
+
+      this.authservice.Login(this.LoginForm.value).subscribe({
+        next: (res: AuthResponse) => {
+          console.log('Login Success!', res);
+          localStorage.setItem('usertoken', res.accessToken);
+        localStorage.setItem('usertoken', res.accessToken);
+        this.router.navigate(['/home']);
+        },
+        error: (err) => {
+          console.error('Login Error Object:', err);
+          this.errorMessage = err.error?.message || 'Invalid email or password. Please try again.';
+        }
+      });
+  }
+}
 }

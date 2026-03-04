@@ -1,0 +1,21 @@
+@if(control?.invalid && (control?.touched || control?.dirty)  ) {
+
+  @if(control?.hasError("required")) {
+    <p class="text-danger text-center">{{ message }}</p>
+  }
+
+  @else if (control?.hasError("pattern")) {
+    <p class="text-danger text-center">{{ patternmsg }}</p>
+  }
+
+  @else if (control?.hasError("minlength")) {
+    <p class="text-danger text-center">Password must be at least 5 characters</p>
+  }
+
+  @else if (control?.hasError("maxlength")) {
+    <p class="text-danger text-center">Password must not exceed 15 characters</p>
+  }
+  <!-- @if(!control && message) {
+  <p class="text-danger text-center">{{ message }}</p>
+} -->
+}
