@@ -11,7 +11,7 @@ import { ErrMsg } from '../../../shared/err-msg/err-msg';
 
 @Component({
   selector: 'app-forgetpass',
-  imports: [CommonModule,ReactiveFormsModule, RouterLink,ErrMsg],
+  imports: [CommonModule,ReactiveFormsModule,ErrMsg],
   templateUrl: './forgetpass.html',
   styleUrls: 
   [
@@ -27,7 +27,7 @@ export class Forgetpass implements OnInit , AfterViewInit {
   private el = inject(ElementRef)
   private router = inject(Router)
   private authservice = inject(AuthService)
-  private platformId = inject(PLATFORM_ID); // بنعرف المنصة اللي شغالين عليها
+  private platformId = inject(PLATFORM_ID); 
    showpass =false
 
  errorMessage: string = '';

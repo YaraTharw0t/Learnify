@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { homeguardGuard } from '../shared/guards/homeguard-guard';
 
 export const routes: Routes = [
 
@@ -25,6 +26,7 @@ export const routes: Routes = [
 
     
 {path: '', loadComponent:()=>import('../features/layouts/mainlayout/mainlayout').then(c=>c.Mainlayout),
+    canActivate:[homeguardGuard],
     children:[
         {path:'', redirectTo:'login' , pathMatch :'full'},
 

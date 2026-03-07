@@ -10,13 +10,11 @@
         class="btn btn-outline-primary btn-sm me-2 style"
         (click)="goToRegister($event)"
         routerLink="/ActivateAccount"
-        routerLinkActive="active-router"
       >
         Activate Account
       </a>
       <a class="btn btn-primary btn-sm style" (click)="goToLogin($event)"
       routerLink="/login"
-      routerLinkActive="active-router"
         >Sign In</a
       >
     </div>
@@ -35,11 +33,11 @@
 
     <div class="collapse navbar-collapse" id="navbarNav">
       <ul class="navbar-nav mx-auto mb-2 mb-lg-0 fs-5">
-        <li class="nav-item"><a class="nav-link" routerLink="/home">Home</a></li>
-        <li class="nav-item"><a class="nav-link" href="#">Courses</a></li>
-        <li class="nav-item"><a class="nav-link" href="#">Quiz</a></li>
-        <li class="nav-item"><a class="nav-link" href="#">About Us</a></li>
-        <li class="nav-item"><a class="nav-link" href="#">Contact Us</a></li>
+        <li class="nav-item"><a class="nav-link" routerLink="/home" routerLinkActive="active-router">Home</a></li>
+        <li class="nav-item"><a class="nav-link" >Courses</a></li>
+        <li class="nav-item"><a class="nav-link" >Quiz</a></li>
+        <li class="nav-item"><a class="nav-link" >About Us</a></li>
+        <li class="nav-item"><a class="nav-link" >Contact Us</a></li>
       </ul>
 
       <div class="d-none d-lg-flex align-items-center">
@@ -47,7 +45,6 @@
           class="btn btn-outline-primary btn-md me-2"
           (click)="goToRegister($event)"
           routerLink="/ActivateAccount"
-          routerLinkActive="active-router"
         >
           Activate Account
         </a>
@@ -55,7 +52,6 @@
         <a class="btn btn-primary btn-md" (click)="goToLogin($event)"
         routerLink="/login"
         
-        routerLinkActive="active-router"
           >Sign In</a
         >
       </div>
