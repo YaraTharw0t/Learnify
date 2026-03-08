@@ -20,6 +20,10 @@
   }
 }
 
+a {
+  cursor: pointer;
+  text-decoration: none;
+}
 
 .container {
   position: relative;
@@ -147,6 +151,9 @@
   font-size: 14px;
   text-align: center;
   margin-top: 10px;
+  position: relative;
+  z-index: 10;
+  pointer-events: auto;
 }
 
 .regi-link p {
@@ -156,11 +163,12 @@
 
 
 .regi-link a {
-  text-decoration: none;
   color: var(--main-color);
   font-weight: 600;
-  cursor: pointer;
   font-size: 15px;
+  position: relative;
+  z-index: 10;
+  pointer-events: auto;
 }
 
 

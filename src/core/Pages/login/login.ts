@@ -1,10 +1,10 @@
-import { AuthResponse, AuthService } from 'auth';
+import { AuthResponse, AuthService, loginform } from 'auth';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { AfterViewInit, ChangeDetectorRef, Component, DestroyRef, ElementRef, inject, OnInit, PLATFORM_ID } from '@angular/core';
 import { NavigationEnd, Router, RouterLink } from "@angular/router";
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from "@angular/forms";
-import { filter } from 'rxjs';
+import { filter, finalize } from 'rxjs';
 import { Password_Pattern } from '../../constants/regex-constants';
 import { ErrMsg } from '../../../shared/err-msg/err-msg';
 
@@ -143,7 +143,14 @@ export class Login implements OnInit, AfterViewInit {
       this.isLoading = true;
 
       // 5. استدعاء خدمة تسجيل الدخول
-      this.authservice.Login(this.LoginForm.getRawValue() as any).subscribe({
+      this.authservice.Login(this.LoginForm.getRawValue() as loginform).pipe(
+        finalize(() => {
+          setTimeout(() => {
+            this.isLoading = false;
+            this.cdr.detectChanges();
+          }, 2000);
+        })
+      ).subscribe({
         next: (res: AuthResponse) => {
           /**
            * في حال نجاح تسجيل الدخول:
@@ -170,7 +177,6 @@ export class Login implements OnInit, AfterViewInit {
            * نمنح المستخدم وقتاً لرؤية رسالة النجاح قبل الانتقال لصفحة الهوم.
            */
           setTimeout(() => {
-            this.isLoading = false; // إخفاء اللودر
             this.router.navigate(['/home']); // الانتقال للصفحة الرئيسية
           }, 3500);
         },
@@ -179,7 +185,6 @@ export class Login implements OnInit, AfterViewInit {
            * في حال فشل تسجيل الدخول:
            */
           console.error('خطأ من السيرفر:', err);
-          this.isLoading = false; // إغلاق اللودر للسماح للمستخدم برؤية الخطأ
 
           /**
            * 7. استخراج رسالة الخطأ بشكل احترافي ومراعاة جميع احتمالات رد السيرفر

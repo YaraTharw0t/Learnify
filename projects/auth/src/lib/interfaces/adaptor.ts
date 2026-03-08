@@ -1,6 +1,8 @@
-import { Auth, AuthResponse } from "./auth";
+import { AuthSuccess, AuthResponse, AuthOTP, OTPResponse, AuthBasic, BasicResponse } from "./auth";
 
 export interface Adaptor {
-    adapt(data:Auth):AuthResponse
-    
+    adapt(data: AuthSuccess): AuthResponse;
+    adaptOTP(data: AuthOTP): OTPResponse;
+    adaptBasic(data: AuthBasic): BasicResponse;
+
 }

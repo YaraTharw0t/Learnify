@@ -3,7 +3,7 @@ import { AfterViewInit, ChangeDetectorRef, Component, DestroyRef, ElementRef, in
 import { NavigationEnd, Router } from "@angular/router";
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from "@angular/forms";
-import { filter } from 'rxjs/operators';
+import { filter, finalize } from 'rxjs/operators';
 import { ErrMsg } from '../../../shared/err-msg/err-msg';
 import { Password_Pattern } from '../../constants/regex-constants';
 import { AuthService, AuthResponse, ActivateAccountform } from 'auth';
@@ -117,7 +117,14 @@ export class Register implements OnInit, AfterViewInit {
       this.isLoading = true; // يلا بينا
 
       // 4. بنبعت البيانات للسيرفر عشان نفعل الحساب
-      this.authservice.ActivateAccount(this.ActivateAccountForm.getRawValue() as ActivateAccountform).subscribe({
+      this.authservice.ActivateAccount(this.ActivateAccountForm.getRawValue() as ActivateAccountform).pipe(
+        finalize(() => {
+          setTimeout(() => {
+            this.isLoading = false;
+            this.cdr.detectChanges();
+          }, 2000);
+        })
+      ).subscribe({
         next: (res: AuthResponse) => {
           // لو التفعيل نجح
           this.successMessage = res.message;
@@ -128,13 +135,11 @@ export class Register implements OnInit, AfterViewInit {
 
           // 5. بنستنى 3.5 ثواني عشان اللودر يخلص لفته والمستخدم يلحق يقرا رسالة النجاح قبل ما نحوله
           setTimeout(() => {
-            this.isLoading = false; // بنقفل اللودر
             this.router.navigate(['/login']); // على صفحة اللوجين بقى
           }, 3500);
         },
         error: (err) => {
           // لو حصل مشكلة (مثلاً الكود غلط أو منتهي الصلاحية)
-          this.isLoading = false; // بنقفل اللودر الأول عشان يقدر يحاول تاني
           console.log('تفاصيل الخطأ:', err);
 
           // 6. بنحاول نجيب رسالة الخطأ من السيرفر، لو مفيش بنحط رسالة ديفولت

@@ -1,31 +1,75 @@
+@if(section1){
 <section>
   <div class="container" #container>
     <div class="form-box forgetpass">
       <h2 class="animation" [style]="'--D:0; --S:21'">Reset Password</h2>
       <p class="animation" [style]="'--D:1; --S:22'">Enter your University ID or Email to receive an OTP code.</p>
 
-      <form [formGroup]="Forgetpass" >
+      <form [formGroup]="Forgetpass">
         <div class="input-box animation" [style]="'--D:2; --S:23'">
-          <input type="text" formControlName="username" 
-                 [ngClass]="{'is-invalid-input': Forgetpass.get('username')?.touched && Forgetpass.get('username')?.invalid}"
-                 required />
-          <label>ID or University Email</label>       
+          <input type="text" formControlName="emailOrId"
+            [ngClass]="{'is-invalid-input': Forgetpass.get('emailOrId')?.touched && Forgetpass.get('emailOrId')?.invalid}"
+            required />
+          <label>ID or University Email</label>
           <i class="bi bi-person"></i>
         </div>
-        
-        <app-err-msg [control]="Forgetpass.get('username')" [message]="requiredIdOrEmail"></app-err-msg>
+
+        <app-err-msg [control]="Forgetpass.get('emailOrId')" [message]="requiredIdOrEmail"></app-err-msg>
 
         <div class="input-box animation" [style]="'--D:4; --S:25'">
-        <button class="btn" type="submit">sent code </button>
+          <button class="btn" type="submit" (click)="Forgetpassword()">sent code </button>
         </div>
 
         @if (errorMessage) {
-          <app-err-msg [message]="errorMessage"></app-err-msg>
+        <div class="alert alert-danger text-center mt-3">
+          {{ errorMessage }}
+        </div>
         }
-       
+
+        @if(successMessage){
+        <div class="alert alert-success text-center mt-3">
+          {{ successMessage }}
+        </div>
+        }
+
+        @if(isLoading) {
+        <div style="display: flex; justify-content: center; align-items: center; width: 100%; overflow: hidden;">
+          <!-- From Uiverse.io by Admin12121 -->
+          <div class="loader">
+            <div class="box box0">
+              <div></div>
+            </div>
+            <div class="box box1">
+              <div></div>
+            </div>
+            <div class="box box2">
+              <div></div>
+            </div>
+            <div class="box box3">
+              <div></div>
+            </div>
+            <div class="box box4">
+              <div></div>
+            </div>
+            <div class="box box5">
+              <div></div>
+            </div>
+            <div class="box box6">
+              <div></div>
+            </div>
+            <div class="box box7">
+              <div></div>
+            </div>
+            <div class="ground">
+              <div></div>
+            </div>
+          </div>
+        </div>
+        }
+
 
         <div class="regi-link animation" [style]="'--D:7; --S:28'">
-          <p>Remembered your password? <a routerLink="/login" >Sign In</a></p>
+          <p>Remembered your password? <a routerLink="/login">Sign In</a></p>
         </div>
       </form>
     </div>
@@ -36,3 +80,183 @@
     </div>
   </div>
 </section>
+
+}
+
+
+@if(section2){
+<section>
+  <div class="container" #container>
+    <div class="form-box forgetpass">
+      <h2 class="animation" [style]="'--D:0; --S:21'">One Time Password (OTP)</h2>
+      <p class="animation" [style]="'--D:1; --S:22'">We have sent a verification code to your email.
+        enter code OTP.
+      </p>
+
+      <form [formGroup]="Forgetpass">
+        <div class="input-box animation d-flex justify-content-between otp-container" [style]="'--D:2; --S:23'">
+          @for (val of otpValues; track $index) {
+          <input type="text" maxlength="1" class="otp-input" [value]="val" (keyup)="handleOtpInput($event, $index)"
+            (paste)="handleOtpPaste($event)"
+            [ngClass]="{'is-invalid-input': Forgetpass.get('otp')?.touched && Forgetpass.get('otp')?.invalid}"
+            required />
+          }
+        </div>
+
+
+        <div class="input-box animation" [style]="'--D:4; --S:25'">
+          <button class="btn" type="submit" (click)="VerifyOTP()">confirm </button>
+          <p class="mt-3" style="font-size: 14px;">Didn't receive the code?
+            @if (retryTime > 0) {
+            <span class="text-muted">Resend in {{ retryTime }}s</span>
+            } @else {
+            <a (click)="resendOTP()" class=".text-primary">Send code again</a>
+            }
+          </p>
+        </div>
+
+
+
+        @if (errorMessage) {
+        <div class="alert alert-danger text-center mt-1">
+          {{ errorMessage }}
+        </div>
+        }
+
+        @if(successMessage){
+        <div class="alert alert-success text-center mt-1">
+          {{ successMessage }}
+        </div>
+        }
+
+        @if(isLoading) {
+        <div style="display: flex; justify-content: center; align-items: center; width: 100%; overflow: hidden;">
+          <div class="loader">
+            <div class="box box0">
+              <div></div>
+            </div>
+            <div class="box box1">
+              <div></div>
+            </div>
+            <div class="box box2">
+              <div></div>
+            </div>
+            <div class="box box3">
+              <div></div>
+            </div>
+            <div class="box box4">
+              <div></div>
+            </div>
+            <div class="box box5">
+              <div></div>
+            </div>
+            <div class="box box6">
+              <div></div>
+            </div>
+            <div class="box box7">
+              <div></div>
+            </div>
+            <div class="ground">
+              <div></div>
+            </div>
+          </div>
+        </div>
+        }
+
+      </form>
+    </div>
+
+    <div class="info-content forgetpass">
+      <h2 class="animation" [style]="'--D:0; --S:20'">Reset Your Access</h2>
+      <p class="animation" [style]="'--D:1; --S:21'">We'll help you get back to your account quickly and securely.</p>
+    </div>
+  </div>
+</section>
+
+}
+
+
+
+@if(section3){
+<section>
+  <div class="container" #container>
+    <div class="form-box forgetpass">
+      <h2 class="animation" [style]="'--D:0; --S:21'">Reset Password</h2>
+      <p class="animation" [style]="'--D:1; --S:22'">Enter your University ID or Email to receive an OTP code.</p>
+
+      <form [formGroup]="Forgetpass">
+        <div class="input-box animation" [style]="'--D:2; --S:23'">
+          <input type="password" formControlName="newPassword"
+            [ngClass]="{'is-invalid-input': Forgetpass.get('newPassword')?.touched && Forgetpass.get('newPassword')?.invalid}"
+            [type]="showpass ? 'text' : 'password'" required />
+          <label>New Password</label>
+          <i [ngClass]="showpass ? 'bi bi-eye' : 'bi bi-eye-slash'" (click)="showpass = !showpass"></i>
+        </div>
+
+        <app-err-msg [control]="Forgetpass.get('newPassword')"
+          [message]="'Please enter your new password'"></app-err-msg>
+
+        <div class="input-box animation" [style]="'--D:4; --S:25'">
+          <button class="btn" type="submit" (click)="submitNewPassword()">reset password </button>
+        </div>
+
+        @if (errorMessage) {
+        <div class="alert alert-danger text-center mt-3">
+          {{ errorMessage }}
+        </div>
+        }
+
+        @if(successMessage){
+        <div class="alert alert-success text-center mt-3">
+          {{ successMessage }}
+        </div>
+        }
+
+        @if(isLoading) {
+        <div style="display: flex; justify-content: center; align-items: center; width: 100%; overflow: hidden;">
+          <div class="loader">
+            <div class="box box0">
+              <div></div>
+            </div>
+            <div class="box box1">
+              <div></div>
+            </div>
+            <div class="box box2">
+              <div></div>
+            </div>
+            <div class="box box3">
+              <div></div>
+            </div>
+            <div class="box box4">
+              <div></div>
+            </div>
+            <div class="box box5">
+              <div></div>
+            </div>
+            <div class="box box6">
+              <div></div>
+            </div>
+            <div class="box box7">
+              <div></div>
+            </div>
+            <div class="ground">
+              <div></div>
+            </div>
+          </div>
+        </div>
+        }
+
+
+        <div class="regi-link animation" [style]="'--D:7; --S:28'">
+          <p>Remembered your password? <a routerLink="/login">Sign In</a></p>
+        </div>
+      </form>
+    </div>
+
+    <div class="info-content forgetpass">
+      <h2 class="animation" [style]="'--D:0; --S:20'">Reset Your Access</h2>
+      <p class="animation" [style]="'--D:1; --S:21'">We'll help you get back to your account quickly and securely.</p>
+    </div>
+  </div>
+</section>
+}
