@@ -1,0 +1,421 @@
+import { AuthResponse, AuthService } from 'auth';;
+import { CommonModule, isPlatformBrowser } from '@angular/common';
+import { AfterViewInit, Component, DestroyRef, ElementRef, inject, OnInit, PLATFORM_ID } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router, RouterLink } from "@angular/router";
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from "@angular/forms";
+import { filter, finalize } from 'rxjs';
+import { ChangeDetectorRef } from '@angular/core';
+import { ErrMsg } from '../../../shared/err-msg/err-msg';
+
+
+
+@Component({
+  selector: 'app-forgetpass',
+  imports: [CommonModule, ReactiveFormsModule, ErrMsg, RouterLink],
+  templateUrl: './forgetpass.html',
+  styleUrls:
+    [
+      '../../styles/auth-form.scss',
+      './forgetpass.scss',
+
+    ]
+})
+
+
+export class Forgetpass implements OnInit, AfterViewInit {
+
+  private el = inject(ElementRef);
+  private router = inject(Router);
+  private authservice = inject(AuthService);
+  private platformId = inject(PLATFORM_ID);
+  private cdr = inject(ChangeDetectorRef);
+  private destroyRef = inject(DestroyRef);
+  showpass = false;
+
+  // مصفوفة لحفظ قيم مربعات الـ OTP الستة
+  otpValues: string[] = ['', '', '', '', '', ''];
+
+  errorMessage: string = '';
+  successMessage: string = '';
+  isLoading: boolean = false;
+
+  // متغيرات التايمر
+  retryTime: number = 0;
+  countdownInterval: any;
+
+  section1 = true;
+  section2 = false;
+  section3 = false;
+
+  requiredIdOrEmail: string = 'Please enter your Student ID or Email';
+
+  // حفظ الـ Token اللي بيرجع من الـ VerifyOTP عشان نستخدمه في خطوة تغيير الباسورد
+  savedResetToken: string = '';
+
+  // for animation in angular 
+  ngOnInit() {
+
+
+
+
+
+
+    this.router.events.pipe(
+      filter(e => e instanceof NavigationEnd),
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe(() => {
+      this.startAnimation();
+    });
+
+    // إيقاف التايمر لو اليوزر قفل الصفحة عشان ميعملش Load في الـ Background
+    this.destroyRef.onDestroy(() => {
+      this.clearTimer();
+    });
+  }
+
+  // دالة لتنظيف التايمر
+  clearTimer() {
+    if (this.countdownInterval) {
+      clearInterval(this.countdownInterval);
+    }
+  }
+
+  ngAfterViewInit() {
+
+    setTimeout(() => {
+      this.startAnimation()
+
+    }, 50)
+
+
+  }
+
+  // دالة واحدة ومبسطة للتعامل مع الـ OTP (كتابة أو مسح)
+  handleOtpInput(event: KeyboardEvent, index: number) {
+    const input = event.target as HTMLInputElement;
+    let value = input.value;
+
+    // التأكد من أن المربع يحتوي على حرف أو رقم واحد فقط (لوكتب بسرعة رقمين ورا بعض)
+    if (value.length > 1) {
+      value = value.slice(-1);
+      input.value = value;
+    }
+
+    // 1. تحديث المصفوفة ونسخ القيمة للـ FormGroup
+    this.otpValues[index] = value;
+    this.Forgetpass.get('otp')?.setValue(this.otpValues.join(''));
+
+    // 2. التحرك للأمام: لو المستخدم كتب رقم والحقل ليس الأخير (5 لأنهم 6 حقول من 0 إلى 5)
+    if (value && index < 5) {
+      const nextInput = input.nextElementSibling as HTMLInputElement;
+      if (nextInput) {
+        nextInput.focus();
+        // تظليل النص الموجود مسبقاً ليسهل استبداله
+        nextInput.select();
+      }
+    }
+
+    // 3. التحرك للخلف: لو المستخدم ضغط مسح (Backspace) والحقل مش الأول
+    if (event.key === 'Backspace' && !value && index > 0) {
+      const prevInput = input.previousElementSibling as HTMLInputElement;
+      if (prevInput) {
+        prevInput.focus();
+      }
+    }
+  }
+
+  // دالة للتعامل مع "لصق" الكود (Paste)
+  handleOtpPaste(event: ClipboardEvent) {
+    event.preventDefault(); // نمنع اللصق العادي
+
+    // نجيب النص المنسوخ من الحافظة (Clipboard)
+    const clipboardData = event.clipboardData;
+    const pastedText = clipboardData?.getData('text') || '';
+
+    // لو النص المنسوخ فاضي أو مسافة، نلغي العملية
+    if (!pastedText) return;
+
+    // بنحول النص لمصفوفة، ونكتفي بأول 6 حروف/أرقام بس
+    const chars = pastedText.split('').slice(0, 6);
+
+    // نوزع الحروف دي على مصفوفة الـ otpValues
+    chars.forEach((char, i) => {
+      this.otpValues[i] = char;
+    });
+
+    // نجمعها ونرميها في الـ FormGroup الأساسي عشان ترضى تنبعت للـ API
+    this.Forgetpass.get('otp')?.setValue(this.otpValues.join(''));
+
+    // بعد ما نوزعهم، محتاجين ننقل الـ focus لآخر حقل انكتب فيه
+    // نجيب كل الـ inputs اللي جوه الحاوية باستخدام الـ DOM المباشر
+    const otpContainer = (event.target as HTMLElement).closest('.otp-container');
+    if (otpContainer) {
+      const inputs = otpContainer.querySelectorAll('input.otp-input');
+      const lastIndex = chars.length - 1; // آخر خانة اتملت من اللصق
+      if (inputs[lastIndex]) {
+        (inputs[lastIndex] as HTMLInputElement).focus();
+      }
+    }
+  }
+
+  startAnimation() {
+    if (isPlatformBrowser(this.platformId)) {
+      const container = this.el.nativeElement.querySelector('.container');
+      container?.classList.remove('loaded', 'shape-loaded', 'exit');
+      container?.classList.add('shape-loaded');
+
+      setTimeout(() => {
+        container?.classList.add('loaded');
+      }, 500);
+    }
+  }
+
+
+  exitAnimation(route: string, userValue: any) {
+    const container = this.el.nativeElement.querySelector('.container');
+    container?.classList.add('exit');
+    container?.classList.remove('loaded');
+
+    setTimeout(() => {
+      this.router.navigate([route])
+    }, 600)
+
+
+
+  }
+
+
+  goTOotp() {
+    this.section1 = false;
+    this.section2 = true;
+    this.section3 = false;
+
+    this.errorMessage = '';
+    this.successMessage = '';
+
+    setTimeout(() => {
+      this.startAnimation();
+    }, 50);
+  }
+
+  goTONewPassword() {
+    this.section1 = false;
+    this.section2 = false;
+    this.section3 = true;
+
+    this.errorMessage = '';
+    this.successMessage = '';
+
+    setTimeout(() => {
+      this.startAnimation();
+    }, 50);
+  }
+
+
+  //for formgroup
+  Forgetpass: FormGroup = new FormGroup({
+    emailOrId: new FormControl(null, [Validators.required]),
+    otp: new FormControl(null, [Validators.required]),
+    newPassword: new FormControl(null, [Validators.required])
+  });
+
+  Forgetpassword() {
+    this.Forgetpass.get('emailOrId')?.markAsTouched();
+
+    if (this.Forgetpass.get('emailOrId')?.invalid) {
+      // حالة إذا كان الحقل فارغ أو غير صحيح
+      this.errorMessage = this.requiredIdOrEmail;
+      this.cdr.detectChanges(); // لإظهار رسالة الخطأ فوراً
+    } else {
+
+      this.errorMessage = '';
+      this.successMessage = '';
+      this.isLoading = true;
+
+
+      console.log('Requesting Reset for:', this.Forgetpass.value);
+
+      // 3. تنادي دالة الـ ForgetPassword (تأكدي من اسمها في الـ Service عندك)
+      this.authservice.ForgetPassword(this.Forgetpass.value).pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => {
+          setTimeout(() => {
+            this.isLoading = false;
+            this.cdr.detectChanges();
+          }, 2000);
+        })
+      ).subscribe({
+        next: (res: any) => {
+          console.log('OTP Sent!', res);
+          this.successMessage = res.message || 'OTP Sent Successfully';
+          this.Forgetpass.get('currentemailOrId')?.setValue(this.Forgetpass.get('emailOrId')?.value);
+
+          // تأخير التنقل لشاشة الـ OTP بـ 2 ثانية عشان اليوزر يلحق يقرا الـ Success Message
+          setTimeout(() => {
+            this.goTOotp();
+          }, 2000);
+
+          // تشغيل التايمر من الـ Response لو موجود (ولو مش موجود نشغله افتراضياً 30 ثانية)
+          const retrySeconds = res.data?.retryAfterSeconds || res.retryAfterSeconds || 30;
+          this.startCountdown(retrySeconds);
+
+          this.cdr.detectChanges();
+        },
+        error: (err) => {
+          console.error('Forget Password Error:', err);
+          // قراءة رسالة الخطأ من السيرفر فوراً
+          this.errorMessage = err.error?.message || 'User not found or server error.';
+          this.cdr.detectChanges();
+        }
+      });
+    }
+  }
+
+  VerifyOTP() {
+    this.Forgetpass.get('otp')?.markAsTouched();
+
+    if (this.Forgetpass.get('otp')?.invalid) {
+      this.errorMessage = 'Please enter the OTP Code.';
+      return;
+    }
+
+    this.errorMessage = '';
+    this.successMessage = '';
+    this.isLoading = true;
+
+    const payload = {
+      emailOrId: this.Forgetpass.get('emailOrId')?.value,
+      otp: this.Forgetpass.get('otp')?.value
+    };
+
+    this.authservice.VerifyOTP(payload).pipe(
+      takeUntilDestroyed(this.destroyRef),
+      finalize(() => {
+        setTimeout(() => {
+          this.isLoading = false;
+          this.cdr.detectChanges();
+        }, 2000);
+      })
+    ).subscribe({
+      next: (res: any) => {
+        this.successMessage = res.message || 'OTP verified successfully!';
+
+        console.log('VerifyOTP successful response:', res);
+        // هنا نمسك التوكن الطويل اللي رجع من السيرفر ونحفظه!
+        if (res.resetToken) {
+          this.savedResetToken = res.resetToken;
+        } else if (res.token) {
+          this.savedResetToken = res.token;
+        } else if (res.data) {
+          this.savedResetToken = typeof res.data === 'string' ? res.data : (res.data.resetToken || res.data.token);
+        }
+
+        this.cdr.detectChanges();
+
+        setTimeout(() => {
+          this.goTONewPassword();
+        }, 2000);
+      },
+      error: (err) => {
+        this.errorMessage = err.error?.message || 'Invalid OTP.';
+        this.cdr.detectChanges();
+      }
+    });
+  }
+
+  resendOTP() {
+    this.errorMessage = '';
+    this.successMessage = '';
+    this.isLoading = true;
+
+    const payload = {
+      emailOrId: this.Forgetpass.get('emailOrId')?.value
+    };
+
+    this.authservice.ForgetPassword(payload).pipe(
+      takeUntilDestroyed(this.destroyRef),
+      finalize(() => {
+        setTimeout(() => {
+          this.isLoading = false;
+          this.cdr.detectChanges();
+        }, 2000);
+      })
+    ).subscribe({
+      next: (res: any) => {
+        this.successMessage = res.message || 'OTP code sent to your email!';
+
+        // تشغيل التايمر من الـ Response لو موجود (ولو مش موجود نشغله افتراضياً 30 ثانية)
+        const retrySeconds = res.data?.retryAfterSeconds || res.retryAfterSeconds || 30;
+        this.startCountdown(retrySeconds);
+
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        this.errorMessage = err.error?.message || 'Failed to resend OTP.';
+        this.cdr.detectChanges();
+      }
+    });
+  }
+
+  //دالة تشغيل التايمر
+  startCountdown(seconds: number) {
+    this.clearTimer();
+    this.retryTime = seconds;
+
+    this.countdownInterval = setInterval(() => {
+      this.retryTime--;
+      this.cdr.detectChanges(); // تحديث الشاشة
+
+      if (this.retryTime <= 0) {
+        this.clearTimer();
+      }
+    }, 1000);
+  }
+
+  submitNewPassword() {
+    this.Forgetpass.get('newPassword')?.markAsTouched();
+
+    if (this.Forgetpass.get('newPassword')?.invalid) {
+      this.errorMessage = 'Please enter a valid new password.';
+      return;
+    }
+
+    this.errorMessage = '';
+    this.successMessage = '';
+    this.isLoading = true;
+
+    const payload = {
+      emailOrId: this.Forgetpass.get('emailOrId')?.value,
+      email: this.Forgetpass.get('emailOrId')?.value,
+      resetToken: this.savedResetToken, // نبعت التوكن الحقيقي هنا
+      token: this.savedResetToken,
+      newPassword: this.Forgetpass.get('newPassword')?.value
+    };
+
+    this.authservice.ResetPassword(payload).pipe(
+      takeUntilDestroyed(this.destroyRef),
+      finalize(() => {
+        setTimeout(() => {
+          this.isLoading = false;
+          this.cdr.detectChanges();
+        }, 2000);
+      })
+    ).subscribe({
+      next: (res: any) => {
+        this.successMessage = res.message || 'Password reset successfully!';
+        this.cdr.detectChanges();
+
+        setTimeout(() => {
+          this.exitAnimation('/login', '');
+        }, 2000);
+      },
+      error: (err) => {
+        this.errorMessage = err.error?.message || 'Failed to reset password.';
+        this.cdr.detectChanges();
+      }
+    });
+  }
+
+
+}

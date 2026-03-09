@@ -1,0 +1,106 @@
+@use '../../styles/auth-form' as *;
+
+:host {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  position: relative;
+  overflow: hidden;
+}
+
+.form-box.forgetpass {
+  left: 0;
+  padding: 0 40px;
+  background-color: var(--background-color);
+}
+
+.form-box.forgetpass .animation {
+  transform: translateX(-120%);
+  opacity: 0;
+  filter: blur(10px);
+  transition: 0.7s ease-in-out;
+  transition-delay: calc(0.03s * var(--S));
+}
+
+.container.loaded .form-box.forgetpass .animation {
+  transform: translateX(0%);
+  opacity: 1;
+  filter: blur(0px);
+}
+
+.container.exit .form-box.forgetpass .animation {
+  transform: translateX(-120%);
+  opacity: 0;
+  filter: blur(10px);
+  transition: 0.5s ease;
+  transition-delay: 0s;
+}
+
+.info-content.forgetpass {
+  right: 0;
+  // عشان الصورة تظهر، بنخلي الـ Info Content ياخد الجنب التاني
+  transform: translateX(100%);
+  transition: 1.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+.container.shape-loaded .info-content.forgetpass {
+  transform: translateX(0%);
+}
+
+.info-content.forgetpass .animation {
+  transform: translateX(120%);
+  opacity: 0;
+  filter: blur(10px);
+  transition: 0.7s ease-in-out;
+  transition-delay: calc(0.03s * var(--S));
+}
+
+.container.loaded .info-content.forgetpass .animation {
+  transform: translateX(0%);
+  opacity: 1;
+  filter: blur(0px);
+}
+
+.btn::before {
+  content: '';
+  position: absolute;
+  height: 300%;
+  width: 100%;
+  background: linear-gradient(var(--secound-color), var(--main-color), var(--secound-color), var(--main-color));
+  top: -100%;
+  left: 0;
+  z-index: -1;
+  transition: 0.5s;
+}
+
+.btn:hover:before {
+  top: 0;
+}
+
+/* تنسيقات مربعات الـ OTP */
+.otp-container {
+  display: flex !important;
+  justify-content: space-evenly !important;
+  width: 100% !important;
+  gap: 10px;
+}
+
+.otp-container .otp-input {
+  position: relative !important;
+  left: auto !important;
+  width: 45px !important;
+  height: 50px !important;
+  text-align: center !important;
+  font-size: 24px !important;
+  font-weight: bold !important;
+  border-radius: 8px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 1px solid #ccc;
+}
+
+.otp-container .otp-input:focus {
+  border-color: var(--main-color) !important;
+  outline: none !important;
+}

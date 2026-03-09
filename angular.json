@@ -3,7 +3,7 @@
   "version": 1,
   "newProjectRoot": "projects",
   "projects": {
-    "UPMS": {
+    "Learnify": {
       "projectType": "application",
       "schematics": {
         "@schematics/angular:component": {
@@ -27,8 +27,17 @@
               }
             ],
             "styles": [
+                  "node_modules/bootstrap/dist/css/bootstrap.min.css",
+                    "node_modules/bootstrap-icons/font/bootstrap-icons.css",
               "src/styles.scss"
+               
+
+
             ],
+
+            "scripts": [
+  "node_modules/bootstrap/dist/js/bootstrap.bundle.min.js"   
+],
             "server": "src/main.server.ts",
             "outputMode": "server",
             "ssr": {
@@ -63,10 +72,10 @@
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "UPMS:build:production"
+              "buildTarget": "Learnify:build:production"
             },
             "development": {
-              "buildTarget": "UPMS:build:development"
+              "buildTarget": "Learnify:build:development"
             }
           },
           "defaultConfiguration": "development"
@@ -91,6 +100,35 @@
           }
         }
       }
+    },
+    "auth": {
+      "projectType": "library",
+      "root": "projects/auth",
+      "sourceRoot": "projects/auth/src",
+      "prefix": "lib",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:ng-packagr",
+          "configurations": {
+            "production": {
+              "tsConfig": "projects/auth/tsconfig.lib.prod.json"
+            },
+            "development": {
+              "tsConfig": "projects/auth/tsconfig.lib.json"
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "test": {
+          "builder": "@angular/build:karma",
+          "options": {
+            "tsConfig": "projects/auth/tsconfig.spec.json"
+          }
+        }
+      }
     }
+  },
+  "cli": {
+    "analytics": "651a384a-399c-45e5-9309-7d37e6b69f8b"
   }
 }
