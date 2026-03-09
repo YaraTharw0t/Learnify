@@ -39,9 +39,11 @@ export class Login implements OnInit, AfterViewInit {
 
   ngOnInit() {
     /**
+     * 
      * تبدأ هذه الدالة عند تشغيل المكون.
      * نقوم بمراقبة أحداث التنقل (Navigation) لتشغيل أنيميشن الدخول في كل مرة يتم فيها فتح الصفحة.
      */
+
     this.router.events.pipe(
       filter(e => e instanceof NavigationEnd), // نأخذ فقط حدث انتهاء التنقل
       takeUntilDestroyed(this.destroyRef) // نوقف المراقبة فور تدمير المكون لمنع استهلاك الذاكرة
@@ -159,11 +161,13 @@ export class Login implements OnInit, AfterViewInit {
           // التحقق من اختيار المستخدم لـ "Remember Me"
           const isRememberMeChecked = this.LoginForm.get('rememberMe')?.value;
 
-          // حفظ الـ Token بناءً على اختيار المستخدم
+          // حفظ الـ Tokens بناءً على اختيار المستخدم
           if (isRememberMeChecked) {
-            localStorage.setItem('usertoken', res.accessToken); // حفظ دائم (حتى لو قفل المتصفح)
+            localStorage.setItem('usertoken', res.accessToken);
+            localStorage.setItem('refreshToken', res.refreshToken); // حفظ الـ Refresh Token دائم
           } else {
-            sessionStorage.setItem('usertoken', res.accessToken); // حفظ مؤقت (بيتمسح لما يقفل التاب)
+            sessionStorage.setItem('usertoken', res.accessToken);
+            sessionStorage.setItem('refreshToken', res.refreshToken); // حفظ الـ Refresh Token مؤقت
           }
 
           /**

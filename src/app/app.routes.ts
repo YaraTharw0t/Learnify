@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { homeguardGuard } from '../shared/guards/homeguard-guard';
+import { guestGuard } from '../shared/guards/guest-guard';
 
 export const routes: Routes = [
 
@@ -8,6 +9,7 @@ export const routes: Routes = [
 
     {
         path: '', loadComponent: () => import('../core/Layouts/authlayout/authlayout').then(c => c.Authlayout),
+        canActivate: [guestGuard], // Prevents logged-in users from accessing auth pages
         children: [
             { path: '', redirectTo: 'login', pathMatch: 'full' },
 

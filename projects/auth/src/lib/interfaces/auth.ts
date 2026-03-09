@@ -133,3 +133,23 @@ export interface BasicResponse {
 	isSuccess: boolean;
 	resetToken?: string;
 }
+// ==========================================
+// 4. واجهات التوكن والخروج (Tokens & Logout)
+// ==========================================
+
+/**
+ * [Request Form]
+ * البيانات المطلوبة لتجديد التوكن.
+ */
+export interface RefreshTokenForm {
+	refreshToken: string;
+}
+
+/**
+ * [Request Form]
+ * البيانات المطلوبة لتسجيل الخروج من السيستم.
+ */
+export interface LogoutForm {
+	token: string;
+	refreshToken?: string;
+}

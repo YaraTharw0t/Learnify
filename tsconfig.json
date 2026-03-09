@@ -5,7 +5,7 @@
   "compilerOptions": {
     "paths": {
       "auth": [
-        "./dist/auth"
+        "./projects/auth/src/public-api"
       ]
     },
     "strict": true,
