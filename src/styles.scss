@@ -23,12 +23,23 @@
   --font-primary: "Tajawal", sans-serif;
   --blur-background: rgba(255, 255, 255, 0.10);
   --filter-bac: blur(15px);
-
-
-
 }
 
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 10px;
+}
 
-body {
-  overflow: hidden;
+::-webkit-scrollbar-track {
+  background: #f1f1f1;
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(var(--secound-color), var(--main-color));
+  border-radius: 10px;
+  border: 2px solid #f1f1f1;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--secound-color);
 }

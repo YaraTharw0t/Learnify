@@ -3,6 +3,7 @@
     background-color 0.3s ease,
     color 0.3s ease,
     transform 0.2s ease;
+  background-color: var(--main-color);
 }
 
 .navbar-nav {
@@ -47,11 +48,11 @@
     top: 50%;
     transform: translateY(-50%);
     height: 40px;
-    background: linear-gradient(45deg, #007bff, #0056b3); // تدرج لوني احترافي
+    background: var(--main-color);
     border-radius: 12px;
-    box-shadow: 0 4px 15px rgba(0, 123, 255, 0.3);
+    box-shadow: 0 4px 15px rgba(80, 71, 228, 0.3);
     z-index: 1;
-    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); // حركة ناعمة جداً
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
     pointer-events: none;
     opacity: 0;
   }
@@ -59,5 +60,31 @@
 
 :host {
   position: relative;
-  z-index: 10;
+  z-index: 1000;
+}
+
+.navbar {
+  transition: all 0.3s ease-in-out;
+
+  &.sticky {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 1000;
+    background-color: rgba(255, 255, 255, 0.95) !important;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    animation: slideDown 0.4s ease-out;
+  }
+}
+
+@keyframes slideDown {
+  from {
+    transform: translateY(-100%);
+  }
+
+  to {
+    transform: translateY(0);
+  }
 }

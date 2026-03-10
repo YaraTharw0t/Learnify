@@ -18,7 +18,8 @@ export class MianNavbar implements OnInit, AfterViewInit, OnDestroy {
   private el = inject(ElementRef);
 
   isLoggedIn = signal(false);
-  isHovering = signal(false); // حالة متابعة إذا كان الماوس فوق الـ Navbar حالياً
+  isHovering = signal(false);
+  isSticky = signal(false);
 
   // ستايل المؤشر (العرض ومكانه)
   indicatorStyle = {
@@ -52,6 +53,14 @@ export class MianNavbar implements OnInit, AfterViewInit, OnDestroy {
   @HostListener('window:resize')
   onResize() {
     this.resetIndicator();
+  }
+
+  @HostListener('window:scroll')
+  onWindowScroll() {
+    if (isPlatformBrowser(this.platformId)) {
+      const scrollOffset = window.pageYOffset || document.documentElement.scrollTop || document.body.scrollTop || 0;
+      this.isSticky.set(scrollOffset > 50);
+    }
   }
 
   ngOnDestroy() {
