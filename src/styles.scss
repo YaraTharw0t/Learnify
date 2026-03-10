@@ -1,4 +1,3 @@
-
 @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@200..1000&display=swap');
 
 
@@ -16,32 +15,20 @@
 
 
 
-:root{
-    --background-color :white;
-    --main-color : #5047E4;
-    --secound-color : #2a2a83;
-    --color :#212121;
-    --font-primary: "Tajawal", sans-serif;
-    --blur-background :rgba(255, 255, 255, 0.10) ;
-    --filter-bac :  blur(15px);  
+:root {
+  --background-color: white;
+  --main-color: #5047E4;
+  --secound-color: #2a2a83;
+  --color: #212121;
+  --font-primary: "Tajawal", sans-serif;
+  --blur-background: rgba(255, 255, 255, 0.10);
+  --filter-bac: blur(15px);
 
-    
-    
+
 
 }
 
 
-body{
-    overflow: hidden;
+body {
+  overflow: hidden;
 }
-
-
-
-
-
-
-
-
-
-
-

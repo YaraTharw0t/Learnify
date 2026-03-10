@@ -5,20 +5,20 @@
   justify-content: center;
   align-items: center;
   min-height: 100vh;
-    background-repeat: no-repeat;
-    background-position: center;
-    background-size: cover;
-    min-height: 100vh;
-    z-index: 1;
-    position: relative;
-    overflow: hidden;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: cover;
+  min-height: 100vh;
+  z-index: 1;
+  position: relative;
+  overflow: hidden;
 }
 
 
 .form-box.Login {
   left: 0;
   padding: 0 40px;
-    background-color: var(--background-color) ;
+  background-color: var(--background-color);
 
 }
 
@@ -27,7 +27,7 @@
   opacity: 0;
   filter: blur(10px);
   transition: 0.7s ease-in-out;
-transition-delay: calc(0.03s * var(--S));
+  transition-delay: calc(0.03s * var(--S));
 
 
 }
@@ -92,7 +92,8 @@ transition-delay: calc(0.03s * var(--S));
   opacity: 0;
   filter: blur(10px);
   transition: 0.7s ease-in-out;
-transition-delay: calc(0.03s * var(--S));}
+  transition-delay: calc(0.03s * var(--S));
+}
 
 
 .container.loaded .info-content.Login .animation {
@@ -108,15 +109,16 @@ transition-delay: calc(0.03s * var(--S));}
   transition: 0.5s ease;
   transition-delay: 0s;
 }
- h5{
+
+h5 {
   color: var(--color);
   text-align: center;
-      margin : 15px 0 15px 0;
-      font-size: 15px;
+  margin: 15px 0 15px 0;
+  font-size: 15px;
 
 }
 
-h5::before{
+h5::before {
   content: '';
   position: absolute;
   top: 50%;
@@ -125,7 +127,8 @@ h5::before{
   height: 10%;
   background-color: var(--secound-color);
 }
-h5::after{
+
+h5::after {
   content: '';
   position: absolute;
   top: 50%;
@@ -136,40 +139,41 @@ h5::after{
 }
 
 
-.form-box.Login .text-forget{
+.form-box.Login .text-forget {
   margin-top: 25px;
   display: flex;
   justify-content: space-around;
-  
+
 }
 
-.form-box.Login .text-forget a , label { 
+.form-box.Login .text-forget a,
+label {
   color: var(--color);
   margin-top: 10px;
   font-size: 12px;
 
 }
+
 .form-box.Login .text-forget input[type="checkbox"] {
-width: 20px;
-height: 20px;
-border: 1px solid var(--secound-color);
-background-color: transparent;
-cursor: pointer;
-color-scheme: light;
-accent-color: var(--secound-color);
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--secound-color);
+  background-color: transparent;
+  cursor: pointer;
+  color-scheme: light;
+  accent-color: var(--secound-color);
 
 
 
 }
 
-.form-box.Login .regi-link a  {
+.form-box.Login .regi-link a {
   display: block;
   border: 1px solid var(--main-color);
   width: 60%;
   height: 50%;
-  padding:10px;
+  padding: 10px;
   border-radius: 10px;
   margin: 0 auto;
 
 }
-

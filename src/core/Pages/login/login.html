@@ -17,9 +17,9 @@
       <div class="input-box animation" [style]="'--D:3; --S:24'">
         <input name="password" formControlName="password"
           [ngClass]="{'is-invalid-input': LoginForm.get('password')?.touched && LoginForm.get('password')?.invalid}"
-          [type]="showpass ? 'text' : 'password'" required />
+          [type]="showpass() ? 'text' : 'password'" required />
         <label>Password</label>
-        <i [ngClass]="showpass ? 'bi bi-eye' : 'bi bi-eye-slash'" (click)="showpass = !showpass"></i>
+        <i [ngClass]="showpass() ? 'bi bi-eye' : 'bi bi-eye-slash'" (click)="showpass.set(!showpass())"></i>
       </div>
       <app-err-msg [control]="LoginForm.get('password')" [message]="requiredPassword">
       </app-err-msg>
@@ -32,7 +32,7 @@
         <a routerLink="/forgetpass">forget password?</a>
       </div>
       <div class="input-box animation" [style]="'--D:5; --S:26'">
-        <button class="btn" type="submit" [disabled]="isLoading">Login</button>
+        <button class="btn" type="submit" [disabled]="isLoading()">Login</button>
       </div>
 
 
@@ -43,19 +43,19 @@
 
       </div>
 
-      @if (errorMessage) {
+      @if (errorMessage()) {
       <div class="alert alert-danger text-center mt-3">
-        {{ errorMessage }}
+        {{ errorMessage() }}
       </div>
       }
 
-      @if (successMessage) {
+      @if (successMessage()) {
       <div class="alert alert-success text-center mt-3">
-        {{ successMessage }}
+        {{ successMessage() }}
       </div>
       }
 
-      @if(isLoading) {
+      @if(isLoading()) {
       <div style="display: flex; justify-content: center; align-items: center; width: 100%; overflow: hidden;">
         <!-- From Uiverse.io by Admin12121 -->
         <div class="loader">
@@ -89,6 +89,8 @@
         </div>
       </div>
       }
+
+
     </form>
   </div>
 

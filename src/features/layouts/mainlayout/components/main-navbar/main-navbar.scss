@@ -1,20 +1,63 @@
-.btn{
- transition: 
+.btn {
+  transition:
     background-color 0.3s ease,
     color 0.3s ease,
     transform 0.2s ease;
 }
 
+.navbar-nav {
+  position: relative;
+  padding: 0;
+  display: flex;
+  align-items: center;
 
-.active-router{
-  background-color: blue !important;
-  color: #fff !important;
-  transform: translateY(-5px);
-  border-radius: 7px;
+  .nav-item {
+    position: static;
+    z-index: 2;
+
+    .nav-link {
+      padding: 10px 20px !important;
+      transition: color 0.4s ease;
+      cursor: pointer;
+      color: #000; // اللون الأساسي أسود كما طلبتِ
+
+      &:hover {
+        color: #fff !important; // يرجع أبيض لما المؤشر يجي عليه
+      }
+
+      &.active-router {
+        color: #fff !important;
+        font-weight: 600;
+        transition: color 0.4s ease;
+      }
+    }
+  }
+
+  // إذا كنا بنعمل hover على القائمة، نرجع عنصر الـ active للون الأسود (إلا لو كنا واقفين عليه بالماوس)
+  &.is-hovering {
+    .nav-item .nav-link.active-router:not(:hover) {
+      color: #000 !important;
+      font-weight: 500;
+    }
+  }
+
+  // المؤشر الذكي (Codeforces Style / Sleek Pill)
+  .nav-indicator {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    height: 40px;
+    background: linear-gradient(45deg, #007bff, #0056b3); // تدرج لوني احترافي
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0, 123, 255, 0.3);
+    z-index: 1;
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); // حركة ناعمة جداً
+    pointer-events: none;
+    opacity: 0;
+  }
 }
 
-:host{
+:host {
   position: relative;
   z-index: 10;
 }
-

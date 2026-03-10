@@ -1,6 +1,6 @@
 import { AuthResponse, AuthService } from 'auth';;
 import { CommonModule, isPlatformBrowser } from '@angular/common';
-import { AfterViewInit, Component, DestroyRef, ElementRef, inject, OnInit, PLATFORM_ID } from '@angular/core';
+import { AfterViewInit, Component, DestroyRef, ElementRef, inject, OnInit, PLATFORM_ID, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink } from "@angular/router";
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from "@angular/forms";
@@ -31,14 +31,14 @@ export class Forgetpass implements OnInit, AfterViewInit {
   private platformId = inject(PLATFORM_ID);
   private cdr = inject(ChangeDetectorRef);
   private destroyRef = inject(DestroyRef);
-  showpass = false;
+  showpass = signal(false);
 
   // مصفوفة لحفظ قيم مربعات الـ OTP الستة
   otpValues: string[] = ['', '', '', '', '', ''];
 
-  errorMessage: string = '';
-  successMessage: string = '';
-  isLoading: boolean = false;
+  errorMessage = signal('');
+  successMessage = signal('');
+  isLoading = signal(false);
 
   // متغيرات التايمر
   retryTime: number = 0;
@@ -116,6 +116,12 @@ export class Forgetpass implements OnInit, AfterViewInit {
       }
     }
 
+    // التعديل الجديد: التحقق من كتمال الكود (6 أرقام) ومناداة الـ API تلقائياً
+    const fullOtp = this.otpValues.join('');
+    if (fullOtp.length === 6) {
+      this.VerifyOTP();
+    }
+
     // 3. التحرك للخلف: لو المستخدم ضغط مسح (Backspace) والحقل مش الأول
     if (event.key === 'Backspace' && !value && index > 0) {
       const prevInput = input.previousElementSibling as HTMLInputElement;
@@ -157,6 +163,12 @@ export class Forgetpass implements OnInit, AfterViewInit {
         (inputs[lastIndex] as HTMLInputElement).focus();
       }
     }
+
+    // التعديل الجديد: التحقق بعد اللصق (Paste) ومناداة الـ API تلقائياً
+    const fullOtp = this.otpValues.join('');
+    if (fullOtp.length === 6) {
+      this.VerifyOTP();
+    }
   }
 
   startAnimation() {
@@ -191,8 +203,8 @@ export class Forgetpass implements OnInit, AfterViewInit {
     this.section2 = true;
     this.section3 = false;
 
-    this.errorMessage = '';
-    this.successMessage = '';
+    this.errorMessage.set('');
+    this.successMessage.set('');
 
     setTimeout(() => {
       this.startAnimation();
@@ -204,8 +216,8 @@ export class Forgetpass implements OnInit, AfterViewInit {
     this.section2 = false;
     this.section3 = true;
 
-    this.errorMessage = '';
-    this.successMessage = '';
+    this.errorMessage.set('');
+    this.successMessage.set('');
 
     setTimeout(() => {
       this.startAnimation();
@@ -223,15 +235,15 @@ export class Forgetpass implements OnInit, AfterViewInit {
   Forgetpassword() {
     this.Forgetpass.get('emailOrId')?.markAsTouched();
 
-    if (this.Forgetpass.get('emailOrId')?.invalid) {
+    if (this.Forgetpass.get('emailOrId')?.invalid || this.isLoading()) {
       // حالة إذا كان الحقل فارغ أو غير صحيح
-      this.errorMessage = this.requiredIdOrEmail;
+      this.errorMessage.set(this.requiredIdOrEmail);
       this.cdr.detectChanges(); // لإظهار رسالة الخطأ فوراً
     } else {
 
-      this.errorMessage = '';
-      this.successMessage = '';
-      this.isLoading = true;
+      this.errorMessage.set('');
+      this.successMessage.set('');
+      this.isLoading.set(true);
 
 
       console.log('Requesting Reset for:', this.Forgetpass.value);
@@ -241,14 +253,14 @@ export class Forgetpass implements OnInit, AfterViewInit {
         takeUntilDestroyed(this.destroyRef),
         finalize(() => {
           setTimeout(() => {
-            this.isLoading = false;
+            this.isLoading.set(false);
             this.cdr.detectChanges();
           }, 2000);
         })
       ).subscribe({
         next: (res: any) => {
           console.log('OTP Sent!', res);
-          this.successMessage = res.message || 'OTP Sent Successfully';
+          this.successMessage.set(res.message || 'OTP Sent Successfully');
           this.Forgetpass.get('currentemailOrId')?.setValue(this.Forgetpass.get('emailOrId')?.value);
 
           // تأخير التنقل لشاشة الـ OTP بـ 2 ثانية عشان اليوزر يلحق يقرا الـ Success Message
@@ -265,7 +277,7 @@ export class Forgetpass implements OnInit, AfterViewInit {
         error: (err) => {
           console.error('Forget Password Error:', err);
           // قراءة رسالة الخطأ من السيرفر فوراً
-          this.errorMessage = err.error?.message || 'User not found or server error.';
+          this.errorMessage.set(err.error?.message || 'User not found or server error.');
           this.cdr.detectChanges();
         }
       });
@@ -275,14 +287,17 @@ export class Forgetpass implements OnInit, AfterViewInit {
   VerifyOTP() {
     this.Forgetpass.get('otp')?.markAsTouched();
 
-    if (this.Forgetpass.get('otp')?.invalid) {
-      this.errorMessage = 'Please enter the OTP Code.';
+    if (this.Forgetpass.get('otp')?.invalid || this.isLoading()) {
+      // Don't show error message if it is just a loading lock, but return.
+      if (this.Forgetpass.get('otp')?.invalid) {
+        this.errorMessage.set('Please enter the OTP Code.');
+      }
       return;
     }
 
-    this.errorMessage = '';
-    this.successMessage = '';
-    this.isLoading = true;
+    this.errorMessage.set('');
+    this.successMessage.set('');
+    this.isLoading.set(true);
 
     const payload = {
       emailOrId: this.Forgetpass.get('emailOrId')?.value,
@@ -293,13 +308,13 @@ export class Forgetpass implements OnInit, AfterViewInit {
       takeUntilDestroyed(this.destroyRef),
       finalize(() => {
         setTimeout(() => {
-          this.isLoading = false;
+          this.isLoading.set(false);
           this.cdr.detectChanges();
         }, 2000);
       })
     ).subscribe({
       next: (res: any) => {
-        this.successMessage = res.message || 'OTP verified successfully!';
+        this.successMessage.set(res.message || 'OTP verified successfully!');
 
         console.log('VerifyOTP successful response:', res);
         // هنا نمسك التوكن الطويل اللي رجع من السيرفر ونحفظه!
@@ -318,16 +333,17 @@ export class Forgetpass implements OnInit, AfterViewInit {
         }, 2000);
       },
       error: (err) => {
-        this.errorMessage = err.error?.message || 'Invalid OTP.';
+        this.errorMessage.set(err.error?.message || 'Invalid OTP.');
         this.cdr.detectChanges();
       }
     });
   }
 
   resendOTP() {
-    this.errorMessage = '';
-    this.successMessage = '';
-    this.isLoading = true;
+    if (this.isLoading()) return;
+    this.errorMessage.set('');
+    this.successMessage.set('');
+    this.isLoading.set(true);
 
     const payload = {
       emailOrId: this.Forgetpass.get('emailOrId')?.value
@@ -337,13 +353,13 @@ export class Forgetpass implements OnInit, AfterViewInit {
       takeUntilDestroyed(this.destroyRef),
       finalize(() => {
         setTimeout(() => {
-          this.isLoading = false;
+          this.isLoading.set(false);
           this.cdr.detectChanges();
         }, 2000);
       })
     ).subscribe({
       next: (res: any) => {
-        this.successMessage = res.message || 'OTP code sent to your email!';
+        this.successMessage.set(res.message || 'OTP code sent to your email!');
 
         // تشغيل التايمر من الـ Response لو موجود (ولو مش موجود نشغله افتراضياً 30 ثانية)
         const retrySeconds = res.data?.retryAfterSeconds || res.retryAfterSeconds || 30;
@@ -352,7 +368,7 @@ export class Forgetpass implements OnInit, AfterViewInit {
         this.cdr.detectChanges();
       },
       error: (err) => {
-        this.errorMessage = err.error?.message || 'Failed to resend OTP.';
+        this.errorMessage.set(err.error?.message || 'Failed to resend OTP.');
         this.cdr.detectChanges();
       }
     });
@@ -376,14 +392,16 @@ export class Forgetpass implements OnInit, AfterViewInit {
   submitNewPassword() {
     this.Forgetpass.get('newPassword')?.markAsTouched();
 
-    if (this.Forgetpass.get('newPassword')?.invalid) {
-      this.errorMessage = 'Please enter a valid new password.';
+    if (this.Forgetpass.get('newPassword')?.invalid || this.isLoading()) {
+      if (this.Forgetpass.get('newPassword')?.invalid) {
+        this.errorMessage.set('Please enter a valid new password.');
+      }
       return;
     }
 
-    this.errorMessage = '';
-    this.successMessage = '';
-    this.isLoading = true;
+    this.errorMessage.set('');
+    this.successMessage.set('');
+    this.isLoading.set(true);
 
     const payload = {
       emailOrId: this.Forgetpass.get('emailOrId')?.value,
@@ -397,13 +415,13 @@ export class Forgetpass implements OnInit, AfterViewInit {
       takeUntilDestroyed(this.destroyRef),
       finalize(() => {
         setTimeout(() => {
-          this.isLoading = false;
+          this.isLoading.set(false);
           this.cdr.detectChanges();
         }, 2000);
       })
     ).subscribe({
       next: (res: any) => {
-        this.successMessage = res.message || 'Password reset successfully!';
+        this.successMessage.set(res.message || 'Password reset successfully!');
         this.cdr.detectChanges();
 
         setTimeout(() => {
@@ -411,7 +429,7 @@ export class Forgetpass implements OnInit, AfterViewInit {
         }, 2000);
       },
       error: (err) => {
-        this.errorMessage = err.error?.message || 'Failed to reset password.';
+        this.errorMessage.set(err.error?.message || 'Failed to reset password.');
         this.cdr.detectChanges();
       }
     });

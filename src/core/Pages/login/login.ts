@@ -1,6 +1,6 @@
 import { AuthResponse, AuthService, loginform } from 'auth';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
-import { AfterViewInit, ChangeDetectorRef, Component, DestroyRef, ElementRef, inject, OnInit, PLATFORM_ID } from '@angular/core';
+import { AfterViewInit, Component, DestroyRef, ElementRef, inject, OnInit, PLATFORM_ID, signal } from '@angular/core';
 import { NavigationEnd, Router, RouterLink } from "@angular/router";
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from "@angular/forms";
@@ -25,14 +25,13 @@ export class Login implements OnInit, AfterViewInit {
   private authservice = inject(AuthService); // الخدمة الخاصة بعمليات المصادقة والاتصال بالسيرفر
   private platformId = inject(PLATFORM_ID); // للتأكد إذا كان الكود يعمل في المتصفح (مهم للأنيميشن)
   private destroyRef = inject(DestroyRef); // لإلغاء المراقبة والاشتراكات تلقائياً عند مغادرة الصفحة
-  private cdr = inject(ChangeDetectorRef); // لتحديث واجهة المستخدم يدوياً عند حدوث تغييرات غير متزامنة
 
   // --- متغيرات التحكم في الحالة ---
-  showpass = false; // لإظهار أو إخفاء كلمة المرور
-  isLoading: boolean = false; // لتحديد ما إذا كان هناك عملية تحميل جارية حالياً
+  showpass = signal(false); // لإظهار أو إخفاء كلمة المرور
+  isLoading = signal(false); // لتحديد ما إذا كان هناك عملية تحميل جارية حالياً
 
-  errorMessage: string = ''; // لتخزين رسالة الخطأ في حال فشل تسجيل الدخول
-  successMessage: string = ''; // لتخزين رسالة النجاح عند تسجيل الدخول السليم
+  errorMessage = signal(''); // لتخزين رسالة الخطأ في حال فشل تسجيل الدخول
+  successMessage = signal(''); // لتخزين رسالة النجاح عند تسجيل الدخول السليم
 
   // رسائل التنبيه الافتراضية للحقول
   requiredIdOrEmail: string = 'Please enter your Student ID or Email';
@@ -40,9 +39,11 @@ export class Login implements OnInit, AfterViewInit {
 
   ngOnInit() {
     /**
+     * 
      * تبدأ هذه الدالة عند تشغيل المكون.
      * نقوم بمراقبة أحداث التنقل (Navigation) لتشغيل أنيميشن الدخول في كل مرة يتم فيها فتح الصفحة.
      */
+
     this.router.events.pipe(
       filter(e => e instanceof NavigationEnd), // نأخذ فقط حدث انتهاء التنقل
       takeUntilDestroyed(this.destroyRef) // نوقف المراقبة فور تدمير المكون لمنع استهلاك الذاكرة
@@ -131,23 +132,22 @@ export class Login implements OnInit, AfterViewInit {
      * - نمنع العملية إذا كانت البيانات غير صحيحة.
      * - نمنع العملية إذا كان هناك طلب قيد التحميل حالياً لتجنب تكرار الضغط (Double Click).
      */
-    if (this.LoginForm.invalid || this.isLoading) {
+    if (this.LoginForm.invalid || this.isLoading()) {
       return;
     } else {
       // 3. تهيئة الرسائل قبل إرسال الطلب الجديد
-      this.errorMessage = '';
-      this.successMessage = '';
+      this.errorMessage.set('');
+      this.successMessage.set('');
       console.log('إرسال البيانات للسيرفر:', this.LoginForm.value);
 
       // 4. تفعيل حالة التحميل (إظهار اللودر ثلاثي الأبعاد الجديد)
-      this.isLoading = true;
+      this.isLoading.set(true);
 
       // 5. استدعاء خدمة تسجيل الدخول
       this.authservice.Login(this.LoginForm.getRawValue() as loginform).pipe(
         finalize(() => {
           setTimeout(() => {
-            this.isLoading = false;
-            this.cdr.detectChanges();
+            this.isLoading.set(false);
           }, 2000);
         })
       ).subscribe({
@@ -156,19 +156,18 @@ export class Login implements OnInit, AfterViewInit {
            * في حال نجاح تسجيل الدخول:
            */
           console.log('تم تسجيل الدخول بنجاح!', res);
-          this.successMessage = 'Login successful! Redirecting...';
-
-          // تحديث الواجهة يدوياً لضمان ظهور رسالة النجاح واللودر فوراً
-          this.cdr.markForCheck();
+          this.successMessage.set('Login successful! Redirecting...');
 
           // التحقق من اختيار المستخدم لـ "Remember Me"
           const isRememberMeChecked = this.LoginForm.get('rememberMe')?.value;
 
-          // حفظ الـ Token بناءً على اختيار المستخدم
+          // حفظ الـ Tokens بناءً على اختيار المستخدم
           if (isRememberMeChecked) {
-            localStorage.setItem('usertoken', res.accessToken); // حفظ دائم (حتى لو قفل المتصفح)
+            localStorage.setItem('usertoken', res.accessToken);
+            localStorage.setItem('refreshToken', res.refreshToken); // حفظ الـ Refresh Token دائم
           } else {
-            sessionStorage.setItem('usertoken', res.accessToken); // حفظ مؤقت (بيتمسح لما يقفل التاب)
+            sessionStorage.setItem('usertoken', res.accessToken);
+            sessionStorage.setItem('refreshToken', res.refreshToken); // حفظ الـ Refresh Token مؤقت
           }
 
           /**
@@ -189,9 +188,7 @@ export class Login implements OnInit, AfterViewInit {
           /**
            * 7. استخراج رسالة الخطأ بشكل احترافي ومراعاة جميع احتمالات رد السيرفر
            */
-          this.errorMessage = err?.error?.message || err?.message || 'Invalid email or password. Please try again.';
-
-          this.cdr.markForCheck(); // تحديث الواجهة لعرض رسالة الخطأ الحمراء فوراً
+          this.errorMessage.set(err?.error?.message || err?.message || 'Invalid email or password. Please try again.');
         }
       });
     }

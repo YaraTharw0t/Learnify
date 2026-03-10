@@ -1,3 +1,45 @@
 <app-main-nav-bar></app-main-nav-bar>
 
 <router-outlet></router-outlet>
+
+<!-- 1. Full Screen Loader (يظهر فقط في الـ Main Layout) -->
+@if(loadingService.loadingType() === 'full-screen') {
+<div class="loading-screen">
+    <img src="./Logo.png" alt="Logo">
+</div>
+}
+
+<!-- 2. 3D API Loader (يظهر فقط لطلبات الـ API داخل الـ Main Layout) -->
+@if(loadingService.loadingType() === 'api-3d-loader') {
+<div class="global-api-loader-container">
+    <div class="loader">
+        <div class="box box0">
+            <div></div>
+        </div>
+        <div class="box box1">
+            <div></div>
+        </div>
+        <div class="box box2">
+            <div></div>
+        </div>
+        <div class="box box3">
+            <div></div>
+        </div>
+        <div class="box box4">
+            <div></div>
+        </div>
+        <div class="box box5">
+            <div></div>
+        </div>
+        <div class="box box6">
+            <div></div>
+        </div>
+        <div class="box box7">
+            <div></div>
+        </div>
+        <div class="ground">
+            <div></div>
+        </div>
+    </div>
+</div>
+}

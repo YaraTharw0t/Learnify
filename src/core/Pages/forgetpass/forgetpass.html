@@ -20,19 +20,19 @@
           <button class="btn" type="submit" (click)="Forgetpassword()">sent code </button>
         </div>
 
-        @if (errorMessage) {
+        @if (errorMessage()) {
         <div class="alert alert-danger text-center mt-3">
-          {{ errorMessage }}
+          {{ errorMessage() }}
         </div>
         }
 
-        @if(successMessage){
+        @if(successMessage()){
         <div class="alert alert-success text-center mt-3">
-          {{ successMessage }}
+          {{ successMessage() }}
         </div>
         }
 
-        @if(isLoading) {
+        @if(isLoading()) {
         <div style="display: flex; justify-content: center; align-items: center; width: 100%; overflow: hidden;">
           <!-- From Uiverse.io by Admin12121 -->
           <div class="loader">
@@ -66,6 +66,8 @@
           </div>
         </div>
         }
+
+
 
 
         <div class="regi-link animation" [style]="'--D:7; --S:28'">
@@ -117,19 +119,19 @@
 
 
 
-        @if (errorMessage) {
+        @if (errorMessage()) {
         <div class="alert alert-danger text-center mt-1">
-          {{ errorMessage }}
+          {{ errorMessage() }}
         </div>
         }
 
-        @if(successMessage){
+        @if(successMessage()){
         <div class="alert alert-success text-center mt-1">
-          {{ successMessage }}
+          {{ successMessage() }}
         </div>
         }
 
-        @if(isLoading) {
+        @if(isLoading()) {
         <div style="display: flex; justify-content: center; align-items: center; width: 100%; overflow: hidden;">
           <div class="loader">
             <div class="box box0">
@@ -162,6 +164,8 @@
           </div>
         </div>
         }
+
+
 
       </form>
     </div>
@@ -188,9 +192,9 @@
         <div class="input-box animation" [style]="'--D:2; --S:23'">
           <input type="password" formControlName="newPassword"
             [ngClass]="{'is-invalid-input': Forgetpass.get('newPassword')?.touched && Forgetpass.get('newPassword')?.invalid}"
-            [type]="showpass ? 'text' : 'password'" required />
+            [type]="showpass() ? 'text' : 'password'" required />
           <label>New Password</label>
-          <i [ngClass]="showpass ? 'bi bi-eye' : 'bi bi-eye-slash'" (click)="showpass = !showpass"></i>
+          <i [ngClass]="showpass() ? 'bi bi-eye' : 'bi bi-eye-slash'" (click)="showpass.set(!showpass())"></i>
         </div>
 
         <app-err-msg [control]="Forgetpass.get('newPassword')"
@@ -200,19 +204,19 @@
           <button class="btn" type="submit" (click)="submitNewPassword()">reset password </button>
         </div>
 
-        @if (errorMessage) {
+        @if (errorMessage()) {
         <div class="alert alert-danger text-center mt-3">
-          {{ errorMessage }}
+          {{ errorMessage() }}
         </div>
         }
 
-        @if(successMessage){
+        @if(successMessage()){
         <div class="alert alert-success text-center mt-3">
-          {{ successMessage }}
+          {{ successMessage() }}
         </div>
         }
 
-        @if(isLoading) {
+        @if(isLoading()) {
         <div style="display: flex; justify-content: center; align-items: center; width: 100%; overflow: hidden;">
           <div class="loader">
             <div class="box box0">
@@ -245,6 +249,8 @@
           </div>
         </div>
         }
+
+
 
 
         <div class="regi-link animation" [style]="'--D:7; --S:28'">

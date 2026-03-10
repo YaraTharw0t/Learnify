@@ -1,5 +1,5 @@
 import { CommonModule, isPlatformBrowser } from '@angular/common';
-import { AfterViewInit, ChangeDetectorRef, Component, DestroyRef, ElementRef, inject, Input, OnInit, PLATFORM_ID } from '@angular/core';
+import { AfterViewInit, Component, DestroyRef, ElementRef, inject, Input, OnInit, PLATFORM_ID, signal } from '@angular/core';
 import { NavigationEnd, Router } from "@angular/router";
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from "@angular/forms";
@@ -24,7 +24,6 @@ export class Register implements OnInit, AfterViewInit {
   private router = inject(Router) // عشان نوجه الـ user لصفحات تانية
   private authservice = inject(AuthService) // عشان نكلم الـ API
   private destroyRef = inject(DestroyRef); // عشان نقفل الـ subscriptions لما المكون يتمسح وميحصلش memory leak
-  private cdr = inject(ChangeDetectorRef); // عشان نجبر الـ UI يعمل أبديت لما نحتاج
   private platformID = inject(PLATFORM_ID) // عشان نعرف إحنا شغالين في براوزر ولا سيرفر وقت الـ SSR
 
   // --- رسايل الـ Validation ---
@@ -32,10 +31,10 @@ export class Register implements OnInit, AfterViewInit {
   @Input() requiredpass: string = 'Please Enter pass'; // لو نسي يكتب الباسورد
 
   // --- متغيرات الصفحة للحالة (State) ---
-  errorMessage: string = ''; // هنشيل فيها أي إيرور ييجي من السيرفر
-  successMessage: string = ''; // ودي لرسالة النجاح
-  showpass = false; // نظهر أو نخفي الباسورد
-  isLoading: boolean = false; // حالة التحميل، عشان نظهر اللودر ونمنع الـ user يدوس أكتر من مرة
+  errorMessage = signal(''); // هنشيل فيها أي إيرور ييجي من السيرفر
+  successMessage = signal(''); // ودي لرسالة النجاح
+  showpass = signal(false); // نظهر أو نخفي الباسورد
+  isLoading = signal(false); // حالة التحميل، عشان نظهر اللودر ونمنع الـ user يدوس أكتر من مرة
 
   ngOnInit() {
     // أول ما الصفحة تفتح، بنراقب الراوتر عشان نشغل الـ animation أول ما نوصل للصفحة وبس
@@ -107,31 +106,27 @@ export class Register implements OnInit, AfterViewInit {
     this.ActivateAccountForm.markAllAsTouched();
 
     // 2. حماية: لو الفورم مش مظبوطة أو هو داس أصلاً واللودر شغال، هنوقفه عشان مانبعتش ريكويستات عالفاضي
-    if (this.ActivateAccountForm.invalid || this.isLoading) {
+    if (this.ActivateAccountForm.invalid || this.isLoading()) {
       return;
     }
     else {
       // 3. كل حاجة تمام، بنصفر الرسايل القديمة ونشغل اللودر
-      this.errorMessage = '';
-      this.successMessage = ''
-      this.isLoading = true; // يلا بينا
+      this.errorMessage.set('');
+      this.successMessage.set('');
+      this.isLoading.set(true); // يلا بينا
 
       // 4. بنبعت البيانات للسيرفر عشان نفعل الحساب
       this.authservice.ActivateAccount(this.ActivateAccountForm.getRawValue() as ActivateAccountform).pipe(
         finalize(() => {
           setTimeout(() => {
-            this.isLoading = false;
-            this.cdr.detectChanges();
+            this.isLoading.set(false);
           }, 2000);
         })
       ).subscribe({
         next: (res: AuthResponse) => {
           // لو التفعيل نجح
-          this.successMessage = res.message;
+          this.successMessage.set(res.message);
           console.log('تم تفعيل الحساب بنجاح:', res);
-
-          // بنعمل أبديت للـ UI مانيوال عشان رسالة النجاح واللودر يظهروا على طول
-          this.cdr.markForCheck();
 
           // 5. بنستنى 3.5 ثواني عشان اللودر يخلص لفته والمستخدم يلحق يقرا رسالة النجاح قبل ما نحوله
           setTimeout(() => {
@@ -143,10 +138,8 @@ export class Register implements OnInit, AfterViewInit {
           console.log('تفاصيل الخطأ:', err);
 
           // 6. بنحاول نجيب رسالة الخطأ من السيرفر، لو مفيش بنحط رسالة ديفولت
-          this.errorMessage = err.error?.message || "Invalid or expired activation code";
-          this.successMessage = '';
-
-          this.cdr.markForCheck(); // بنحدث الـ UI عشان الرسالة الحمرا تظهر
+          this.errorMessage.set(err.error?.message || "Invalid or expired activation code");
+          this.successMessage.set('');
         }
       });
     }

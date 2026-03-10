@@ -24,9 +24,9 @@
       <div class="input-box animation" [style]="'--li:20; --S:3'">
         <input formControlName="password"
           [ngClass]="{'is-invalid-input': ActivateAccountForm.get('password')?.touched && ActivateAccountForm.get('password')?.invalid}"
-          name="password" [type]="showpass ? 'text' : 'password'" required />
+          name="password" [type]="showpass() ? 'text' : 'password'" required />
         <label>Password</label>
-        <i [ngClass]="showpass ? 'bi bi-eye' : 'bi bi-eye-slash'" (click)="showpass = !showpass"></i>
+        <i [ngClass]="showpass() ? 'bi bi-eye' : 'bi bi-eye-slash'" (click)="showpass.set(!showpass())"></i>
       </div>
 
 
@@ -35,30 +35,30 @@
 
 
       <div class="input-box animation" [style]="'--li:21; --S:4'">
-        <button class="btn" type="submit" [disabled]="isLoading">Activate Account</button>
+        <button class="btn" type="submit" [disabled]="isLoading()">Activate Account</button>
       </div>
       <div class="regi-link animation" [style]="'--li:22; --S:5'">
         <p>Already have an account? <br />
-          <a (click)="!isLoading ? goToLogin() :null" [class.disabled-link]="isLoading">Sign In</a>
+          <a (click)="!isLoading() ? goToLogin() :null" [class.disabled-link]="isLoading()">Sign In</a>
         </p>
       </div>
     </form>
 
-    @if (errorMessage) {
+    @if (errorMessage()) {
     <div class="alert alert-danger text-center mt-3">
-      {{ errorMessage }}
+      {{ errorMessage() }}
     </div>
     }
 
-    @if (successMessage) {
+    @if (successMessage()) {
     <div class="alert alert-success text-center mt-3">
-      {{ successMessage }}
+      {{ successMessage() }}
     </div>
     }
 
-
-    @if(isLoading) {
+    @if(isLoading()) {
     <div style="display: flex; justify-content: center; align-items: center; width: 100%; overflow: hidden;">
+      <!-- From Uiverse.io by Admin12121 -->
       <div class="loader">
         <div class="box box0">
           <div></div>
@@ -90,6 +90,7 @@
       </div>
     </div>
     }
+
 
   </div>
 </div>
