@@ -1,0 +1,111 @@
+.hero-section {
+    min-height: calc(100vh - 80px);
+    display: flex;
+    align-items: center;
+    background: radial-gradient(circle at top right, rgba(80, 71, 228, 0.05) 0%, transparent 60%);
+    position: relative;
+    padding: 80px 0;
+
+    .hero-content {
+        animation: fadeInUp 1s ease-out;
+
+        h1 {
+            color: #212121;
+            line-height: 1.1;
+
+            .text-gradient {
+                background: linear-gradient(135deg, var(--main-color), #8b84ff);
+                -webkit-background-clip: text;
+                background-clip: text;
+                -webkit-text-fill-color: transparent;
+            }
+        }
+
+        p {
+            color: #6c757d !important;
+            font-size: 1.15rem;
+            line-height: 1.8;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--main-color), #6e65f3);
+            border: none;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+
+            &:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 10px 20px rgba(80, 71, 228, 0.2);
+            }
+        }
+
+
+    }
+
+    .hero-image-container {
+        animation: fadeInRight 1.2s ease-out;
+
+        .hero-img {
+            border-radius: 30px;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.1);
+            transition: transform 0.5s ease;
+
+            &:hover {
+                transform: scale(1.02);
+            }
+        }
+
+        .hero-blob {
+            position: absolute;
+            top: -50px;
+            right: -50px;
+            width: 300px;
+            height: 300px;
+            background: rgba(80, 71, 228, 0.05);
+            filter: blur(80px);
+            border-radius: 50%;
+            z-index: 0;
+        }
+    }
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes fadeInRight {
+    from {
+        opacity: 0;
+        transform: translateX(50px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@media (max-width: 991.98px) {
+    .hero-section {
+        min-height: auto;
+        text-align: center;
+        padding-top: 60px;
+
+        h1 {
+            font-size: 2.5rem;
+        }
+
+        .hero-img {
+            max-width: 80%;
+            margin: 0 auto;
+        }
+    }
+}

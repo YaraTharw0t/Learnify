@@ -1,9 +1,10 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { LoadingService } from '../../../shared/services/loading.service';
+import { Hero } from "./hero/hero";
 
 @Component({
   selector: 'app-home',
-  imports: [],
+  imports: [Hero],
   templateUrl: './home.html',
   styleUrls: ['./home.scss', '../../style/mainshare.scss'],
 })
