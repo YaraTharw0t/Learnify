@@ -1,1 +1,20 @@
-<p>class-schedule works!</p>
+@if (scheduleData()) {
+    <section class="schedule-section">
+        <div class="schedule-header">
+            <h2>{{ scheduleData()?.type === 'ClassSchedule' ? 'الجدول الدراسي العام' : 'جدول امتحانات الميدترم' }}</h2>
+            <span class="academic-year">{{ scheduleData()?.academicYear }}</span>
+        </div>
+        
+        <div class="schedule-card">
+            <img [src]="scheduleData()?.imageUrl" [alt]="scheduleData()?.type" class="schedule-img">
+        </div>
+    </section>
+} @else if (isLoading()) {
+    <div class="loading-container">
+        <p>جاري تحميل الجدول...</p>
+    </div>
+} @else {
+    <div class="no-data-container">
+        <p>لا يوجد جدول متاح حالياً.</p>
+    </div>
+}

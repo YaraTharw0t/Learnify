@@ -1,10 +1,13 @@
 import { Component, inject, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
 import { LoadingService } from '../../../shared/services/loading.service';
 import { Hero } from "./hero/hero";
+import { ClassSchedule } from "./class-schedule/class-schedule";
 
 @Component({
   selector: 'app-home',
-  imports: [Hero],
+  standalone: true,
+  imports: [Hero, ClassSchedule, CommonModule],
   templateUrl: './home.html',
   styleUrls: ['./home.scss', '../../style/mainshare.scss'],
 })
