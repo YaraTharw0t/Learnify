@@ -1,0 +1,135 @@
+.lectures-page {
+    background: #ffffff;
+    min-height: 100vh;
+
+    .page-header {
+        h1 {
+            color: #0f172a;
+            letter-spacing: -1px;
+        }
+    }
+
+    .lectures-list {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+    }
+
+    .lecture-card {
+        background: #fff;
+        border: 1px solid rgba(0, 0, 0, 0.08);
+        border-radius: 20px;
+        padding: 1.5rem 2rem;
+        display: flex;
+        align-items: center;
+        width: 100%; // 100% width as requested
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.02);
+
+        &:hover {
+            transform: scale(1.01);
+            border-color: #7c4dff;
+            box-shadow: 0 10px 30px rgba(124, 77, 255, 0.1);
+
+            .lecture-number {
+                background: #7c4dff;
+                color: #fff;
+            }
+        }
+
+        .lecture-number {
+            width: 50px;
+            height: 50px;
+            min-width: 50px;
+            background: rgba(124, 77, 255, 0.1);
+            color: #7c4dff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            font-weight: 800;
+            font-size: 1.2rem;
+            margin-right: 2rem;
+            transition: all 0.3s ease;
+        }
+
+        .lecture-info {
+            flex: 1;
+
+            .lecture-title {
+                color: #0f172a;
+                font-weight: 700;
+                font-size: 1.3rem;
+                margin-bottom: 0.3rem;
+            }
+
+            .lecture-desc {
+                font-size: 0.95rem;
+                display: -webkit-box;
+                line-clamp: 1;
+                -webkit-line-clamp: 1;
+                -webkit-box-orient: vertical;
+                overflow: hidden;
+            }
+        }
+
+        .lecture-actions {
+            display: flex;
+            align-items: center;
+            margin-left: 2rem;
+
+            .duration {
+                color: #64748b;
+                font-weight: 500;
+                font-size: 0.9rem;
+            }
+
+            .btn-view {
+                background: #0f172a;
+                color: #fff;
+                padding: 0.8rem 1.5rem;
+                border-radius: 12px;
+                font-weight: 600;
+                transition: all 0.3s ease;
+                border: none;
+                white-space: nowrap;
+
+                &:hover {
+                    background: #7c4dff;
+                    box-shadow: 0 10px 20px rgba(124, 77, 255, 0.3);
+                }
+            }
+        }
+    }
+
+    // Mobile Adjustments moved inside main class
+    @media (max-width: 768px) {
+        .lecture-card {
+            padding: 1.2rem;
+            flex-direction: column;
+            align-items: flex-start;
+            text-align: left;
+
+            .lecture-number {
+                margin-right: 0;
+                margin-bottom: 1rem;
+            }
+
+            .lecture-info {
+                width: 100%;
+                margin-bottom: 1.5rem;
+            }
+
+            .lecture-actions {
+                margin-left: 0;
+                width: 100%;
+                justify-content: space-between;
+
+                .btn-view {
+                    width: 100%;
+                    text-align: center;
+                }
+            }
+        }
+    }
+}

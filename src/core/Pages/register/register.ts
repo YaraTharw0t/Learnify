@@ -6,12 +6,13 @@ import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } 
 import { filter, finalize } from 'rxjs/operators';
 import { ErrMsg } from '../../../shared/err-msg/err-msg';
 import { Password_Pattern } from '../../constants/regex-constants';
-import { AuthService, AuthResponse, ActivateAccountform } from 'auth';
+import { AuthService, AuthResponse, ActivateAccountform, AnimationService } from 'auth';
+import { LoaderComponent } from '../../../shared/loader/loader';
 
 @Component({
   selector: 'app-register',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, ErrMsg],
+  imports: [CommonModule, ReactiveFormsModule, ErrMsg, LoaderComponent],
   templateUrl: './register.html',
   styleUrls: [
     '../../styles/auth-form.scss',
@@ -25,10 +26,11 @@ export class Register implements OnInit, AfterViewInit {
   private authservice = inject(AuthService) // عشان نكلم الـ API
   private destroyRef = inject(DestroyRef); // عشان نقفل الـ subscriptions لما المكون يتمسح وميحصلش memory leak
   private platformID = inject(PLATFORM_ID) // عشان نعرف إحنا شغالين في براوزر ولا سيرفر وقت الـ SSR
+  private animationService = inject(AnimationService); // لإلغاء المراقبة والاشتراكات تلقائياً عند مغادرة الصفحة
 
   // --- رسايل الـ Validation ---
-  @Input() requiredcode: string = 'Please Enter Code'; // لو نسي يكتب الكود
-  @Input() requiredpass: string = 'Please Enter pass'; // لو نسي يكتب الباسورد
+  requiredcode: string = 'Please Enter Code';
+  requiredpass: string = 'Please Enter pass'
 
   // --- متغيرات الصفحة للحالة (State) ---
   errorMessage = signal(''); // هنشيل فيها أي إيرور ييجي من السيرفر
@@ -107,6 +109,7 @@ export class Register implements OnInit, AfterViewInit {
 
     // 2. حماية: لو الفورم مش مظبوطة أو هو داس أصلاً واللودر شغال، هنوقفه عشان مانبعتش ريكويستات عالفاضي
     if (this.ActivateAccountForm.invalid || this.isLoading()) {
+      this.animationService.replayShake(this.el);
       return;
     }
     else {

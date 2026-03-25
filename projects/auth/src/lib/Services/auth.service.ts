@@ -1,4 +1,4 @@
-import { BASE_URL } from './../baseurl';
+import { BASE_URL } from '../baseurl';
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable, PLATFORM_ID } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
@@ -15,17 +15,21 @@ import { BehaviorSubject } from 'rxjs';
 export class AuthService implements authapi {
 
    private _httpclient = inject(HttpClient)
-   private _baseUrl = inject(BASE_URL, { optional: true })
+   private _baseUrl = inject(BASE_URL, { optional: true }) // عشان لو مش موجود ميوقفش البرنامج ويدي ايرور 
+   //  وانا قصدي في  app.config.ts
    private adaptorservices = inject(AuthAdaptor)
    private _platformID = inject(PLATFORM_ID)
 
-   // Observable لـ مراقبة حالة تسجيل الدخول في كل السيستم
+   // عملنا behvaiour subject  ليه بقي عشان نمسك القيمه اللي جايه من funtion hastoken 
+   // ونعمل observable منه عشان نراقب القيمه اللي جايه منه 
    private _isLoggedIn = new BehaviorSubject<boolean>(this.hasToken());
    isLoggedIn$ = this._isLoggedIn.asObservable();
 
    private hasToken(): boolean {
+      //(! ) قبل  isplatformbrowser  دي بتخلي العرض في  server side 
       if (!isPlatformBrowser(this._platformID)) return false;
       return !!(localStorage.getItem('usertoken') || sessionStorage.getItem('usertoken'));
+      //(!!)  بتحول القيمه اللي جايه من  get item to boolean 
    }
 
 
@@ -34,7 +38,8 @@ export class AuthService implements authapi {
       if (!isPlatformBrowser(this._platformID)) {
          return of({} as AuthResponse);
       }
-      return this._httpclient.post<AuthSuccess>(`${this._baseUrl}${AuthEndpoint.LOGIN}`, data, { headers: { 'Content-Type': 'application/json' } })
+      return this._httpclient.post<AuthSuccess>(`${this._baseUrl}${AuthEndpoint.LOGIN}`, data,
+         { headers: { 'Content-Type': 'application/json' } })
          .pipe(
             map((res: AuthSuccess) => {
                const adapted = this.adaptorservices.adapt(res);
@@ -52,7 +57,10 @@ export class AuthService implements authapi {
          return of({} as AuthResponse);
       }
 
-      return this._httpclient.post<AuthSuccess>(`${this._baseUrl}${AuthEndpoint.ActivateAccount}`, data).pipe(map((res: AuthSuccess) => this.adaptorservices.adapt(res)))
+      return this._httpclient.post<AuthSuccess>(`${this._baseUrl}${AuthEndpoint.ActivateAccount}`, data)
+         .pipe
+         (map((res: AuthSuccess) =>
+            this.adaptorservices.adapt(res)))
 
    }
 
@@ -109,7 +117,7 @@ export class AuthService implements authapi {
             })
          );
    }
-
+   // داله  بتشوف  tokens  فين وتحدثهم ف نفس المكان 
    private saveTokens(access: string, refresh: string) {
       if (localStorage.getItem('usertoken') || localStorage.getItem('refreshToken')) {
          localStorage.setItem('usertoken', access);

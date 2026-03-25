@@ -4,13 +4,14 @@ import { MianNavbar } from './components/main-navbar/main-navbar';
 import { LoadingService } from '../../../shared/services/loading.service';
 import { CommonModule } from '@angular/common';
 import { Footer } from "../../../shared/footer/footer";
+import { LoaderComponent } from '../../../shared/loader/loader';
 
 @Component({
   selector: 'app-mainlayout',
-  imports: [RouterOutlet, MianNavbar, CommonModule, Footer],
-  templateUrl: './mainlayout.html',
-  styleUrl: './mainlayout.scss',
+  imports: [RouterOutlet, MianNavbar, CommonModule, Footer, LoaderComponent],
+  templateUrl: './Studentlayout.html',
+  styleUrl: './Studentlayout.scss',
 })
-export class Mainlayout {
+export class Studentlayout {
   public loadingService = inject(LoadingService);
 }

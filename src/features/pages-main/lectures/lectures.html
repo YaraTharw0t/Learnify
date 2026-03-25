@@ -1,0 +1,43 @@
+<section class="lectures-page">
+    <div class="container py-5">
+        <div class="page-header mb-5 text-center">
+            <h1 class="display-4 fw-bold"> Lectures</h1>
+            <p class="text-muted">Master the material step by step with our structured lessons.</p>
+        </div>
+
+        @if (isLoading()) {
+        <div class="text-center py-5">
+            <!-- Global loader or spinner -->
+            <p>Loading lectures...</p>
+        </div>
+        } @else {
+        <div class="lectures-list">
+            @for (lecture of lectures(); track lecture.id; let i = $index) {
+            <div class="lecture-card">
+                <div class="lecture-number">{{ i + 1 }}</div>
+                <div class="lecture-info">
+                    <h3 class="lecture-title">{{ lecture.title }}</h3>
+                    <p class="lecture-desc text-muted mb-0">
+                        {{ lecture.description || 'Watch and learn the core concepts of this chapter.' }}
+                    </p>
+                </div>
+                <div class="lecture-actions">
+                    <div class="duration me-3 d-none d-md-flex">
+                        <i class="bi bi-clock me-2"></i> {{ lecture.video?.duration || lecture.duration || '15:00' }}
+                    </div>
+                    <a [routerLink]="['/lecture-details', courseId(), lecture.id]" class="btn btn-view">
+                        View Details <i class="bi bi-play-fill ms-2"></i>
+                    </a>
+                </div>
+            </div>
+            } @empty {
+            <div class="no-data text-center py-5">
+                <i class="bi bi-folder2-open display-1 mb-3 text-muted"></i>
+                <h3>No lectures found</h3>
+                <p>Stay tuned! the content is coming soon.</p>
+            </div>
+            }
+        </div>
+        }
+    </div>
+</section>

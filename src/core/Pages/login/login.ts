@@ -1,4 +1,4 @@
-import { AuthResponse, AuthService, loginform } from 'auth';
+import { AnimationService, AuthResponse, AuthService, loginform } from 'auth';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { AfterViewInit, Component, DestroyRef, ElementRef, inject, OnInit, PLATFORM_ID, signal } from '@angular/core';
 import { NavigationEnd, Router, RouterLink } from "@angular/router";
@@ -7,11 +7,12 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from "@angula
 import { filter, finalize } from 'rxjs';
 import { Password_Pattern } from '../../constants/regex-constants';
 import { ErrMsg } from '../../../shared/err-msg/err-msg';
+import { LoaderComponent } from '../../../shared/loader/loader';
 
 @Component({
   selector: 'app-login', // اسم المكون المستخدم في ملفات الـ HTML
   standalone: true, // المكون يعمل بشكل مستقل (Standalone)
-  imports: [CommonModule, ReactiveFormsModule, RouterLink, ErrMsg], // المكتبات والمكونات المطلوبة
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, ErrMsg, LoaderComponent], // المكتبات والمكونات المطلوبة
   templateUrl: './login.html', // ملف التصميم الخاص بالمكون
   styleUrls: [
     '../../styles/auth-form.scss', // التنسيقات العامة (مثل حركات التنقل واللوادر)
@@ -25,6 +26,7 @@ export class Login implements OnInit, AfterViewInit {
   private authservice = inject(AuthService); // الخدمة الخاصة بعمليات المصادقة والاتصال بالسيرفر
   private platformId = inject(PLATFORM_ID); // للتأكد إذا كان الكود يعمل في المتصفح (مهم للأنيميشن)
   private destroyRef = inject(DestroyRef); // لإلغاء المراقبة والاشتراكات تلقائياً عند مغادرة الصفحة
+  private animationService = inject(AnimationService); // لإلغاء المراقبة والاشتراكات تلقائياً عند مغادرة الصفحة
 
   // --- متغيرات التحكم في الحالة ---
   showpass = signal(false); // لإظهار أو إخفاء كلمة المرور
@@ -133,6 +135,7 @@ export class Login implements OnInit, AfterViewInit {
      * - نمنع العملية إذا كان هناك طلب قيد التحميل حالياً لتجنب تكرار الضغط (Double Click).
      */
     if (this.LoginForm.invalid || this.isLoading()) {
+      this.animationService.replayShake(this.el);
       return;
     } else {
       // 3. تهيئة الرسائل قبل إرسال الطلب الجديد

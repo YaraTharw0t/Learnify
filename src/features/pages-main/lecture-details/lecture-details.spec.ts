@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { MainFooter } from './main-footer';
+import { LectureDetails } from './lecture-details';
 
-describe('MainFooter', () => {
-  let component: MainFooter;
-  let fixture: ComponentFixture<MainFooter>;
+describe('LectureDetails', () => {
+  let component: LectureDetails;
+  let fixture: ComponentFixture<LectureDetails>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [MainFooter]
+      imports: [LectureDetails]
     })
     .compileComponents();
 
-    fixture = TestBed.createComponent(MainFooter);
+    fixture = TestBed.createComponent(LectureDetails);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

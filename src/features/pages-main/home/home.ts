@@ -3,11 +3,12 @@ import { CommonModule } from '@angular/common';
 import { LoadingService } from '../../../shared/services/loading.service';
 import { Hero } from "./hero/hero";
 import { ClassSchedule } from "./class-schedule/class-schedule";
+import { CoursesSection } from "./courses-section/courses-section";
 
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [Hero, ClassSchedule, CommonModule],
+  imports: [Hero, ClassSchedule, CoursesSection, CommonModule],
   templateUrl: './home.html',
   styleUrls: ['./home.scss', '../../style/mainshare.scss'],
 })

@@ -30,23 +30,27 @@ export const routes: Routes = [
 
 
     {
-        path: '', loadComponent: () => import('../features/layouts/mainlayout/mainlayout').then(c => c.Mainlayout),
+        path: '', loadComponent: () => import('../features/layouts/Student-layout/Studentlayout').then(c => c.Studentlayout),
         canActivate: [homeguardGuard],
         children: [
-            { path: '', redirectTo: 'login', pathMatch: 'full' },
+            { path: '', redirectTo: 'home', pathMatch: 'full' },
 
             {
-                path: 'home', loadComponent: () => import('../features/pages-main/home/home').then(c => c.Home), title: 'home',
+                path: 'home', loadComponent: () => import('../features/pages-main/home/home').then(c => c.Home), title: 'Home',
             }
             ,
-            // {
-            //     path:'ActivateAccount', loadComponent:()=>import('../core/Pages/register/register').then(c=>c.Register),title:'Activate Account',
+            {
+                path: 'courses', loadComponent: () => import('../features/pages-main/courses/courses').then(c => c.Courses), title: 'Courses',
 
-            // }
-            // ,
-            // {
-            //     path:'forgetpass', loadComponent:()=>import('../core/Pages/forgetpass/forgetpass').then(c=>c.Forgetpass),title:'forgetpass'
-            // }
+            }
+            ,
+            {
+                path: 'lectures/:courseId', loadComponent: () => import('../features/pages-main/lectures/lectures').then(c => c.Lectures), title: 'lectures'
+            }
+            ,
+            {
+                path: 'lecture-details/:courseId/:lectureId', loadComponent: () => import('../features/pages-main/lecture-details/lecture-details').then(c => c.LectureDetails), title: 'lecture-details'
+            }
         ]
     },
 
