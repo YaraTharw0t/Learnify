@@ -6,11 +6,14 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
     const platformId = inject(PLATFORM_ID);
 
     if (isPlatformBrowser(platformId)) {
+        // 0. Skip adding token for Login or Refresh requests
+        const isAuthRequest = req.url.includes('/login') || req.url.includes('/refresh');
+
         // 1. Get the token from storage (checking both session and local)
         const token = localStorage.getItem('usertoken') || sessionStorage.getItem('usertoken');
 
-        // 2. If a token exists, clone the request and add the Authorization header
-        if (token) {
+        // 2. If a token exists and it's not an auth request, add the Authorization header
+        if (token && !isAuthRequest) {
             const clonedReq = req.clone({
                 setHeaders: {
                     Authorization: `Bearer ${token}`

@@ -1,0 +1,66 @@
+<div class="container" #container>
+
+  <div class="info-content Register">
+    <h2 class="animation" [style]="'--li:17; --S:0'">WELCOME!</h2>
+    <p class="animation" [style]="'--li:18; --S:1'">We're delighted to have you here. If you need any assistance, feel
+      free to reach out.</p>
+  </div>
+
+  <div class="form-box Register">
+    <h2 class="animation" [style]="'--li:17; --S:0'">Activate Account</h2>
+    <p class="animation" [style]="'--li:17; --S:1'">Access your account to continue using university services.</p>
+
+    <form [formGroup]="ActivateAccountForm" (ngSubmit)="onRegister()">
+      <div class="input-box animation" [style]="'--li:19; --S:2'">
+        <input type="text" formControlName="code"
+          [ngClass]="{'is-invalid-input': ActivateAccountForm.get('code')?.touched && ActivateAccountForm.get('code')?.invalid}"
+          name="Code" required />
+        <label>Code</label>
+        <i class="bi bi-code-slash"></i>
+      </div>
+      <app-err-msg [control]="ActivateAccountForm.get('code')" [message]=" requiredcode">
+      </app-err-msg>
+
+      <div class="input-box animation" [style]="'--li:20; --S:3'">
+        <input formControlName="password"
+          [ngClass]="{'is-invalid-input': ActivateAccountForm.get('password')?.touched && ActivateAccountForm.get('password')?.invalid}"
+          name="password" [type]="showpass() ? 'text' : 'password'" required />
+        <label>Password</label>
+        <i [ngClass]="showpass() ? 'bi bi-eye' : 'bi bi-eye-slash'" (click)="showpass.set(!showpass())"></i>
+      </div>
+
+
+      <app-err-msg [control]="ActivateAccountForm.get('password')" [message]=" requiredpass">
+      </app-err-msg>
+
+
+      <div class="input-box animation" [style]="'--li:21; --S:4'">
+        <button class="btn" type="submit" [disabled]="isLoading()">Activate Account</button>
+      </div>
+      <div class="regi-link animation" [style]="'--li:22; --S:5'">
+        <p>Already have an account? <br />
+          <a (click)="!isLoading() ? goToLogin() :null" [class.disabled-link]="isLoading()">Sign In</a>
+        </p>
+      </div>
+    </form>
+
+    @if (errorMessage()) {
+    <div class="alert alert-danger text-center mt-3">
+      {{ errorMessage() }}
+    </div>
+    }
+
+    @if (successMessage()) {
+    <div class="alert alert-success text-center mt-3">
+      {{ successMessage() }}
+    </div>
+    }
+
+    @if (isLoading()) {
+      <app-loader></app-loader>
+    }
+
+
+
+  </div>
+</div>

@@ -1,0 +1,48 @@
+<section class="featured-courses">
+    <div class="container">
+        <div class="section-header d-flex justify-content-between align-items-end mb-5">
+            <div>
+                <span class="sub-title">Explore</span>
+                <h2 class="main-title">Featured Courses</h2>
+            </div>
+        </div>
+
+        @if (isLoading()) {
+        <div class="loading-grid">
+            <!-- Shimmer effect placeholder could go here -->
+            <p>Loading featured courses...</p>
+        </div>
+        } @else {
+        <div class="courses-grid">
+            @for (course of courses(); track course.id) {
+            <div class="course-card">
+                <div class="card-image">
+                    <img [src]="course.thumbnail || course.image" [alt]="course.title || course.name">
+                    <span class="category-badge">{{ course.category || 'Course' }}</span>
+                </div>
+                <div class="card-content">
+                    <h3 class="course-title">{{ course.title || course.name }}</h3>
+                    <div class="instructor">BY <span>{{ course.instructor }}</span></div>
+
+                    @if (course.progress !== undefined) {
+                    <div class="progress-container my-3">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span class="progress-label small fw-bold">Course Progress</span>
+                            <span class="progress-value small fw-bold text-primary">{{ course.progress }}%</span>
+                        </div>
+                        <div class="progress" role="progressbar" [attr.aria-valuenow]="course.progress" aria-valuemin="0" aria-valuemax="100" style="height: 8px;">
+                            <div class="progress-bar bg-primary" [style.width.%]="course.progress"></div>
+                        </div>
+                    </div>
+                    }
+                    <div class="card-footer d-flex justify-content-between align-items-center">
+                        <a class="btn btn-primary px-5 py-3 shadow-lg fw-bold" [routerLink]="['/lectures', course.id]"
+                            routerLinkActive="active">View Lectures</a>
+                    </div>
+                </div>
+            </div>
+            }
+        </div>
+        }
+    </div>
+</section>

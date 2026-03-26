@@ -1,0 +1,106 @@
+<section class="lecture-details-page">
+    <div class="container py-5">
+        @if (isLoading()) {
+        <div class="text-center py-5">
+            <p>Loading lecture materials...</p>
+        </div>
+        } @else if (lecture()) {
+        <div class="page-header mb-5 position-relative d-flex align-items-center justify-content-center">
+            <a [routerLink]="['/lectures', courseId()]" class="btn-back">
+                <i class="bi bi-arrow-left"></i> Back to Lectures
+            </a>
+            <div class="text-center">
+                <h1 class="page-title mb-0">Lecture Details</h1>
+                @if (lecture()?.attendance) {
+                <span class="badge rounded-pill mt-2" [class.bg-success]="lecture()?.attendance?.isAttended"
+                    [class.bg-secondary]="!lecture()?.attendance?.isAttended">
+                    <i class="bi" [class.bi-check-circle-fill]="lecture()?.attendance?.isAttended"
+                        [class.bi-x-circle]="!lecture()?.attendance?.isAttended"></i>
+                    {{ lecture()?.attendance?.isAttended ? 'Attended' : 'Not Attended' }}
+                </span>
+                }
+            </div>
+        </div>
+
+        <div class="materials-list">
+            <!-- Video Resource Card -->
+            @if (lecture()?.video) {
+            <div class="material-card" [class.completed]="lecture()?.video?.isWatched">
+                <div class="icon-box video">
+                    <i class="bi bi-camera-video"></i>
+                </div>
+                <div class="content-box">
+                    <h3>Lecture Video</h3>
+                    <p class="text-muted">Duration: {{ lecture()?.video?.duration }} mins</p>
+                </div>
+                <div class="action-box">
+                    <a [href]="lecture()?.video?.url" target="_blank" class="btn btn-action video" (click)="markAsWatched()">
+                        Watch Video <i class="bi bi-play-fill ms-2"></i>
+                    </a>
+                </div>
+            </div>
+            }
+
+            <!-- PDF Resource Card -->
+            @if (lecture()?.pdf) {
+            <div class="material-card">
+                <div class="icon-box pdf">
+                    <i class="bi bi-file-earmark-pdf"></i>
+                </div>
+                <div class="content-box">
+                    <h3>{{ lecture()?.pdf?.title || 'Lecture PDF' }}</h3>
+                    <p class="text-muted">Review the slides and notes.</p>
+                </div>
+                <div class="action-box">
+                    <a [href]="lecture()?.pdf?.url" target="_blank" class="btn btn-action pdf">
+                        Download PDF <i class="bi bi-download ms-2"></i>
+                    </a>
+                </div>
+            </div>
+            }
+
+            <!-- Assignment Card -->
+            @if (lecture()?.assignment) {
+            <div class="material-card" [class.completed]="lecture()?.assignment?.isSubmitted">
+                <div class="icon-box assignment">
+                    <i class="bi bi-journal-check"></i>
+                </div>
+                <div class="content-box">
+                    <h3>Assignment: {{ lecture()?.assignment?.title }}</h3>
+                    <p class="text-muted">Test your knowledge with this task.</p>
+                </div>
+                <div class="action-box">
+                    <button class="btn btn-action notes">
+                        {{ lecture()?.assignment?.isSubmitted ? 'View Submission' : 'Start Assignment' }}
+                    </button>
+                </div>
+            </div>
+            }
+
+            <!-- Quiz Card -->
+            @if (lecture()?.quiz) {
+            <div class="material-card" [class.completed]="lecture()?.quiz?.isCompleted">
+                <div class="icon-box quiz">
+                    <i class="bi bi-question-circle"></i>
+                </div>
+                <div class="content-box">
+                    <h3>Quiz: {{ lecture()?.quiz?.title }}</h3>
+                    <p class="text-muted">Quick evaluation for this chapter.</p>
+                </div>
+                <div class="action-box">
+                    <button class="btn btn-action notes">
+                        {{ lecture()?.quiz?.isCompleted ? 'View Result' : 'Take Quiz' }}
+                    </button>
+                </div>
+            </div>
+            }
+        </div>
+        } @else {
+        <div class="no-data text-center py-5">
+            <h3>Lecture not found</h3>
+            <p>The content you are looking for might have been moved.</p>
+            <a [routerLink]="['/courses']" class="btn btn-primary mt-3">Back to Courses</a>
+        </div>
+        }
+    </div>
+</section>
