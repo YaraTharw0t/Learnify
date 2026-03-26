@@ -1,6 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-import { MianNavbar } from './components/main-navbar/main-navbar';
+import { MianNavbar } from './components/main-navbar/student-navbar';
 import { LoadingService } from '../../../shared/services/loading.service';
 import { CommonModule } from '@angular/common';
 import { Footer } from "../../../shared/footer/footer";

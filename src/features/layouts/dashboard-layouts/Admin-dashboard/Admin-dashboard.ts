@@ -3,9 +3,9 @@ import { Component } from '@angular/core';
 @Component({
   selector: 'app-dashboardlayout',
   imports: [],
-  templateUrl: './dashboardlayout.html',
-  styleUrl: './dashboardlayout.scss',
+  templateUrl: './Admin-dashboard.html',
+  styleUrl: './Admin-dashboard.scss',
 })
-export class Dashboardlayout {
+export class AdminDashboard {
 
 }
