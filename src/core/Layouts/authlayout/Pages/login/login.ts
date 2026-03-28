@@ -5,9 +5,9 @@ import { NavigationEnd, Router, RouterLink } from "@angular/router";
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from "@angular/forms";
 import { filter, finalize } from 'rxjs';
-import { Password_Pattern } from '../../constants/regex-constants';
-import { ErrMsg } from '../../../shared/err-msg/err-msg';
-import { LoaderComponent } from '../../../shared/loader/loader';
+import { Password_Pattern } from '../../../../constants/regex-constants';
+import { ErrMsg } from '../../../../../shared/err-msg/err-msg';
+import { LoaderComponent } from '../../../../../shared/loader/loader';
 
 @Component({
   selector: 'app-login', // اسم المكون المستخدم في ملفات الـ HTML
@@ -15,7 +15,7 @@ import { LoaderComponent } from '../../../shared/loader/loader';
   imports: [CommonModule, ReactiveFormsModule, RouterLink, ErrMsg, LoaderComponent], // المكتبات والمكونات المطلوبة
   templateUrl: './login.html', // ملف التصميم الخاص بالمكون
   styleUrls: [
-    '../../styles/auth-form.scss', // التنسيقات العامة (مثل حركات التنقل واللوادر)
+    '../../../../styles/auth-form.scss', // التنسيقات العامة (مثل حركات التنقل واللوادر)
     './login.scss' // التنسيقات الخاصة بصفحة تسجيل الدخول
   ]
 })
@@ -168,18 +168,22 @@ export class Login implements OnInit, AfterViewInit {
           if (isRememberMeChecked) {
             localStorage.setItem('usertoken', res.accessToken);
             localStorage.setItem('refreshToken', res.refreshToken); // حفظ الـ Refresh Token دائم
+            localStorage.setItem('roles', res.roles[0]);
           } else {
             sessionStorage.setItem('usertoken', res.accessToken);
             sessionStorage.setItem('refreshToken', res.refreshToken); // حفظ الـ Refresh Token مؤقت
+            sessionStorage.setItem('roles', res.roles[0]);
           }
 
-          /**
-           * 6. التحكم في وقت الانتظار (3.5 ثانية):
-           * نترك اللودر الجديد يكمل حركته الانسيابية (مدتها 3 ثوانٍ في الـ CSS).
-           * نمنح المستخدم وقتاً لرؤية رسالة النجاح قبل الانتقال لصفحة الهوم.
-           */
           setTimeout(() => {
-            this.router.navigate(['/home']); // الانتقال للصفحة الرئيسية
+            const userRole = res.roles[0];
+            if (userRole === 'SuperAdmin' || userRole === 'Admin') {
+              this.router.navigate(['/Admin-dashboard']);
+            } else if (userRole === 'Doctor') {
+              this.router.navigate(['/Doctor-dashboard']);
+            } else {
+              this.router.navigate(['/home']); // الافتراضي للطلاب
+            }
           }, 3500);
         },
         error: (err) => {

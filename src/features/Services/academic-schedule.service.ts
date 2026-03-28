@@ -14,6 +14,8 @@ export class AcademicScheduleService {
 
   // عرض الجدول (صورة وبيانات بسيطة)
   getSchedule(): Observable<Schedule[]> {
-    return this.http.get<Schedule[]>(`${this.baseUrl}${FeatureEndpoint.SCHEDULE}`);
+    return this.http.get<BaseResponse<Schedule[]>>(`${this.baseUrl}${FeatureEndpoint.SCHEDULE}`).pipe(
+      map(res => res.data || [])
+    );
   }
 }

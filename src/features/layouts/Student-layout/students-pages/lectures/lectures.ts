@@ -1,8 +1,8 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { CourseService } from '../../Services/course.service';
-import { Lecture } from '../../interfaces/lecture';
+import { CourseService } from '../../../../Services/course.service';
+import { Lecture } from '../../../../interfaces/lecture';
 
 @Component({
   selector: 'app-lectures',

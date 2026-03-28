@@ -1,7 +1,7 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { CourseService } from '../../../Services/course.service';
-import { Course } from '../../../interfaces/course';
+import { CourseService } from '../../../../../Services/course.service';
+import { Course } from '../../../../../interfaces/course';
 import { RouterLink } from '@angular/router';
 
 @Component({

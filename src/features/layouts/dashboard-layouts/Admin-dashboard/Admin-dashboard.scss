@@ -1,0 +1,41 @@
+.dashboard-layout {
+    min-height: 100vh;
+    width: 100vw; /* Force full viewport width */
+    max-width: 100%; /* Prevent horizontal scroll */
+    background-color: #f8f9fa;
+    display: flex;
+    overflow: hidden;
+
+    .sidebar {
+        width: 280px;
+        min-width: 280px;
+        z-index: 1000;
+    }
+
+    .main-content {
+        flex: 1; /* Shorthand for flex-grow: 1, flex-shrink: 1, flex-basis: 0% */
+        display: flex;
+        flex-direction: column;
+        overflow-y: auto;
+        height: 100vh;
+        width: calc(100% - 280px); /* Explicit calculation */
+    }
+
+    .navbar {
+        width: 100%;
+        background: #ffffff;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05); /* Softer shadow */
+        z-index: 999;
+        /* Ensure it sits at the very top and spans full width of main container */
+        position: sticky;
+        top: 0;
+        margin: 0;
+        padding: 0 !important; /* Force override of Bootstrap's .navbar padding */
+        display: block; /* Override Bootstrap's default flex behavior on .navbar */
+    }
+
+    .content {
+        padding: 30px;
+        flex-grow: 1;
+    }
+}

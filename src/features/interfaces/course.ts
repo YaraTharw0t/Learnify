@@ -23,8 +23,8 @@ export interface CourseListResponse {
  */
 export interface BaseResponse<T> {
     data: T;
-    message?: string;
-    success?: boolean;
+    message: string;
+    isSuccess: boolean;
     // For paginated responses
     pageNumber?: number;
     pageSize?: number;

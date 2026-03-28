@@ -1,7 +1,7 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { AcademicScheduleService } from '../../../Services/academic-schedule.service';
-import { Schedule } from '../../../interfaces/Acadmic-Schedule';
+import { AcademicScheduleService } from '../../../../../Services/academic-schedule.service';
+import { Schedule } from '../../../../../interfaces/Acadmic-Schedule';
 
 @Component({
   selector: 'app-class-schedule',

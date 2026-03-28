@@ -32,7 +32,7 @@ export interface AuthSuccess {
 	data: {
 		accessToken: string;
 		refreshToken: string;
-		role: string;
+		roles: string[];
 	};
 	statusCode: number;
 	errors: any[];
@@ -47,6 +47,7 @@ export interface AuthResponse {
 	accessToken: string;
 	message: string;
 	refreshToken: string;
+	roles: string[];
 }
 
 // ==========================================

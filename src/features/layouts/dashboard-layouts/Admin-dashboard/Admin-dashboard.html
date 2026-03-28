@@ -1,1 +1,15 @@
-<p>dashboardlayout works!</p>
+<section class="dashboard-layout">
+    <aside class="sidebar">
+        <app-admin-sidebar></app-admin-sidebar>
+    </aside>
+
+    <main class="main-content">
+        <header class="navbar">
+            <app-admin-navbar></app-admin-navbar>
+        </header>
+
+        <section class="content">
+            <router-outlet></router-outlet>
+        </section>
+    </main>
+</section>

@@ -1,6 +1,8 @@
 import { Routes } from '@angular/router';
-import { homeguardGuard } from '../shared/guards/homeguard-guard';
+import { studentGuardGuard } from '../shared/guards/student-guard-guard';
 import { guestGuard } from '../shared/guards/guest-guard';
+import { adminGuardGuard } from '../shared/guards/admin-guard-guard';
+import { doctorGuardGuard } from '../shared/guards/doctor-guard-guard';
 
 export const routes: Routes = [
 
@@ -32,7 +34,7 @@ export const routes: Routes = [
     // Student routes
     {
         path: '', loadComponent: () => import('../features/layouts/Student-layout/Studentlayout').then(c => c.Studentlayout),
-        canActivate: [homeguardGuard],
+        canActivate: [studentGuardGuard],
         children: [
             { path: '', redirectTo: 'home', pathMatch: 'full' },
 
@@ -59,10 +61,11 @@ export const routes: Routes = [
 
     // Admin routes
     {
-        path: '', loadComponent: () => import('../features/layouts/dashboard-layouts/Admin-dashboard/Admin-dashboard').then(c => c.AdminDashboard),
-        canActivate: [homeguardGuard],
+        path: 'Admin-dashboard', loadComponent: () => import('../features/layouts/dashboard-layouts/Admin-dashboard/Admin-dashboard').then(c => c.AdminDashboard),
+        canActivate: [adminGuardGuard],
         children: [
-            { path: '', redirectTo: 'home', pathMatch: 'full' },
+            // TODO: Uncomment and add correct paths when admin sub-pages are created
+            // { path: 'Admin-dashboard', redirectTo: 'admin-dashboard', pathMatch: 'full' },
 
 
         ]
@@ -71,10 +74,11 @@ export const routes: Routes = [
 
     // Doctor routes
     {
-        path: '', loadComponent: () => import('../features/layouts/dashboard-layouts/Doctor-dashboard/Doctor-dashboard').then(c => c.DoctorDashboard),
-        canActivate: [homeguardGuard],
+        path: 'Doctor-dashboard', loadComponent: () => import('../features/layouts/dashboard-layouts/Doctor-dashboard/Doctor-dashboard').then(c => c.DoctorDashboard),
+        canActivate: [doctorGuardGuard],
         children: [
-            { path: '', redirectTo: 'home', pathMatch: 'full' },
+            // TODO: Uncomment and add correct paths when doctor sub-pages are created
+            // { path: '', redirectTo: 'home', pathMatch: 'full' },
 
 
         ]
