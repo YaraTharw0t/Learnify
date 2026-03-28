@@ -5,12 +5,12 @@ import { AuthService } from 'auth';
 import { filter } from 'rxjs';
 
 @Component({
-  selector: 'app-main-nav-bar',
+  selector: 'app-student-nav-bar',
   imports: [RouterLink, RouterLinkActive, CommonModule],
-  templateUrl: './main-navbar.html',
-  styleUrl: './main-navbar.scss',
+  templateUrl: './student-navbar.html',
+  styleUrl: './student-navbar.scss',
 })
-export class MianNavbar implements OnInit, AfterViewInit, OnDestroy {
+export class StudentNavbar implements OnInit, AfterViewInit, OnDestroy {
 
   private router = inject(Router);
   private authService = inject(AuthService);
@@ -125,8 +125,10 @@ export class MianNavbar implements OnInit, AfterViewInit, OnDestroy {
   private forceLogout() {
     localStorage.removeItem('usertoken');
     localStorage.removeItem('refreshToken');
+    localStorage.removeItem('roles'); // Clear roles
     sessionStorage.removeItem('usertoken');
     sessionStorage.removeItem('refreshToken');
+    sessionStorage.removeItem('roles'); // Clear roles from session
     this.authService.updateLoginStatus(false);
     this.router.navigate(['/login']);
   }

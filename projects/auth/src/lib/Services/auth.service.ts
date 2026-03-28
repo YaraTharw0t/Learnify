@@ -136,11 +136,13 @@ export class AuthService implements authapi {
          .pipe(
             map((res: AuthBasic) => {
                const adapted = this.adaptorservices.adaptBasic(res);
-               // مسح التوكنات وتحديث الحالة
+               // مسح التوكنات والرولز وتحديث الحالة
                localStorage.removeItem('usertoken');
                localStorage.removeItem('refreshToken');
+               localStorage.removeItem('roles'); // إزالة الصلاحيات عند الخروج
                sessionStorage.removeItem('usertoken');
                sessionStorage.removeItem('refreshToken');
+               sessionStorage.removeItem('roles'); // إزالة الصلاحيات من الجلسة
                this._isLoggedIn.next(false);
                return adapted;
             })

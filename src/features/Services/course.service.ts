@@ -60,7 +60,9 @@ export class CourseService {
    */
   getLectureVideo(lectureId: string): Observable<any> {
     const url = `${this.baseUrl}${FeatureEndpoint.LECTURE_VIDEO.replace('{lectureId}', lectureId)}`;
-    return this.http.get(url);
+    return this.http.get<BaseResponse<any>>(url).pipe(
+      map(res => res.data)
+    );
   }
 
   /**
@@ -68,7 +70,9 @@ export class CourseService {
    */
   getLecturePdf(lectureId: string): Observable<any> {
     const url = `${this.baseUrl}${FeatureEndpoint.LECTURE_PDF.replace('{lectureId}', lectureId)}`;
-    return this.http.get(url);
+    return this.http.get<BaseResponse<any>>(url).pipe(
+      map(res => res.data)
+    );
   }
 
   /**
@@ -76,7 +80,9 @@ export class CourseService {
    */
   markAsViewed(lectureId: string): Observable<any> {
     const url = `${this.baseUrl}${FeatureEndpoint.LECTURE_VIEWED.replace('{lectureId}', lectureId)}`;
-    return this.http.put(url, {});
+    return this.http.put<BaseResponse<any>>(url, {}).pipe(
+      map(res => res.data)
+    );
   }
 
 }

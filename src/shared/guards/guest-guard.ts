@@ -9,9 +9,16 @@ export const guestGuard: CanActivateFn = (route, state) => {
     if (isPlatformBrowser(platformId)) {
         // Check both local and session storage
         const token = localStorage.getItem('usertoken') || sessionStorage.getItem('usertoken');
+        const role = localStorage.getItem('roles') || sessionStorage.getItem('roles');
 
         if (token) {
-            router.navigate(['/home']);
+            if (role === 'SuperAdmin' || role === 'Admin') {
+                router.navigate(['/Admin-dashboard']);
+            } else if (role === 'Doctor') {
+                router.navigate(['/Doctor-dashboard']);
+            } else {
+                router.navigate(['/home']);
+            }
             return false;
         } else {
             return true;

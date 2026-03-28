@@ -5,8 +5,8 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink } from "@angular/router";
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from "@angular/forms";
 import { filter, finalize } from 'rxjs';
-import { ErrMsg } from '../../../shared/err-msg/err-msg';
-import { LoaderComponent } from '../../../shared/loader/loader';
+import { ErrMsg } from '../../../../../shared/err-msg/err-msg';
+import { LoaderComponent } from '../../../../../shared/loader/loader';
 
 
 
@@ -16,7 +16,7 @@ import { LoaderComponent } from '../../../shared/loader/loader';
   templateUrl: './forgetpass.html',
   styleUrls:
     [
-      '../../styles/auth-form.scss',
+      '../../../../styles/auth-form.scss',
       './forgetpass.scss',
 
     ]

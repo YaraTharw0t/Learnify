@@ -1,0 +1,17 @@
+<app-student-nav-bar></app-student-nav-bar>
+
+<router-outlet></router-outlet>
+
+<!-- 1. Full Screen Loader (يظهر فقط في الـ Main Layout) -->
+@if(loadingService.loadingType() === 'full-screen') {
+<div class="loading-screen">
+    <img src="./Logo.png" alt="Logo">
+</div>
+}
+
+<!-- 2. 3D API Loader (يظهر فقط لطلبات الـ API داخل الـ Main Layout) -->
+@if(loadingService.loadingType() === 'api-3d-loader') {
+    <app-loader [isGlobal]="true"></app-loader>
+}
+
+<app-footer></app-footer>

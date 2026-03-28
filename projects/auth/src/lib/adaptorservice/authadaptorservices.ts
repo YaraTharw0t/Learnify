@@ -19,6 +19,7 @@ export class AuthAdaptor implements Adaptor {
       message: data.message,
       accessToken: data.data.accessToken,
       refreshToken: data.data.refreshToken,
+      roles: data.data.roles
     }
   }
 

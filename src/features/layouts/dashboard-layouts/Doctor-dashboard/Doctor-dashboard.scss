@@ -1,0 +1,40 @@
+.dashboard-layout {
+    min-height: 100vh;
+    width: 100vw;
+    max-width: 100%;
+    background-color: #f8f9fa;
+    display: flex;
+    overflow: hidden;
+
+    app-doctor-sidebar {
+        width: 280px;
+        min-width: 280px;
+        z-index: 1000;
+    }
+
+    .main-content {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        overflow-y: auto;
+        height: 100vh;
+        width: calc(100% - 280px);
+    }
+
+    app-doctor-navbar {
+        width: 100%;
+        background: #ffffff;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+        z-index: 999;
+        position: sticky;
+        top: 0;
+        margin: 0;
+        padding: 0 !important;
+        display: block;
+    }
+
+    .content {
+        padding: 30px;
+        flex-grow: 1;
+    }
+}

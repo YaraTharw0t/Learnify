@@ -4,10 +4,10 @@ import { NavigationEnd, Router } from "@angular/router";
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from "@angular/forms";
 import { filter, finalize } from 'rxjs/operators';
-import { ErrMsg } from '../../../shared/err-msg/err-msg';
-import { Password_Pattern } from '../../constants/regex-constants';
+import { ErrMsg } from '../../../../../shared/err-msg/err-msg';
+import { Password_Pattern } from '../../../../constants/regex-constants';
 import { AuthService, AuthResponse, ActivateAccountform, AnimationService } from 'auth';
-import { LoaderComponent } from '../../../shared/loader/loader';
+import { LoaderComponent } from '../../../../../shared/loader/loader';
 
 @Component({
   selector: 'app-register',
@@ -15,7 +15,7 @@ import { LoaderComponent } from '../../../shared/loader/loader';
   imports: [CommonModule, ReactiveFormsModule, ErrMsg, LoaderComponent],
   templateUrl: './register.html',
   styleUrls: [
-    '../../styles/auth-form.scss',
+    '../../../../styles/auth-form.scss',
     './register.scss'
   ]
 })
