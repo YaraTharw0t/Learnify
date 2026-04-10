@@ -5,8 +5,8 @@ import { Router } from '@angular/router';
 @Component({
   selector: 'app-doctor-sidebar',
   imports: [],
-  templateUrl: './doctor-sidebar.html',
-  styleUrl: './doctor-sidebar.scss',
+  templateUrl: './Doctor-sidebar.html',
+  styleUrl: './Doctor-sidebar.scss',
 })
 export class DoctorSidebar {
   private authService = inject(AuthService);

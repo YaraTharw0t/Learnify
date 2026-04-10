@@ -1,1 +1,60 @@
-<p>welcome-banner works!</p>
+@if(state() === 'loading'){
+<section>
+    <div class="container">
+        <div class="welcome-banner-skeleton">
+            <h1 class="skeleton-title"> dashboard overview</h1>
+            <div class="skeleton-description"></div>
+        </div>
+        <div class="btn-skeleton">
+            <div class="btn-view-report-skeleton"></div>
+            <div class="btn-new-management-skeleton"></div>
+        </div>
+    </div>
+
+</section>}
+@else if(state() === 'empty'){
+<section>
+    <div class="container-empty">
+        <div class="welcome-banner-empty">
+
+            <h1> no data available</h1>
+            <p>we are currently experiencing some technical difficulties. our team is working hard to resolve the issue
+                as quickly as possible.</p>
+        </div>
+
+    </div>
+</section>
+}
+@else if(state() === 'warning'){
+<section>
+    <div class="container-warning">
+        <div class="welcome-banner-warning">
+            <div class="warning-icon">
+                <i class="bi bi-exclamation-triangle"></i>
+            </div>
+            <h1> services interuption detected</h1>
+            <p>we are currently experiencing some technical difficulties. our team is working hard to resolve the issue
+                as quickly as possible.</p>
+        </div>
+        <div class="btn">
+            <button class="btn-resolve-issue"> resolve issue</button>
+        </div>
+    </div>
+
+</section>
+}
+@else{
+<section>
+    <div class="container">
+        <div class="welcome-banner">
+            <h1>system overview</h1>
+            <p>real-time performance metrics for learnify university</p>
+        </div>
+        <div class="btn">
+            <button class="btn-view-report"> <i class="bi bi-download"></i> download report</button>
+            <button class="btn-new-management"> <i class="bi bi-plus"></i> new management</button>
+        </div>
+    </div>
+
+</section>
+}

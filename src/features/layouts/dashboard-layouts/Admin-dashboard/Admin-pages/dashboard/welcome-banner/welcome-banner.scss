@@ -1,0 +1,184 @@
+.container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px;
+    background-color: #f8f9fa;
+    border-radius: 10px;
+    margin-bottom: 20px;
+}
+
+.welcome-banner {
+    h1 {
+        font-size: 24px;
+        font-weight: bold;
+        text-transform: capitalize;
+        color: #000;
+    }
+
+    p {
+        font-size: 16px;
+        color: #6c757d;
+    }
+}
+
+.btn {
+    button {
+        padding: 10px 20px;
+        border-radius: 5px;
+        border: none;
+        cursor: pointer;
+        font-size: 16px;
+        font-weight: bold;
+        text-transform: capitalize;
+        margin-left: 10px;
+        border-radius: 15px;
+
+
+        &.btn-view-report {
+            background-color: #fff;
+            color: #000;
+            transition: all 1s ease;
+
+            i {
+                margin-right: 5px;
+                font-size: 16px;
+                color: #000;
+            }
+
+            &:hover {
+                background-color: blue;
+                color: #fff;
+
+                i {
+                    color: #fff;
+                }
+            }
+        }
+
+        &.btn-new-management {
+            background-color: blue;
+            color: #fff;
+            transition: all 1s ease;
+
+
+            i {
+                margin-right: 5px;
+                font-size: 16px;
+                color: #fff;
+            }
+
+            &:hover {
+                background-color: #fff;
+                color: #000;
+
+                i {
+                    color: #000;
+                }
+            }
+
+        }
+    }
+}
+
+.welcome-banner-skeleton {
+    .skeleton-title {
+        color: #000;
+        text-transform: capitalize;
+        font-weight: bold;
+    }
+
+    .skeleton-description {
+        width: 200px;
+        height: 16px;
+        border-radius: 15px;
+        background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+        background-size: 200% 100%;
+        animation: shimmer 1.5s infinite
+    }
+}
+
+.btn-skeleton {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px;
+    background-color: #f8f9fa;
+    border-radius: 10px;
+    margin-bottom: 20px;
+}
+
+.btn-view-report-skeleton {
+    width: 200px;
+    height: 24px;
+    border-radius: 15px;
+    margin-left: 10px;
+    background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
+}
+
+.btn-new-management-skeleton {
+    width: 200px;
+    height: 24px;
+    border-radius: 15px;
+    margin-left: 10px;
+    background: linear-gradient(90deg, rgba(0, 0, 255, 0.381) 25%, rgba(0, 0, 255, 0.189) 50%, rgba(0, 0, 255, 0.2) 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
+}
+
+@keyframes shimmer {
+    0% {
+        background-position: 200% 0;
+    }
+
+    100% {
+        background-position: -200% 0;
+    }
+}
+
+.container-warning {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px;
+    background-color: rgba(255, 166, 0, 0.741);
+    border-radius: 10px;
+    margin-bottom: 20px;
+
+    h1 {
+        font-size: 24px;
+        font-weight: bold;
+        text-transform: capitalize;
+        color: #000;
+        margin-bottom: 10px;
+    }
+
+    p {
+        font-size: 16px;
+        color: #6c757d;
+        margin-bottom: 10px;
+    }
+
+    .warning-icon {
+        i {
+            font-size: 24px;
+            color: #000;
+        }
+    }
+}
+
+.btn-resolve-issue {
+    background-color: orange;
+    color: #000;
+    transition: all 1s ease;
+
+
+    &:hover {
+        background-color: white;
+        color: #000;
+
+
+    }
+}

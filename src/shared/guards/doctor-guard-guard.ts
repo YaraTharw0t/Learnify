@@ -11,10 +11,6 @@ export const doctorGuardGuard: CanActivateFn = (route, state) => {
     const role = localStorage.getItem('roles') || sessionStorage.getItem('roles');
     
     if (role === 'Doctor') {
-      // If we're already trying to go to Doctor-dashboard, we shouldn't redirect again (prevents loops)
-      if (state.url !== '/Doctor-dashboard') {
-        router.navigate(['/Doctor-dashboard']);
-      }
       return true;
     } else {
       router.navigate(['/login']);

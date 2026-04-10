@@ -6,8 +6,8 @@ import { DoctorNavbar } from './components/Doctor-navbar/Doctor-navbar';
 @Component({
   selector: 'app-doctor-dashboard',
   imports: [RouterOutlet, DoctorSidebar, DoctorNavbar],
-  templateUrl: './doctor-dashboard.html',
-  styleUrl: './doctor-dashboard.scss',
+  templateUrl: './Doctor-dashboard.html',
+  styleUrl: './Doctor-dashboard.scss',
 })
 export class DoctorDashboard {
 
