@@ -10,4 +10,6 @@ export class FeatureEndpoint {
     static LECTURE_ASSIGNMENT = `/api/v1/academic/lectures/{lectureId}/assignment`;
     static LECTURE_QUIZ = `/api/v1/academic/lectures/{lectureId}/quiz`;
     static LECTURE_ATTENDANCE = `/api/v1/academic/lectures/{lectureId}/attendance`;
+    static ADMIN_COURSE_CATALOGS = `/api/v1/academic/admin/course-catalogs`;
+
 }

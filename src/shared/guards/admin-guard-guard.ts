@@ -11,10 +11,6 @@ export const adminGuardGuard: CanActivateFn = (route, state) => {
     const role = localStorage.getItem('roles') || sessionStorage.getItem('roles');
     
     if (role === 'SuperAdmin' || role === 'Admin') {
-      // If we're already trying to go to Admin-dashboard, we shouldn't redirect again (prevents loops)
-      if (state.url !== '/Admin-dashboard') {
-          router.navigate(['/Admin-dashboard']);
-      }
       return true;
     } else {
       router.navigate(['/login']);

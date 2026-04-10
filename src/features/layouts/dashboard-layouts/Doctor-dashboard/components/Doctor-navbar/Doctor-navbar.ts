@@ -3,8 +3,8 @@ import { Component } from '@angular/core';
 @Component({
   selector: 'app-doctor-navbar',
   imports: [],
-  templateUrl: './doctor-navbar.html',
-  styleUrl: './doctor-navbar.scss',
+  templateUrl: './Doctor-navbar.html',
+  styleUrl: './Doctor-navbar.scss',
 })
 export class DoctorNavbar {
 

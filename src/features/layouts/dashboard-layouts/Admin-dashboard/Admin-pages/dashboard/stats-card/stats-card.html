@@ -1,0 +1,183 @@
+@if(state() === 'loading') {
+<section class="stats-card-wrapper">
+    <div class="container">
+        <div class="row g-4">
+            <!-- Skeleton Loading -->
+            <div class="col-md-3">
+                <div class="modern-stat-card skeleton"></div>
+            </div>
+            <div class="col-md-3">
+                <div class="modern-stat-card skeleton"></div>
+            </div>
+            <div class="col-md-3">
+                <div class="modern-stat-card skeleton"></div>
+            </div>
+            <div class="col-md-3">
+                <div class="modern-stat-card skeleton"></div>
+            </div>
+        </div>
+    </div>
+</section>
+}
+@else if (state() === 'empty') {
+<section class="stats-card-wrapper">
+    <div class="container">
+        <div class="row g-4">
+            <!-- Empty Students Card -->
+            <div class="col-md-3">
+                <div class="modern-stat-card">
+                    <div class="card-icon-wrapper black-icon">
+                        <i class="bi bi-mortarboard"></i>
+                    </div>
+                    <div class="card-content">
+                        <h5 class="card-title">Total Students</h5>
+                        <h2 class="card-number">0</h2>
+                        <div class="card-badge disabled-badge">
+                            <span>No data available</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Empty Courses Card -->
+            <div class="col-md-3">
+                <div class="modern-stat-card">
+                    <div class="card-icon-wrapper black-icon">
+                        <i class="bi bi-book-half"></i>
+                    </div>
+                    <div class="card-content">
+                        <h5 class="card-title">Active Courses</h5>
+                        <h2 class="card-number">0</h2>
+                        <div class="card-badge disabled-badge">
+                            <span>No data available</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Empty Doctors Card -->
+            <div class="col-md-3">
+                <div class="modern-stat-card">
+                    <div class="card-icon-wrapper black-icon">
+                        <i class="bi bi-person-check"></i>
+                    </div>
+                    <div class="card-content">
+                        <h5 class="card-title">Total Doctors</h5>
+                        <h2 class="card-number">0</h2>
+                        <div class="card-badge disabled-badge">
+                            <span>No data available</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Empty Disabled Accounts Card -->
+            <div class="col-md-3">
+                <div class="modern-stat-card">
+                    <div class="card-icon-wrapper black-icon">
+                        <i class="bi bi-person-x"></i>
+                    </div>
+                    <div class="card-content">
+                        <h5 class="card-title">Disabled Accounts</h5>
+                        <h2 class="card-number">0</h2>
+                        <div class="card-badge disabled-badge">
+                            <span>No data available</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+}
+@else if (state() === 'warning') {
+<section class="stats-card-wrapper">
+    <div class="container">
+        <div class="modern-stat-card error-card">
+            <div class="card-icon-wrapper red-icon">
+                <i class="bi bi-exclamation-triangle"></i>
+            </div>
+            <div class="card-content">
+                <h5 class="card-title text-danger">Service Interruption</h5>
+                <h2 class="card-number" style="font-size: 1.1rem; color: #4b5563; font-weight: 600;">Unable to load
+                    statistics at the moment. Please try resolving the issue.</h2>
+            </div>
+        </div>
+    </div>
+</section>
+}
+@else {
+<section class="stats-card-wrapper">
+    <div class="container">
+        <div class="row g-4">
+            <!-- Students Card -->
+            <div class="col-md-3">
+                <div class="modern-stat-card">
+                    <div class="card-icon-wrapper blue-icon">
+                        <i class="bi bi-mortarboard"></i>
+                    </div>
+                    <div class="card-content">
+                        <h5 class="card-title">Total Students</h5>
+                        <h2 class="card-number">{{ totalStudents() }}</h2>
+                        <div class="card-badge new-badge">
+                            <i class="bi bi-graph-up"></i>
+                            <span>+{{ newStudentsCount() }} New this month</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- Doctors Card -->
+            <div class="col-md-3">
+                <div class="modern-stat-card">
+                    <div class="card-icon-wrapper purple-icon">
+                        <i class="bi bi-person-check"></i>
+                    </div>
+                    <div class="card-content">
+                        <h5 class="card-title">Total Doctors</h5>
+                        <h2 class="card-number">{{ totalDoctors() }}</h2>
+                        <div class="card-badge info-badge">
+                            <i class="bi bi-activity"></i>
+                            <span>Active personnel</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- Active Courses Card -->
+            <div class="col-md-3">
+                <div class="modern-stat-card">
+                    <div class="card-icon-wrapper green-icon">
+                        <i class="bi bi-book-half"></i>
+                    </div>
+                    <div class="card-content">
+                        <h5 class="card-title">Active Courses</h5>
+                        <h2 class="card-number">{{ totalActiveCourses() }}</h2>
+                        <div class="card-badge success-badge">
+                            <i class="bi bi-check-circle"></i>
+                            <span>Available to students</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+
+            <!-- Disabled Accounts Card -->
+            <div class="col-md-3">
+                <div class="modern-stat-card">
+                    <div class="card-icon-wrapper red-icon">
+                        <i class="bi bi-person-x"></i>
+                    </div>
+                    <div class="card-content">
+                        <h5 class="card-title">Disabled Accounts</h5>
+                        <h2 class="card-number">{{ totalDisabledAccounts() }}</h2>
+                        <div class="card-badge warning-badge">
+                            <i class="bi bi-exclamation-triangle"></i>
+                            <span>Requires review</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+}

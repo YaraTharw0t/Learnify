@@ -105,9 +105,17 @@
                 }
 
                 &.active {
-                    background: #2f71ff;
+                    background: linear-gradient(90deg, rgba(47, 113, 255, 0.2) 0%, transparent 100%);
                     color: #ffffff;
-                    box-shadow: 0 4px 15px rgba(47, 113, 255, 0.3);
+                    border-left: 4px solid #2f71ff;
+                    border-radius: 0 12px 12px 0;
+                    box-shadow: none;
+                    transform: translateX(5px);
+
+                    i {
+                        color: #558dff; /* لون أيقونة أزرق مضيء */
+                        transform: scale(1.1);
+                    }
                 }
             }
         }
@@ -137,3 +145,4 @@
     background: rgba(255, 255, 255, 0.1);
     border-radius: 10px;
 }
+

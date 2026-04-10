@@ -1,10 +1,10 @@
 import { Component, inject } from '@angular/core';
 import { AuthService } from 'auth';
-import { Router } from '@angular/router';
+import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 
 @Component({
   selector: 'app-admin-sidebar',
-  imports: [],
+  imports: [RouterLink, RouterLinkActive],
   templateUrl: './Admin-sidebar.html',
   styleUrl: './Admin-sidebar.scss',
 })

@@ -61,13 +61,11 @@ export const routes: Routes = [
 
     // Admin routes
     {
-        path: 'Admin-dashboard', loadComponent: () => import('../features/layouts/dashboard-layouts/Admin-dashboard/Admin-dashboard').then(c => c.AdminDashboard),
+        path: 'Admin-dashboard', loadComponent: () => import('../features/layouts/dashboard-layouts/Admin-dashboard/Admin-dashboard').then(c => c.AdminDashboard), title: 'Admin-dashboard',
         canActivate: [adminGuardGuard],
         children: [
-            // TODO: Uncomment and add correct paths when admin sub-pages are created
-            // { path: 'Admin-dashboard', redirectTo: 'admin-dashboard', pathMatch: 'full' },
-
-
+            { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
+            { path: 'dashboard', loadComponent: () => import('../features/layouts/dashboard-layouts/Admin-dashboard/Admin-pages/dashboard/dashboard').then(c => c.Dashboard), title: 'Dashboard' }
         ]
     },
 
@@ -77,10 +75,8 @@ export const routes: Routes = [
         path: 'Doctor-dashboard', loadComponent: () => import('../features/layouts/dashboard-layouts/Doctor-dashboard/Doctor-dashboard').then(c => c.DoctorDashboard),
         canActivate: [doctorGuardGuard],
         children: [
-            // TODO: Uncomment and add correct paths when doctor sub-pages are created
-            // { path: '', redirectTo: 'home', pathMatch: 'full' },
-
-
+            { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
+            { path: 'dashboard', loadComponent: () => import('../features/layouts/dashboard-layouts/Doctor-dashboard/doctor-pages/dashboard/dashboard').then(c => c.Dashboard), title: 'Dashboard' }
         ]
     },
 ]
