@@ -71,15 +71,15 @@
                 </div>
             </div>
 
-            <!-- Empty Disabled Accounts Card -->
+            <!-- Empty Attendance Card -->
             <div class="col-md-3">
                 <div class="modern-stat-card">
                     <div class="card-icon-wrapper black-icon">
-                        <i class="bi bi-person-x"></i>
+                        <i class="bi bi-calendar-check"></i>
                     </div>
                     <div class="card-content">
-                        <h5 class="card-title">Disabled Accounts</h5>
-                        <h2 class="card-number">0</h2>
+                        <h5 class="card-title">Attendance Avg</h5>
+                        <h2 class="card-number">0%</h2>
                         <div class="card-badge disabled-badge">
                             <span>No data available</span>
                         </div>
@@ -161,18 +161,18 @@
 
 
 
-            <!-- Disabled Accounts Card -->
+            <!-- Attendance Average Card -->
             <div class="col-md-3">
                 <div class="modern-stat-card">
                     <div class="card-icon-wrapper red-icon">
-                        <i class="bi bi-person-x"></i>
+                        <i class="bi bi-calendar-check"></i>
                     </div>
                     <div class="card-content">
-                        <h5 class="card-title">Disabled Accounts</h5>
-                        <h2 class="card-number">{{ totalDisabledAccounts() }}</h2>
+                        <h5 class="card-title">Attendance Avg</h5>
+                        <h2 class="card-number">{{ systemAttendanceAverage() }}%</h2>
                         <div class="card-badge warning-badge">
-                            <i class="bi bi-exclamation-triangle"></i>
-                            <span>Requires review</span>
+                            <i class="bi bi-activity"></i>
+                            <span>System average</span>
                         </div>
                     </div>
                 </div>

@@ -26,3 +26,21 @@ export interface User {
     createdAt: string
     departmentId?: string
 }
+
+export interface AdminReportingResponse {
+    data: AdminReportingData
+    message: string
+    isSuccess: boolean
+    statusCode: number
+    errors: any[]
+    timestamp: string
+}
+
+export interface AdminReportingData {
+    totalStudents: number
+    totalDoctors: number
+    totalCourses: number
+    systemAttendanceAverage: number
+    topCoursesByEnrollment: any[]
+    lowestAttendanceCourses: any[]
+}

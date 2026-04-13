@@ -1,5 +1,8 @@
 <section>
     <div class="sidebar-container">
+        <button class="sidebar-close" (click)="onCloseSidebar()">
+            <i class="bi bi-x-lg"></i>
+        </button>
         <div class="sidebar-logo">
             <div class="logo">
                 <img src="./Logo.png" alt="">
@@ -13,13 +16,23 @@
 
         <div class="sidebar-links-one">
             <ul>
-                <li><a href=""> <i class="bi bi-house"></i> dashboard</a></li>
-                <li><a href=""> <i class="bi bi-book"></i> my-courses</a></li>
-                <li><a href=""> <i class="bi bi-calendar-check"></i> Attendance</a></li>
-                <li><a href=""> <i class="bi bi-question-circle"></i> quizes</a></li>
-                <li><a href=""> <i class="bi bi-file-earmark-bar-graph"></i> grades</a></li>
-                <li><a href=""> <i class="bi bi-bell"></i> notifications</a></li>
-                <li><a href=""> <i class="bi bi-chat-dots"></i> messages</a></li>
+                <li><a routerLink="/Doctor-dashboard/dashboard" routerLinkActive="active"> <i class="bi bi-house"></i>
+                        dashboard</a></li>
+                <li><a routerLink="/Doctor-dashboard/my-courses" routerLinkActive="active"> <i class="bi bi-book"></i>
+                        my-courses</a></li>
+                <li><a routerLink="/Doctor-dashboard/attendance" routerLinkActive="active"> <i
+                            class="bi bi-calendar-check"></i>
+                        Attendance</a></li>
+                <li><a routerLink="/Doctor-dashboard/quizzes" routerLinkActive="active"> <i
+                            class="bi bi-question-circle"></i> quizzes</a>
+                </li>
+                <li><a routerLink="/Doctor-dashboard/grades" routerLinkActive="active"> <i
+                            class="bi bi-file-earmark-bar-graph"></i>
+                        grades</a></li>
+                <li><a routerLink="/Doctor-dashboard/notifications" routerLinkActive="active"> <i class="bi bi-bell"></i>
+                        notifications</a></li>
+                <li><a routerLink="/Doctor-dashboard/messages" routerLinkActive="active"> <i
+                            class="bi bi-chat-dots"></i> messages</a></li>
             </ul>
         </div>
         <div class="sidebar-links-two">

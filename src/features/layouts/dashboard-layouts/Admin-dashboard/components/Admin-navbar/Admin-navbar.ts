@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, EventEmitter, Output } from '@angular/core';
 
 @Component({
   selector: 'app-admin-navbar',
@@ -7,5 +7,9 @@ import { Component } from '@angular/core';
   styleUrl: './Admin-navbar.scss',
 })
 export class AdminNavbar {
+  @Output() toggleSidebar = new EventEmitter<void>();
 
+  onToggleSidebar() {
+    this.toggleSidebar.emit();
+  }
 }

@@ -1,4 +1,4 @@
-export class FeatureEndpoint {
+export class AcademicEndpoints {
     static SCHEDULE = `/api/v1/academic/schedule`;
     static MIDTERM = `/api/v1/academic/midterm`;
     static COURSES = `/api/v1/academic/courses`;
@@ -10,6 +10,4 @@ export class FeatureEndpoint {
     static LECTURE_ASSIGNMENT = `/api/v1/academic/lectures/{lectureId}/assignment`;
     static LECTURE_QUIZ = `/api/v1/academic/lectures/{lectureId}/quiz`;
     static LECTURE_ATTENDANCE = `/api/v1/academic/lectures/{lectureId}/attendance`;
-    static ADMIN_COURSE_CATALOGS = `/api/v1/academic/admin/course-catalogs`;
-
 }

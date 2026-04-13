@@ -1,11 +1,14 @@
-<section class="dashboard-layout">
+<section class="dashboard-layout" [class.sidebar-open]="isSidebarOpen">
+    @if (isSidebarOpen) {
+        <div class="sidebar-overlay" (click)="closeSidebar()"></div>
+    }
     <aside class="sidebar">
-        <app-admin-sidebar></app-admin-sidebar>
+        <app-admin-sidebar (closeSidebar)="closeSidebar()"></app-admin-sidebar>
     </aside>
 
     <main class="main-content">
         <header class="navbar">
-            <app-admin-navbar></app-admin-navbar>
+            <app-admin-navbar (toggleSidebar)="toggleSidebar()"></app-admin-navbar>
         </header>
 
         <section class="content">

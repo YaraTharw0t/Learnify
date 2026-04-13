@@ -1,16 +1,22 @@
-import { Component, inject } from '@angular/core';
+import { Component, EventEmitter, inject, Output } from '@angular/core';
 import { AuthService } from 'auth';
-import { Router } from '@angular/router';
+import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 
 @Component({
   selector: 'app-doctor-sidebar',
-  imports: [],
+  imports: [RouterLink, RouterLinkActive],
   templateUrl: './Doctor-sidebar.html',
   styleUrl: './Doctor-sidebar.scss',
 })
 export class DoctorSidebar {
   private authService = inject(AuthService);
   private router = inject(Router);
+ 
+   @Output() closeSidebar = new EventEmitter<void>();
+ 
+   onCloseSidebar() {
+     this.closeSidebar.emit();
+   }
 
   logout() {
     const token = localStorage.getItem('usertoken') || sessionStorage.getItem('usertoken');

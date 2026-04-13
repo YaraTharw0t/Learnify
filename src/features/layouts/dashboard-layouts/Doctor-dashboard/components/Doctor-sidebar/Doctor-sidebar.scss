@@ -7,6 +7,34 @@
     box-shadow: 4px 0 15px rgba(0, 0, 0, 0.05);
     box-sizing: border-box;
     font-family: 'Cairo', sans-serif;
+    position: relative;
+}
+
+.sidebar-close {
+    display: none;
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #fff;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    z-index: 10;
+    transition: all 0.3s ease;
+
+    &:hover {
+        background: rgba(255, 255, 255, 0.1);
+        transform: rotate(90deg);
+    }
+
+    @media (max-width: 768px) {
+        display: flex;
+    }
 }
 
 .sidebar-logo {
@@ -106,7 +134,7 @@
                     font-size: 1rem;
                 }
 
-                &:hover {
+                &:hover, &.active {
                     background-color: rgba(255, 255, 255, 0.05);
                     color: #ffffff;
                     transform: translateX(5px);
@@ -116,6 +144,12 @@
                         transform: scale(1.1);
                     }
                 }
+
+                &.active {
+                    background: linear-gradient(90deg, rgba(47, 113, 255, 0.15) 0%, transparent 100%);
+                    border-left: 4px solid #2f71ff;
+                    border-radius: 0 10px 10px 0;
+                }
             }
         }
     }
@@ -124,20 +158,20 @@
 .sidebar-links-one {
     flex-grow: 1;
     overflow-y: auto;
-    
+
     &::-webkit-scrollbar {
         width: 4px;
     }
-    
+
     &::-webkit-scrollbar-track {
         background: transparent;
     }
-    
+
     &::-webkit-scrollbar-thumb {
         background: rgba(255, 255, 255, 0.1);
         border-radius: 10px;
     }
-    
+
     &::-webkit-scrollbar-thumb:hover {
         background: rgba(255, 255, 255, 0.2);
     }

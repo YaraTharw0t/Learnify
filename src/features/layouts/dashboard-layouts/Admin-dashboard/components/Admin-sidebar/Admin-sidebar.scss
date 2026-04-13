@@ -8,8 +8,34 @@
     padding: 30px 20px;
     box-sizing: border-box;
     font-family: 'Cairo', sans-serif;
-    position: sticky;
-    top: 0;
+    position: relative;
+}
+
+.sidebar-close {
+    display: none;
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #fff;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    z-index: 10;
+    transition: all 0.3s ease;
+
+    &:hover {
+        background: rgba(255, 255, 255, 0.1);
+        transform: rotate(90deg);
+    }
+
+    @media (max-width: 768px) {
+        display: flex;
+    }
 }
 
 .sidebar-logo {
