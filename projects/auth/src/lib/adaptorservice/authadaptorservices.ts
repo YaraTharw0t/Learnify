@@ -1,9 +1,8 @@
-
-import { BASE_URL } from './../baseurl';
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { AuthSuccess, AuthOTP, AuthBasic, AuthResponse, OTPResponse, BasicResponse } from '../interfaces/auth';
 import { Adaptor } from '../interfaces/adaptor';
+import { AUTH_URL } from '../tokens';
 
 @Injectable({
   providedIn: 'root',
@@ -11,7 +10,7 @@ import { Adaptor } from '../interfaces/adaptor';
 export class AuthAdaptor implements Adaptor {
 
   _httpclient = inject(HttpClient)
-  BASE_URL = inject(BASE_URL, { optional: true })
+  BASE_URL = inject(AUTH_URL, { optional: true })
 
 
   adapt(data: AuthSuccess): AuthResponse {

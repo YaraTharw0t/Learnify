@@ -18,7 +18,7 @@ export class StatsCard implements OnInit {
   totalStudents = signal<number>(0);
   newStudentsCount = signal<number>(0);
   totalDoctors = signal<number>(0);
-  totalDisabledAccounts = signal<number>(0);
+  systemAttendanceAverage = signal<number>(0);
 
   private platformId = inject(PLATFORM_ID);
   private adminService = inject(AdminDashboardService);
@@ -34,15 +34,21 @@ export class StatsCard implements OnInit {
   fetchStatistics() {
     import('rxjs').then(({ forkJoin }) => {
       forkJoin({
-        usersRes: this.adminService.getAllUsers(1, 10000),
-        coursesRes: this.coursesService.getAllCourseCatalogs()
+        reportingRes: this.adminService.getAdminReporting(),
+        usersRes: this.adminService.getAllUsers(1, 10000) // Keep for manual "New this month" calculation
       }).subscribe({
-        next: ({ usersRes, coursesRes }) => {
-          // --- معالجة المستخدمين ---
-          const allUsers = usersRes.data.items || [];
+        next: ({ reportingRes, usersRes }) => {
+          const stats = reportingRes.data;
 
+          // --- 1. Set values from Reporting API ---
+          this.totalStudents.set(stats.totalStudents);
+          this.totalDoctors.set(stats.totalDoctors);
+          this.totalActiveCourses.set(stats.totalCourses);
+          this.systemAttendanceAverage.set(stats.systemAttendanceAverage);
+
+          // --- 2. Calculate "New this month" from Users API ---
+          const allUsers = usersRes.data.items || [];
           const students = allUsers.filter((user: User) => user.roles.includes('Student'));
-          const studentsCount = students.length;
 
           const thirtyDaysAgo = new Date();
           thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
@@ -52,27 +58,15 @@ export class StatsCard implements OnInit {
             return joinedDate >= thirtyDaysAgo;
           }).length;
 
-          const doctorsCount = allUsers.filter((user: User) => user.roles.includes('Doctor')).length;
-          const disabledCount = allUsers.filter((user: User) => !user.isActivated).length;
-
-          // --- معالجة الكورسات ---
-          // هنتأكد أولاً إذا كان الرد مصفوفة مباشرة ولا جوه data.items (Pagination)
-          const allCourses = Array.isArray(coursesRes) ? coursesRes : (coursesRes?.data?.items || coursesRes?.data || []);
-          const activeCoursesCount = allCourses.filter((course: AdminCourseCatalogs) => !course.isDeleted).length;
-
-          // إسناد الأرقام للـ Signals
-          this.totalStudents.set(studentsCount);
           this.newStudentsCount.set(newStudents);
-          this.totalDoctors.set(doctorsCount);
-          this.totalDisabledAccounts.set(disabledCount);
-          this.totalActiveCourses.set(activeCoursesCount);
 
-          if (allUsers.length === 0 && allCourses.length === 0) {
+          // --- 3. Set State ---
+          if (!stats || (stats.totalStudents === 0 && stats.totalCourses === 0)) {
             this.state.set('empty');
           } else {
             setTimeout(() => {
               this.state.set('default');
-            }, 1500);
+            }, 1000);
           }
         },
         error: (err) => {

@@ -8,7 +8,6 @@ export class AuthEndpoint {
     static RESETPASSWORD = `/api/v1/auth/reset-password`
     static LOGOUT = `/api/v1/auth/logout`
     static REFRESHTOKEN = `/api/v1/auth/refresh`
-    static USERS = `/api/v1/auth/admin/users`;
 
 
 }

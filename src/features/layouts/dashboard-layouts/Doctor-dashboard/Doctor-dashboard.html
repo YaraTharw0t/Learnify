@@ -1,8 +1,11 @@
 <section>
-    <div class="dashboard-layout">
-        <app-doctor-sidebar></app-doctor-sidebar>
+    <div class="dashboard-layout" [class.sidebar-open]="isSidebarOpen">
+        @if (isSidebarOpen) {
+            <div class="sidebar-overlay" (click)="closeSidebar()"></div>
+        }
+        <app-doctor-sidebar (closeSidebar)="closeSidebar()"></app-doctor-sidebar>
         <div class="main-content">
-            <app-doctor-navbar></app-doctor-navbar>
+            <app-doctor-navbar (toggleSidebar)="toggleSidebar()"></app-doctor-navbar>
             <div class="content">
                 <router-outlet></router-outlet>
             </div>

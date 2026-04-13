@@ -65,7 +65,11 @@ export const routes: Routes = [
         canActivate: [adminGuardGuard],
         children: [
             { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
-            { path: 'dashboard', loadComponent: () => import('../features/layouts/dashboard-layouts/Admin-dashboard/Admin-pages/dashboard/dashboard').then(c => c.Dashboard), title: 'Dashboard' }
+            { path: 'dashboard', loadComponent: () => import('../features/layouts/dashboard-layouts/Admin-dashboard/Admin-pages/dashboard/dashboard').then(c => c.Dashboard), title: 'Dashboard' },
+            { path: 'users', loadComponent: () => import('../features/layouts/dashboard-layouts/Admin-dashboard/Admin-pages/users/users').then(c => c.Users), title: 'Users' },
+            { path: 'courses', loadComponent: () => import('../features/layouts/dashboard-layouts/Admin-dashboard/Admin-pages/courses/courses').then(c => c.Courses), title: 'Courses' },
+            { path: 'notifications', loadComponent: () => import('../features/layouts/dashboard-layouts/Admin-dashboard/Admin-pages/notifications/notifications').then(c => c.Notifications), title: 'Notifications' },
+            { path: 'settings', loadComponent: () => import('../features/layouts/dashboard-layouts/Admin-dashboard/Admin-pages/settings/settings').then(c => c.Settings), title: 'Settings' },
         ]
     },
 
@@ -76,7 +80,13 @@ export const routes: Routes = [
         canActivate: [doctorGuardGuard],
         children: [
             { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
-            { path: 'dashboard', loadComponent: () => import('../features/layouts/dashboard-layouts/Doctor-dashboard/doctor-pages/dashboard/dashboard').then(c => c.Dashboard), title: 'Dashboard' }
+            { path: 'dashboard', loadComponent: () => import('../features/layouts/dashboard-layouts/Doctor-dashboard/doctor-pages/dashboard/dashboard').then(c => c.Dashboard), title: 'Dashboard' },
+            { path: 'my-courses', loadComponent: () => import('../features/layouts/dashboard-layouts/Doctor-dashboard/doctor-pages/my-courses/my-courses').then(c => c.MyCourses), title: 'My Courses' },
+            { path: 'attendance', loadComponent: () => import('../features/layouts/dashboard-layouts/Doctor-dashboard/doctor-pages/attendance/attendance').then(c => c.Attendance), title: 'Attendance' },
+            { path: 'quizzes', loadComponent: () => import('../features/layouts/dashboard-layouts/Doctor-dashboard/doctor-pages/quizzes/quizzes').then(c => c.Quizzes), title: 'Quizzes' },
+            { path: 'grades', loadComponent: () => import('../features/layouts/dashboard-layouts/Doctor-dashboard/doctor-pages/grades/grades').then(c => c.Grades), title: 'Grades' },
+            { path: 'notifications', loadComponent: () => import('../features/layouts/dashboard-layouts/Doctor-dashboard/doctor-pages/notifications/notifications').then(c => c.Notifications), title: 'Notifications' },
+            { path: 'messages', loadComponent: () => import('../features/layouts/dashboard-layouts/Doctor-dashboard/doctor-pages/messages/messages').then(c => c.Messages), title: 'Messages' }
         ]
     },
 ]

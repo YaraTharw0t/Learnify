@@ -182,3 +182,48 @@
 
     }
 }
+
+// Media Queries for Mobile Responsiveness
+@media (max-width: 768px) {
+    .container, .container-warning, .btn-skeleton {
+        flex-direction: column;
+        align-items: stretch !important;
+        gap: 20px;
+        padding: 25px 20px;
+    }
+
+    .welcome-banner, .welcome-banner-warning, .welcome-banner-empty, .welcome-banner-skeleton {
+        text-align: center;
+        
+        h1 {
+            font-size: 20px;
+            margin-right: 0;
+        }
+        
+        p {
+            font-size: 14px;
+        }
+    }
+
+    .btn, .btn-skeleton {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        width: 100%;
+
+        button, .btn-view-report-skeleton, .btn-new-management-skeleton {
+            width: 100% !important;
+            margin-left: 0 !important;
+            margin-bottom: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+    }
+
+    .warning-icon {
+        margin-bottom: 10px;
+        display: flex;
+        justify-content: center;
+    }
+}

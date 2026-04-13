@@ -1,16 +1,17 @@
-import { Injectable, inject } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
+import { AdminEndpoints } from '../enums/admin-endpoints';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Observable, map } from 'rxjs';
-import { BASE_URL } from '../../../projects/auth/src/lib/baseurl';
-import { UsersResponse } from '../interfaces/admin-dashboard';
-import { AuthEndpoint } from '../../../projects/auth/src/lib/enums/authEndpoint';
+import { AdminReportingResponse, UsersResponse } from '../interfaces/admin-dashboard';
+import { map, Observable } from 'rxjs';
+import { AUTH_URL, REPORTING_URL } from '../../Tokens/API-Token';
 
 @Injectable({
   providedIn: 'root',
 })
 export class AdminDashboardService {
   private http = inject(HttpClient);
-  private baseUrl = inject(BASE_URL);
+  private baseUrl = inject(AUTH_URL);
+  private reportingUrl = inject(REPORTING_URL);
 
   /**
    * Fetch all users from the API.
@@ -25,7 +26,16 @@ export class AdminDashboardService {
       params = params.set('search', search);
     }
 
-    return this.http.get<UsersResponse>(`${this.baseUrl}${AuthEndpoint.USERS}`, { params }).pipe(
+    return this.http.get<UsersResponse>(`${this.baseUrl}${AdminEndpoints.GET_ALL_USERS}`, { params }).pipe(
+      map(res => res)
+    );
+  }
+
+  /**
+   * Fetch admin reporting statistics.
+   */
+  getAdminReporting(): Observable<AdminReportingResponse> {
+    return this.http.get<AdminReportingResponse>(`${this.reportingUrl}${AdminEndpoints.ADMIN_REPORTING}`).pipe(
       map(res => res)
     );
   }

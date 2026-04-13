@@ -1,0 +1,182 @@
+section {
+    padding: 2.5rem 0;
+
+    .container {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 0 1.5rem;
+
+        .content {
+            // Enhanced Blue Gradient
+            background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 50%, #3b82f6 100%);
+            padding: 3.5rem 4rem;
+            border-radius: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 20px 40px rgba(30, 58, 138, 0.25);
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+
+            // Decorative Background Circles
+            &::before,
+            &::after {
+                content: '';
+                position: absolute;
+                border-radius: 50%;
+                background: radial-gradient(circle, rgba(255, 255, 255, 0.15) 0%, rgba(255, 255, 255, 0) 70%);
+                z-index: 1;
+            }
+
+            &::before {
+                width: 400px;
+                height: 400px;
+                top: -200px;
+                right: -100px;
+            }
+
+            &::after {
+                width: 300px;
+                height: 300px;
+                bottom: -150px;
+                left: -50px;
+            }
+
+            .title {
+                z-index: 2;
+                max-width: 60%;
+
+                h1 {
+                    font-size: 3rem;
+                    font-weight: 800;
+                    margin-bottom: 0.75rem;
+                    color: #ffffff;
+                    letter-spacing: -0.5px;
+                    text-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+                }
+
+                p {
+                    font-size: 1.2rem;
+                    line-height: 1.6;
+                    color: rgba(255, 255, 255, 0.95);
+                    margin-bottom: 0.5rem;
+                    font-weight: 400;
+
+                    &:not(:first-of-type) {
+                        font-size: 0.95rem;
+                        color: rgba(255, 255, 255, 0.7);
+                        display: inline-block;
+                        margin-right: 1.5rem;
+                    }
+                }
+            }
+
+            .actions {
+                display: flex;
+                gap: 1.25rem;
+                z-index: 2;
+
+                button {
+                    padding: 1rem 2rem;
+                    border-radius: 14px;
+                    border: none;
+                    font-weight: 700;
+                    cursor: pointer;
+                    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+                    font-size: 1rem;
+                    display: flex;
+                    align-items: center;
+                    gap: 0.5rem;
+                    
+                    i {
+                        color: inherit;
+                    }
+
+                    &.new-schedule {
+                        background-color: #ffffff;
+                        color: #1e3a8a;
+                        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+
+                        &:hover {
+                            background-color: #f1f5f9;
+                            transform: translateY(-5px);
+                            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+                        }
+                    }
+
+                    &.create-course {
+                        background: rgba(255, 255, 255, 0.1);
+                        color: #ffffff;
+                        backdrop-filter: blur(8px);
+                        border: 1px solid rgba(255, 255, 255, 0.2);
+
+                        &:hover {
+                            background: rgba(255, 255, 255, 0.2);
+                            transform: translateY(-5px);
+                            border-color: rgba(255, 255, 255, 0.4);
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+// Media Queries for Responsiveness
+@media (max-width: 1200px) {
+    section .container .content {
+        .title h1 {
+            font-size: 2.5rem;
+        }
+    }
+}
+
+@media (max-width: 992px) {
+    section .container .content {
+        flex-direction: column;
+        text-align: center;
+        gap: 3rem;
+        padding: 3rem 2rem;
+
+        .title {
+            max-width: 100%;
+        }
+
+        .actions {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+}
+
+@media (max-width: 640px) {
+    section .container .content {
+        padding: 2.5rem 1.5rem;
+
+        .title {
+            h1 {
+                font-size: 2.25rem;
+            }
+
+            p {
+                font-size: 1.1rem;
+
+                &:not(:first-of-type) {
+                    display: block;
+                    margin-right: 0;
+                    margin-bottom: 0.25rem;
+                }
+            }
+        }
+
+        .actions {
+            flex-direction: column;
+
+            button {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    }
+}

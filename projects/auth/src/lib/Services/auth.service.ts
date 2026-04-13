@@ -1,4 +1,4 @@
-import { BASE_URL } from '../baseurl';
+import { AUTH_URL } from '../tokens';
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable, PLATFORM_ID } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
@@ -15,7 +15,7 @@ import { BehaviorSubject } from 'rxjs';
 export class AuthService implements authapi {
 
    private _httpclient = inject(HttpClient)
-   private _baseUrl = inject(BASE_URL, { optional: true }) // عشان لو مش موجود ميوقفش البرنامج ويدي ايرور 
+   private _baseUrl = inject(AUTH_URL, { optional: true }) // عشان لو مش موجود ميوقفش البرنامج ويدي ايرور 
    //  وانا قصدي في  app.config.ts
    private adaptorservices = inject(AuthAdaptor)
    private _platformID = inject(PLATFORM_ID)

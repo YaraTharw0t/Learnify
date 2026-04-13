@@ -1,0 +1,10 @@
+import { InjectionToken } from "@angular/core";
+export { AUTH_URL } from 'auth';
+export const ACADEMIC_URL = new InjectionToken<string>('ACADEMIC_URL');
+export const ATTENDANCE_URL = new InjectionToken<string>('ATTENDANCE_URL');
+export const EXAM_URL = new InjectionToken<string>('EXAM_URL');
+export const GRADE_URL = new InjectionToken<string>('GRADE_URL');
+export const NOTIFICATION_URL = new InjectionToken<string>('NOTIFICATION_URL');
+export const MESSAGE_URL = new InjectionToken<string>('MESSAGE_URL');
+export const PROGRESS_URL = new InjectionToken<string>('PROGRESS_URL');
+export const REPORTING_URL = new InjectionToken<string>('REPORTING_URL');

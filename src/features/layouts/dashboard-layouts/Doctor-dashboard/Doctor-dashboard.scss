@@ -37,4 +37,38 @@
         padding: 30px;
         flex-grow: 1;
     }
+
+    .sidebar-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 1040;
+    }
+
+    @media (max-width: 768px) {
+        app-doctor-sidebar {
+            position: fixed;
+            left: -100%;
+            transition: left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            height: 100vh;
+            z-index: 1050; // Ensure it's above overlay and navbar
+        }
+    
+        .main-content {
+            width: 100%;
+        }
+
+        &.sidebar-open {
+            app-doctor-sidebar {
+                left: 0;
+            }
+            .sidebar-overlay {
+                display: block;
+            }
+        }
+    }
 }

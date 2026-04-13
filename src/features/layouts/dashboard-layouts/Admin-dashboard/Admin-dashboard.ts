@@ -11,5 +11,13 @@ import { AdminNavbar } from './components/Admin-navbar/Admin-navbar';
   styleUrl: './Admin-dashboard.scss',
 })
 export class AdminDashboard {
+  isSidebarOpen = false;
 
+  toggleSidebar() {
+    this.isSidebarOpen = !this.isSidebarOpen;
+  }
+
+  closeSidebar() {
+    this.isSidebarOpen = false;
+  }
 }

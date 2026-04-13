@@ -1,5 +1,13 @@
 
 export const env = {
-    apiUrlAuth: 'http://44.200.213.126:5000',
-    apiUrlMain: 'http://44.200.213.126:5001',
+    production: false,
+    apiUrlAuth: 'https://auth.learnefy.tech',
+    apiUrlAcademic: 'https://academic.learnefy.tech',
+    apiUrlAttendance: 'https://attendance.learnefy.tech',
+    apiUrlExam: 'https://exam.learnefy.tech',
+    apiUrlGrade: 'https://grade.learnefy.tech',
+    apiUrlNotification: 'https://notification.learnefy.tech',
+    apiUrlMessage: 'https://message.learnefy.tech',
+    apiUrlProgress: 'https://progress.learnefy.tech',
+    apiUrlReporting: 'https://reporting.learnefy.tech',
 }

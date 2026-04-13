@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, EventEmitter, Output } from '@angular/core';
 
 @Component({
   selector: 'app-doctor-navbar',
@@ -7,5 +7,9 @@ import { Component } from '@angular/core';
   styleUrl: './Doctor-navbar.scss',
 })
 export class DoctorNavbar {
+  @Output() toggleSidebar = new EventEmitter<void>();
 
+  onToggleSidebar() {
+    this.toggleSidebar.emit();
+  }
 }

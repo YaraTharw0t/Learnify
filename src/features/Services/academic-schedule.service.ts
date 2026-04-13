@@ -1,8 +1,8 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { map, Observable } from 'rxjs';
-import { BASE_URL_MAIN } from '../base/baseurl';
-import { FeatureEndpoint } from '../enums/endpoint';
+import { AcademicEndpoints } from '../enums/academic-endpoints';
+import { ACADEMIC_URL } from '../../Tokens/API-Token';
 import { BaseResponse, Schedule } from '../interfaces/Acadmic-Schedule';
 
 @Injectable({
@@ -10,11 +10,11 @@ import { BaseResponse, Schedule } from '../interfaces/Acadmic-Schedule';
 })
 export class AcademicScheduleService {
   private http = inject(HttpClient);
-  private baseUrl = inject(BASE_URL_MAIN);
+  private baseUrl = inject(ACADEMIC_URL);
 
   // عرض الجدول (صورة وبيانات بسيطة)
   getSchedule(): Observable<Schedule[]> {
-    return this.http.get<BaseResponse<Schedule[]>>(`${this.baseUrl}${FeatureEndpoint.SCHEDULE}`).pipe(
+    return this.http.get<BaseResponse<Schedule[]>>(`${this.baseUrl}${AcademicEndpoints.SCHEDULE}`).pipe(
       map(res => res.data || [])
     );
   }
