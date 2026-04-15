@@ -12,7 +12,7 @@ import { AdminCourseCatalogs } from '../../../../../../interfaces/admin-course-c
   styleUrl: './stats-card.scss',
 })
 export class StatsCard implements OnInit {
-  // حالة المكون الداخلي للتحكم في ظهوره
+  // بنتحكم في حالة المكون عشان نعرف نظهره إمتى
   state = signal<'loading' | 'empty' | 'default' | 'warning'>('loading');
 
   totalStudents = signal<number>(0);
@@ -31,47 +31,77 @@ export class StatsCard implements OnInit {
     }
   }
 
+  private getValueByPossibleKeys(obj: any, keys: string[]): number {
+    if (!obj) return 0;
+    for (const key of keys) {
+      if (obj[key] !== undefined && obj[key] !== null) {
+        const val = Number(obj[key]);
+        return isNaN(val) ? 0 : val;
+      }
+    }
+    // بحث ذكي عن أول حقل رقمي لو كل الأسماء فشلت
+    const numericKeys = Object.keys(obj).filter(k => 
+      typeof obj[k] === 'number' || (!isNaN(Number(obj[k])) && typeof obj[k] !== 'boolean')
+    ).filter(k => !k.toLowerCase().includes('id'));
+    
+    if (numericKeys.length > 0) {
+      const val = Number(obj[numericKeys[0]]);
+      return isNaN(val) ? 0 : val;
+    }
+    return 0;
+  }
+
   fetchStatistics() {
     import('rxjs').then(({ forkJoin }) => {
       forkJoin({
         reportingRes: this.adminService.getAdminReporting(),
-        usersRes: this.adminService.getAllUsers(1, 10000) // Keep for manual "New this month" calculation
+        usersRes: this.adminService.getAllUsers(1, 10000)
       }).subscribe({
         next: ({ reportingRes, usersRes }) => {
-          const stats = reportingRes.data;
+          const stats = reportingRes?.data || (reportingRes as any);
 
-          // --- 1. Set values from Reporting API ---
-          this.totalStudents.set(stats.totalStudents);
-          this.totalDoctors.set(stats.totalDoctors);
-          this.totalActiveCourses.set(stats.totalCourses);
-          this.systemAttendanceAverage.set(stats.systemAttendanceAverage);
+          if (!stats) {
+            console.error('StatsCard: No stats data found in response', reportingRes);
+            this.state.set('warning');
+            return;
+          }
 
-          // --- 2. Calculate "New this month" from Users API ---
-          const allUsers = usersRes.data.items || [];
-          const students = allUsers.filter((user: User) => user.roles.includes('Student'));
+          // --- 1. جلب القيم الأساسية مع الكاشف الذكي فقط (بدون جمع يدوي) ---
+          const studentsVal = this.getValueByPossibleKeys(stats, ['totalStudents', 'studentsCount', 'allStudents', 'countStudents']);
+          const doctorsVal = this.getValueByPossibleKeys(stats, ['totalDoctors', 'doctorsCount', 'allDoctors', 'countDoctors']);
+          const coursesVal = this.getValueByPossibleKeys(stats, ['totalCourses', 'coursesCount', 'allCourses', 'activeCourses', 'countCourses']);
+
+          this.totalStudents.set(studentsVal);
+          this.totalDoctors.set(doctorsVal);
+          this.totalActiveCourses.set(coursesVal);
+          
+          this.systemAttendanceAverage.set(Number(stats.systemAttendanceAverage || (stats as any).avgAttendance || 0));
+
+          // --- 3. حساب الطلاب الجدد من الـ Users API ---
+          const allUsers = (usersRes?.data?.items || (usersRes as any)?.items) || [];
+          const students = allUsers.filter((user: User) => user.roles?.includes('Student'));
 
           const thirtyDaysAgo = new Date();
           thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
 
           const newStudents = students.filter((user: User) => {
             const joinedDate = new Date(user.createdAt);
-            return joinedDate >= thirtyDaysAgo;
+            return !isNaN(joinedDate.getTime()) && joinedDate >= thirtyDaysAgo;
           }).length;
 
           this.newStudentsCount.set(newStudents);
 
-          // --- 3. Set State ---
-          if (!stats || (stats.totalStudents === 0 && stats.totalCourses === 0)) {
+          // --- 4. تحديث الحالة النهائية للمكون ---
+          if (this.totalStudents() === 0 && this.totalActiveCourses() === 0 && this.totalDoctors() === 0) {
             this.state.set('empty');
           } else {
-            setTimeout(() => {
-              this.state.set('default');
-            }, 1000);
+            // إضافة تأخير بسيط للودينج لضمان النعومة
+            setTimeout(() => this.state.set('default'), 500);
           }
         },
         error: (err) => {
           this.state.set('warning');
-          console.error('Error fetching statistics for stats-card:', err);
+          console.error('StatsCard: Error fetching statistics:', err);
         }
       });
     });

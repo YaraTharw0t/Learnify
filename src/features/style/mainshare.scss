@@ -17,15 +17,15 @@
 
 .loading-screen {
     position: fixed;
-    inset: 0; // تغطية كاملة
+    inset: 0; // مغطي الشاشة كلها
     width: 100vw;
     height: 100vh;
     display: flex;
     justify-content: center;
     align-items: center;
-    z-index: 100000; // أعلى من كل شيء
+    z-index: 100000; // فوق كل حاجة
     background-color: var(--main-color, #fff);
-    pointer-events: all; // منع التفاعل مع ما خلفها
+    pointer-events: all; // عشان ميعرفش يدوس على أي حاجة وراها
 
     img {
         animation: loading-screen 1s ease-in-out infinite;
@@ -41,7 +41,7 @@
     inset: 0;
     width: 100vw;
     height: 100vh;
-    background-color: rgba(255, 255, 255, 0.85); // خلفية أغمق قليلاً للتركيز
+    background-color: rgba(255, 255, 255, 0.85); // خلفية غامقة شوية عشان نركز
     display: flex;
     justify-content: center;
     align-items: center;

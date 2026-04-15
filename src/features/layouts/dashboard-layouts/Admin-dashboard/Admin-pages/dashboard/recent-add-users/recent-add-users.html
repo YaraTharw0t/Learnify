@@ -1,0 +1,71 @@
+<div class="users-card">
+  <div class="card-header">
+    <div class="title-group">
+      <h3>Recently Added Users</h3>
+      <p>Manage latest system access and account status</p>
+    </div>
+    <button type="button" class="btn-refresh" (click)="fetchUsers()" [disabled]="isLoading()">
+      <i class="bi bi-arrow-clockwise" [class.spinning]="isLoading()"></i>
+      <span>Refresh List</span>
+    </button>
+  </div>
+
+  <div class="table-container">
+    <table class="users-table">
+      <thead>
+        <tr>
+          <th>NAME</th>
+          <th>EMAIL</th>
+          <th>ROLE</th>
+          <th>JOINED AT</th>
+          <th>STATUS</th>
+          <th class="text-end disable-header">ACCOUNT ACCESS</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let user of users(); let i = index">
+          <td>
+            <div class="user-info">
+              <div class="avatar">{{ user.fullName.charAt(0) }}</div>
+              <span class="name">{{ user.fullName }}</span>
+            </div>
+          </td>
+          <td><span class="email">{{ user.email }}</span></td>
+          <td>
+            <span class="role-badge" [ngClass]="getRoleClass(user.roles)">
+              {{ user.roles[0] }}
+            </span>
+          </td>
+          <td><span class="date">{{ user.createdAt | date:'MMM dd, yyyy' }}</span></td>
+          <td>
+            <div class="status-badge" [class.active]="user.isActivated">
+              <i class="bi bi-circle-fill dot"></i>
+              {{ user.isActivated ? 'Active' : 'Disabled' }}
+            </div>
+          </td>
+          <td class="text-end">
+            <!-- استخدام زر صريح بـ type="button" أضمن لمنع الـ Reload -->
+            <button 
+              type="button"
+              class="custom-toggle" 
+              [class.active]="user.isActivated" 
+              (click)="toggleStatus($event, user.userId); $event.stopPropagation()"
+              [disabled]="isToggling() === user.userId">
+              <span class="slider"></span>
+            </button>
+          </td>
+        </tr>
+
+        <tr *ngIf="users().length === 0 && !isLoading()">
+          <td colspan="6" class="text-center empty-state">
+            No users found.
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div *ngIf="isLoading()" class="loading-overlay">
+      <div class="spinner"></div>
+    </div>
+  </div>
+</div>

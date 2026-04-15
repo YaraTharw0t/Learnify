@@ -64,7 +64,7 @@ export class StudentNavbar implements OnInit, AfterViewInit, OnDestroy {
   }
 
   ngOnDestroy() {
-    // التنظيف إذا لزم الأمر
+    // التنظيف لو احتاجنا
   }
 
   // تحريك المؤشر للعنصر الذي يقف عليه الماوس
@@ -96,7 +96,7 @@ export class StudentNavbar implements OnInit, AfterViewInit, OnDestroy {
         opacity: '1'
       };
     } else {
-      // لو مفيش عنصر نشط (مثلاً في صفحة الـ Login) نخفي المؤشر
+      // لو مفيش عنصر نشط (مثلاً في صفحة الـ Login) بمخفي المؤشر
       this.indicatorStyle = {
         ...this.indicatorStyle,
         opacity: '0'
@@ -125,10 +125,10 @@ export class StudentNavbar implements OnInit, AfterViewInit, OnDestroy {
   private forceLogout() {
     localStorage.removeItem('usertoken');
     localStorage.removeItem('refreshToken');
-    localStorage.removeItem('roles'); // Clear roles
+    localStorage.removeItem('roles'); // بنمسح الـ roles
     sessionStorage.removeItem('usertoken');
     sessionStorage.removeItem('refreshToken');
-    sessionStorage.removeItem('roles'); // Clear roles from session
+    sessionStorage.removeItem('roles'); // بنمسح الـ roles من الـ session
     this.authService.updateLoginStatus(false);
     this.router.navigate(['/login']);
   }

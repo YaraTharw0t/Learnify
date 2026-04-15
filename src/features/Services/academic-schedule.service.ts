@@ -12,7 +12,7 @@ export class AcademicScheduleService {
   private http = inject(HttpClient);
   private baseUrl = inject(ACADEMIC_URL);
 
-  // عرض الجدول (صورة وبيانات بسيطة)
+  // بنعرض الجدول (صورة وداتا بسيطة)
   getSchedule(): Observable<Schedule[]> {
     return this.http.get<BaseResponse<Schedule[]>>(`${this.baseUrl}${AcademicEndpoints.SCHEDULE}`).pipe(
       map(res => res.data || [])

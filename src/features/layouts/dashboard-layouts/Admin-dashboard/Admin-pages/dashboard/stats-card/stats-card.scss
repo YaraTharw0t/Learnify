@@ -3,15 +3,17 @@
 
   .modern-stat-card {
     background: #ffffff;
-    border-radius: 16px;
+    border-radius: 20px;
     padding: 1.5rem;
     display: flex;
     align-items: flex-start;
     gap: 1.25rem;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
-    border: 1px solid rgba(0, 0, 0, 0.04);
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -2px rgba(0, 0, 0, 0.04);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    border: 1px solid #e2e8f0;
     height: 100%;
+    position: relative;
+    overflow: hidden;
 
     &:hover {
       transform: translateY(-5px);
@@ -42,27 +44,27 @@
       }
 
       &.blue-icon {
-        background: linear-gradient(135deg, #1d4ed8, #3b82f6);
+        background: linear-gradient(135deg, #1e40af, #3b82f6);
         color: #ffffff;
-        box-shadow: 0 4px 10px rgba(59, 130, 246, 0.3);
+        box-shadow: 0 8px 16px rgba(59, 130, 246, 0.25);
       }
 
       &.green-icon {
-        background: linear-gradient(135deg, #047857, #10b981);
+        background: linear-gradient(135deg, #065f46, #10b981);
         color: #ffffff;
-        box-shadow: 0 4px 10px rgba(16, 185, 129, 0.3);
+        box-shadow: 0 8px 16px rgba(16, 185, 129, 0.25);
       }
 
       &.purple-icon {
-        background: linear-gradient(135deg, #6d28d9, #8b5cf6);
+        background: linear-gradient(135deg, #5b21b6, #8b5cf6);
         color: #ffffff;
-        box-shadow: 0 4px 10px rgba(139, 92, 246, 0.3);
+        box-shadow: 0 8px 16px rgba(139, 92, 246, 0.25);
       }
 
       &.red-icon {
-        background: linear-gradient(135deg, #b91c1c, #ef4444);
+        background: linear-gradient(135deg, #9f1239, #ef4444);
         color: #ffffff;
-        box-shadow: 0 4px 10px rgba(239, 68, 68, 0.3);
+        box-shadow: 0 8px 16px rgba(239, 68, 68, 0.25);
       }
 
       &.black-icon {
@@ -80,7 +82,7 @@
         font-family: inherit;
         font-size: 0.95rem;
         font-weight: 700;
-        color: #374151; /* أغمق شوية عشان يبان بوضوح */
+        color: #0f172a; /* Darker title */
         margin-bottom: 0.25rem;
         text-transform: uppercase;
         letter-spacing: 0.5px;
@@ -100,7 +102,7 @@
         align-items: center;
         gap: 0.4rem;
         padding: 0.4rem 0.8rem;
-        border-radius: 5px; /* شكل مختلف يبرز اللون */
+        border-radius: 5px; /* شكل مختلف عشان يخلي اللون ينطق */
         font-size: 0.8rem;
         font-weight: 800;
 
@@ -109,14 +111,14 @@
         }
 
         &.new-badge {
-          background: #3b82f6; /* لون أزرق فاقع يطابق الأيقونة الزرقاء للكارت */
+          background: #3b82f6; /* لون أزرق بينور ماشى مع أيقونة الكارت */
           color: #ffffff; /* أبيض ناصع عشان ينطق */
           border: none;
           box-shadow: 0 2px 4px rgba(59, 130, 246, 0.3);
         }
 
         &.success-badge {
-          background: #059669; /* أخضر زمردي قوي وثابت */
+          background: #059669; /* أخضر قوي وثابت */
           color: #ffffff;
           border: none;
           box-shadow: 0 2px 4px rgba(5, 150, 105, 0.3);

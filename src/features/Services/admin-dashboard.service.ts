@@ -14,8 +14,8 @@ export class AdminDashboardService {
   private reportingUrl = inject(REPORTING_URL);
 
   /**
-   * Fetch all users from the API.
-   * Expects response wrapped in BaseResponse.
+   * هات كل اليوزرات من الـ API.
+   * بنستنى الرد يكون ملفوف في BaseResponse.
    */
   getAllUsers(page: number, pageSize: number, search?: string): Observable<UsersResponse> {
     let params = new HttpParams()
@@ -32,11 +32,19 @@ export class AdminDashboardService {
   }
 
   /**
-   * Fetch admin reporting statistics.
+   * هات إحصائيات تقارير الأدمن.
    */
   getAdminReporting(): Observable<AdminReportingResponse> {
     return this.http.get<AdminReportingResponse>(`${this.reportingUrl}${AdminEndpoints.ADMIN_REPORTING}`).pipe(
       map(res => res)
     );
+  }
+
+  /**
+   * تغيير حالة المستخدم (تفعيل/تعطيل).
+   */
+  toggleUserStatus(userId: string, enable: boolean): Observable<any> {
+    const params = new HttpParams().set('enable', enable.toString());
+    return this.http.put(`${this.baseUrl}${AdminEndpoints.TOGGLE_STATUS(userId)}`, {}, { params });
   }
 }

@@ -15,8 +15,8 @@ export class CourseService {
   private baseUrl = inject(ACADEMIC_URL);
 
   /**
-   * Fetch all courses from the API.
-   * Expects response wrapped in BaseResponse.
+   * هات كل الكورسات من الـ API.
+   * بنستنى الرد يكون ملفوف في BaseResponse.
    */
   getAllCourses(): Observable<Course[]> {
     return this.http.get<BaseResponse<Course[]>>(`${this.baseUrl}${AcademicEndpoints.COURSES}`).pipe(
@@ -25,7 +25,7 @@ export class CourseService {
   }
 
   /**
-   * Fetch a single course by its ID.
+   * هات كورس واحد بس بالـ ID بتاعه.
    */
   getCourseById(id: string): Observable<Course> {
     return this.http.get<BaseResponse<Course>>(`${this.baseUrl}${AcademicEndpoints.COURSES}/${id}`).pipe(
@@ -34,7 +34,7 @@ export class CourseService {
   }
 
   /**
-   * Fetch all lectures for a specific course.
+   * هات كل المحاضرات لكورس معين.
    */
   getLecturesByCourseId(courseId: string): Observable<Lecture[]> {
     const url = `${this.baseUrl}${AcademicEndpoints.LECTURES.replace('{courseId}', courseId)}`;
@@ -44,7 +44,7 @@ export class CourseService {
   }
 
   /**
-   * Fetch details for a specific lecture.
+   * هات تفاصيل محاضرة معينة.
    */
   getLectureDetails(courseId: string, lectureId: string): Observable<Lecture> {
     const url = `${this.baseUrl}${AcademicEndpoints.LECTURE_DETAILS
@@ -56,7 +56,7 @@ export class CourseService {
   }
 
   /**
-   * Get lecture video URL/Data.
+   * هات اللينك أو الداتا بتاعة فيديو المحاضرة.
    */
   getLectureVideo(lectureId: string): Observable<any> {
     const url = `${this.baseUrl}${AcademicEndpoints.LECTURE_VIDEO.replace('{lectureId}', lectureId)}`;
@@ -66,7 +66,7 @@ export class CourseService {
   }
 
   /**
-   * Get lecture PDF URL/Data.
+   * هات اللينك أو الداتا بتاعة الـ PDF بتاع المحاضرة.
    */
   getLecturePdf(lectureId: string): Observable<any> {
     const url = `${this.baseUrl}${AcademicEndpoints.LECTURE_PDF.replace('{lectureId}', lectureId)}`;
@@ -76,7 +76,7 @@ export class CourseService {
   }
 
   /**
-   * Mark a lecture video as viewed.
+   * علّم على فيديو المحاضرة إنه اتشاف.
    */
   markAsViewed(lectureId: string): Observable<any> {
     const url = `${this.baseUrl}${AcademicEndpoints.LECTURE_VIEWED.replace('{lectureId}', lectureId)}`;

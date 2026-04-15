@@ -20,7 +20,7 @@ export class Lectures implements OnInit {
   isLoading = signal(true);
 
   ngOnInit(): void {
-    // Get the courseId from the route parameters
+    // بنجيب الـ courseId من الـ route parameters
     this.courseId.set(this.route.snapshot.paramMap.get('courseId'));
 
     if (this.courseId()) {

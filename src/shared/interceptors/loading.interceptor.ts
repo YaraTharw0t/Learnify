@@ -4,10 +4,10 @@ import { finalize } from 'rxjs/operators';
 import { LoadingService } from '../services/loading.service';
 
 export const loadingInterceptor: HttpInterceptorFn = (req: HttpRequest<unknown>, next) => {
-    // Inject the LoadingService to control the global loader
+    // بنستعمل الـ LoadingService عشان نتحكم في اللودر اللي بيظهر في الموقع كله
     const loadingService = inject(LoadingService);
 
-    // Skip the global API loader for Auth forms since they use their own local 3D loaders
+    // بنفوت اللودر الكبير في فورمات الـ Auth عشان هما ليهم لودراتهم الخاصة الـ 3D
     const skipGlobalLoader = req.url.includes('/login') ||
         req.url.includes('/activate') ||
         req.url.includes('/forgot-password') ||
@@ -17,16 +17,15 @@ export const loadingInterceptor: HttpInterceptorFn = (req: HttpRequest<unknown>,
         req.url.includes('/logout') ||
         req.url.includes('/refresh');
 
-    // 1. Show the loader before the request is even sent
+    // 1. نشغل اللودر قبل حتى ما نبعت الـ request
     if (!skipGlobalLoader) {
-        // We use full-screen here for global API requests per user request
+        // بنستعمل هنا الـ full-screen عشان دي طلبات الـ API العامة زي ما اليوزر طلب
         loadingService.show('full-screen');
     }
 
-    // 2. Pass the request to the next handler (the backend)
+    // 2. نبعت الـ request للباك إند
     return next(req).pipe(
-        // 3. finalize() is an RxJS operator that ALWAYS runs when the Observable completes,
-        // whether the request succeeds or fails (errors out). We use it to ensure the loader is hidden.
+        // 3. الـ finalize ده جزء في RxJS بيشتغل ديما لما الـ request يخلص بالنجاح أو حتى لو فشل. إحنا بنستعمله هنا عشان نتأكد إن اللودر يختفي في كل الحالات.
         finalize(() => {
             if (!skipGlobalLoader) {
                 loadingService.hide();

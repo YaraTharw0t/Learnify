@@ -14,11 +14,11 @@ import { CoursesSection } from "./courses-section/courses-section";
 })
 export class Home implements OnInit {
 
-  // Inject the global loading service
+  // بنستعمل لودر الموقع كله
   loadingService = inject(LoadingService);
 
   ngOnInit(): void {
-    // Show the full-screen loader for 2 seconds when entering the home page
+    // بنخلى اللودر اللي بياخد الشاشة كلها يظهر لمدة ثانيتين لما ندخل صفحة الـ home
     this.loadingService.show('full-screen');
     setTimeout(() => {
       this.loadingService.hide();

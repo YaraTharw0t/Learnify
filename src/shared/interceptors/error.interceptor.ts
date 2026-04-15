@@ -12,18 +12,18 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
 
     return next(req).pipe(
         catchError((error: HttpErrorResponse) => {
-            // التحقق من أننا لسنا في طلب تجديد توكن أو تسجيل دخول لمنع اللوب اللانهائي
+            // بنأكد إننا مش في مرحلة تجديد التوكن أو تسجيل الدخول عشان ما ندخلش في دايرة مابتخلصش
             const isAuthRequest = req.url.includes('/refresh') || req.url.includes('/login');
 
-            // 1. التحقق مما إذا كان الخطأ هو 401 (غير مصرح له) ولم نكن في طلب Auth
+            // 1. لو الخطأ 401 (مش مسموح له) وإحنا مش بنعمل Auth أصلاً
             if (error.status === 401 && isPlatformBrowser(platformId) && !isAuthRequest) {
                 const refreshToken = localStorage.getItem('refreshToken') || sessionStorage.getItem('refreshToken');
 
                 if (refreshToken) {
-                    // 2. محاولة تجديد التوكن
+                    // 2. نجرب نجدد التوكن (Refresh)
                     return authService.RefreshToken({ refreshToken }).pipe(
                         switchMap((res) => {
-                            // 3. إعادة محاولة الطلب الأصلي بالتوكن الجديد
+                            // 3. نعيد الطلب اللي فات تاني بالتوكن الجديد
                             const clonedReq = req.clone({
                                 setHeaders: {
                                     Authorization: `Bearer ${res.accessToken}`
@@ -32,7 +32,7 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
                             return next(clonedReq);
                         }),
                         catchError((refreshError) => {
-                            // 4. إذا فشل التجديد أيضاً، نقوم بتسجيل الخروج ومسح كل البيانات
+                            // 4. لو التجديد كمان فشل، هنمسح كل الداتا ونطلعه بره (Logout)
                             localStorage.removeItem('usertoken');
                             localStorage.removeItem('refreshToken');
                             sessionStorage.removeItem('usertoken');
@@ -40,7 +40,7 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
                             
                             authService.updateLoginStatus(false);
                             
-                            // توجيه تلقائي لصفحة الـ login
+                            // نرجعه لصفحة الـ login أوتوماتيك
                             router.navigate(['/login']);
                             
                             return throwError(() => refreshError);
@@ -49,7 +49,7 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
                 }
             }
 
-            // في حال وجود أي خطأ آخر، نتركه يمر كالمعتاد
+            // لو فيه أي غلطة تانية، سبها تعدي عادي
             return throwError(() => error);
         })
     );

@@ -7,7 +7,7 @@ export const doctorGuardGuard: CanActivateFn = (route, state) => {
   const platformId = inject(PLATFORM_ID);
   
   if (isPlatformBrowser(platformId)) {
-    // Check both localStorage and sessionStorage depending on "Remember Me"
+    // بنشوف الـ localStorage والـ sessionStorage على حسب هو اختار "Remember Me" ولا لأ
     const role = localStorage.getItem('roles') || sessionStorage.getItem('roles');
     
     if (role === 'Doctor') {

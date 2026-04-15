@@ -10,6 +10,7 @@ import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/
 import { authInterceptor } from '../shared/interceptors/auth.interceptor';
 import { loadingInterceptor } from '../shared/interceptors/loading.interceptor';
 import { errorInterceptor } from '../shared/interceptors/error.interceptor';
+import { provideCharts, withDefaultRegisterables } from 'ng2-charts';
 
 
 export const appConfig: ApplicationConfig = {
@@ -63,7 +64,7 @@ export const appConfig: ApplicationConfig = {
       theme: {
         preset: Aura
       }
-    })
-    ,
+    }),
+    provideCharts(withDefaultRegisterables()),
   ]
 };
