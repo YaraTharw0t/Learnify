@@ -1,0 +1,70 @@
+import { Component, EventEmitter, Output, inject, signal } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { MessageService } from 'primeng/api';
+import { AdminDashboardService } from '../../../../../../Services/admin-dashboard.service';
+import { CreateStudentPayload } from '../../../../../../interfaces/admin-dashboard';
+
+@Component({
+  selector: 'app-add-student-modal',
+  standalone: true,
+  imports: [CommonModule, ReactiveFormsModule],
+  templateUrl: './add-student-modal.html',
+  styleUrl: './add-student-modal.scss',
+})
+export class AddStudentModal {
+  @Output() close = new EventEmitter<void>();
+  @Output() success = new EventEmitter<void>();
+
+  private adminService = inject(AdminDashboardService);
+  private messageService = inject(MessageService);
+
+  isLoading = signal(false);
+  errorMessage = signal('');
+
+  // البيانات المطابقة للـ Swagger
+  studentForm = new FormGroup({
+    firstName: new FormControl('', [Validators.required, Validators.minLength(2)]),
+    lastName: new FormControl('', [Validators.required, Validators.minLength(2)]),
+    email: new FormControl('', [Validators.required, Validators.email]),
+    gender: new FormControl('', [Validators.required]),
+    departmentId: new FormControl('', [Validators.required])
+  });
+
+  closeModal() {
+    this.close.emit();
+  }
+
+  onSubmit() {
+    this.studentForm.markAllAsTouched();
+
+    if (this.studentForm.invalid || this.isLoading()) {
+      return;
+    }
+
+    this.isLoading.set(true);
+    this.errorMessage.set('');
+
+    const formData = this.studentForm.getRawValue() as CreateStudentPayload;
+
+    // Calling the actual API Endpoint
+    this.adminService.createStudent(formData).subscribe({
+      next: (res) => {
+        this.isLoading.set(false);
+        this.messageService.add({ 
+            severity: 'success', 
+            summary: 'Success', 
+            detail: 'Student added successfully',
+            life: 3000 
+        });
+        this.success.emit(); // يطلب تحديث الجدول
+        this.closeModal();
+      },
+      error: (err) => {
+        this.isLoading.set(false);
+        this.errorMessage.set(err.error?.message || 'Failed to create student. Please try again.');
+        console.error('API Error:', err);
+      }
+    });
+  }
+}

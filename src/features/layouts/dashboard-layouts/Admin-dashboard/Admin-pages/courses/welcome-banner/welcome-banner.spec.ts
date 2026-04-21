@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { Modal } from './modal';
+import { WelcomeBanner } from './welcome-banner';
 
-describe('Modal', () => {
-  let component: Modal;
-  let fixture: ComponentFixture<Modal>;
+describe('WelcomeBanner', () => {
+  let component: WelcomeBanner;
+  let fixture: ComponentFixture<WelcomeBanner>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [Modal]
+      imports: [WelcomeBanner]
     })
     .compileComponents();
 
-    fixture = TestBed.createComponent(Modal);
+    fixture = TestBed.createComponent(WelcomeBanner);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

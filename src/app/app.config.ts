@@ -1,8 +1,10 @@
 import { AUTH_URL, ACADEMIC_URL, ATTENDANCE_URL, EXAM_URL, GRADE_URL, NOTIFICATION_URL, MESSAGE_URL, PROGRESS_URL, REPORTING_URL } from './../Tokens/API-Token';
 import { ApplicationConfig, provideBrowserGlobalErrorListeners, provideZonelessChangeDetection } from '@angular/core';
+import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 import { provideRouter } from '@angular/router';
 import { providePrimeNG } from 'primeng/config';
 import Aura from '@primeuix/themes/aura';
+import { MessageService } from 'primeng/api';
 import { routes } from './app.routes';
 import { provideClientHydration, withEventReplay } from '@angular/platform-browser';
 import { env } from '../enviroment/env';
@@ -10,12 +12,14 @@ import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/
 import { authInterceptor } from '../shared/interceptors/auth.interceptor';
 import { loadingInterceptor } from '../shared/interceptors/loading.interceptor';
 import { errorInterceptor } from '../shared/interceptors/error.interceptor';
+import { provideCharts, withDefaultRegisterables } from 'ng2-charts';
 
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideZonelessChangeDetection(),
+    provideAnimationsAsync(),
     provideRouter(routes),
     provideClientHydration(withEventReplay()),
     provideHttpClient(
@@ -63,7 +67,8 @@ export const appConfig: ApplicationConfig = {
       theme: {
         preset: Aura
       }
-    })
-    ,
+    }),
+    MessageService,
+    provideCharts(withDefaultRegisterables()),
   ]
 };

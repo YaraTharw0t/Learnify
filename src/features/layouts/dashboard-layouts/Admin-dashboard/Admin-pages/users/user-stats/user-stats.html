@@ -1,1 +1,49 @@
-<p>user-stats works!</p>
+<section class="user-stats-container">
+  <div class="row g-4">
+    <!-- Growth Matrix Card -->
+    <div class="col-lg-7">
+      <div class="stat-card main-stat-card">
+        <div class="card-content">
+          <span class="category">GROWTH MATRIX</span>
+          <h2 class="stat-value">+12.5% New Registrations</h2>
+          <div class="mini-graph">
+            <div class="bar-group">
+              @for (h of [30, 45, 60, 40, 80, 55, 70]; track $index) {
+                <div class="mini-bar" [style.height.%]="h"></div>
+              }
+            </div>
+          </div>
+        </div>
+        <div class="decorative-icon">
+          <i class="bi bi-graph-up-arrow"></i>
+        </div>
+      </div>
+    </div>
+
+    <!-- Verified Accounts Card -->
+    <div class="col-lg-2.5 col-md-6">
+      <div class="stat-card info-card">
+        <div class="icon-box success">
+          <i class="bi bi-check-circle-fill"></i>
+        </div>
+        <div class="card-info">
+          <h2 class="value">2.4k</h2>
+          <p class="label">Verified Accounts</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pending Restrictions Card -->
+    <div class="col-lg-2.5 col-md-6">
+      <div class="stat-card info-card">
+        <div class="icon-box danger">
+          <i class="bi bi-slash-circle-fill"></i>
+        </div>
+        <div class="card-info">
+          <h2 class="value">14</h2>
+          <p class="label">Pending Restrictions</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

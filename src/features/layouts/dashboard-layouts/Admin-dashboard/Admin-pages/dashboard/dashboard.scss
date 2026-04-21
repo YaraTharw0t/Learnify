@@ -1,0 +1,24 @@
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+  padding: 0 24px 24px;
+
+  .full-width, .chart-section {
+    grid-column: 1 / -1;
+  }
+
+  .mt-4 {
+    margin-top: 24px;
+  }
+}
+
+@media (max-width: 1024px) {
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+
+    .chart-section, .side-section {
+      grid-column: 1 / -1;
+    }
+  }
+}

@@ -1,0 +1,106 @@
+<div class="modal-backdrop" (click)="closeModal()">
+  <!-- Stop propagation prevents closing when clicking inside the modal -->
+  <div class="modal-container" (click)="$event.stopPropagation()">
+    
+    <div class="modal-header">
+      <div class="title-group">
+        <div class="icon-wrapper">
+          <i class="bi bi-person-plus-fill"></i>
+        </div>
+        <h2>Add New Student</h2>
+      </div>
+      <button class="btn-close" (click)="closeModal()">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+
+    <form [formGroup]="studentForm" (ngSubmit)="onSubmit()" class="modal-body">
+      
+      @if (errorMessage()) {
+        <div class="error-alert">
+          <i class="bi bi-exclamation-triangle"></i>
+          <span>{{ errorMessage() }}</span>
+        </div>
+      }
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="firstName">First Name</label>
+          <div class="input-wrapper">
+            <i class="bi bi-person input-icon"></i>
+            <input type="text" id="firstName" formControlName="firstName" placeholder="e.g. Yara" autocomplete="off">
+          </div>
+          @if (studentForm.get('firstName')?.touched && studentForm.get('firstName')?.errors?.['required']) {
+            <span class="error-msg">First Name is required</span>
+          }
+        </div>
+
+        <div class="form-group">
+          <label for="lastName">Last Name</label>
+          <div class="input-wrapper">
+            <i class="bi bi-person input-icon"></i>
+            <input type="text" id="lastName" formControlName="lastName" placeholder="e.g. Tharwat" autocomplete="off">
+          </div>
+          @if (studentForm.get('lastName')?.touched && studentForm.get('lastName')?.errors?.['required']) {
+            <span class="error-msg">Last Name is required</span>
+          }
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="email">Email Address</label>
+        <div class="input-wrapper">
+          <i class="bi bi-envelope input-icon"></i>
+          <input type="email" id="email" formControlName="email" placeholder="student@learnefy.tech" autocomplete="off">
+        </div>
+        @if (studentForm.get('email')?.touched && studentForm.get('email')?.errors?.['required']) {
+          <span class="error-msg">Email is required</span>
+        }
+        @if (studentForm.get('email')?.touched && studentForm.get('email')?.errors?.['email']) {
+          <span class="error-msg">Please enter a valid email</span>
+        }
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="gender">Gender</label>
+          <div class="input-wrapper">
+            <i class="bi bi-gender-ambiguous input-icon"></i>
+            <select id="gender" formControlName="gender" class="form-select">
+              <option value="" disabled selected>Select Gender</option>
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+            </select>
+          </div>
+          @if (studentForm.get('gender')?.touched && studentForm.get('gender')?.errors?.['required']) {
+            <span class="error-msg">Gender is required</span>
+          }
+        </div>
+
+        <div class="form-group">
+          <label for="departmentId">Department ID (GUID)</label>
+          <div class="input-wrapper">
+            <i class="bi bi-building input-icon"></i>
+            <input type="text" id="departmentId" formControlName="departmentId" placeholder="e.g. 3fa85f64-...">
+          </div>
+          @if (studentForm.get('departmentId')?.touched && studentForm.get('departmentId')?.errors?.['required']) {
+            <span class="error-msg">Department ID is required</span>
+          }
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn-cancel" (click)="closeModal()" [disabled]="isLoading()">Cancel</button>
+        <button type="submit" class="btn-submit" [disabled]="isLoading()">
+          @if (isLoading()) {
+            <i class="bi bi-arrow-repeat spinning"></i>
+            <span>Creating...</span>
+          } @else {
+            <span>Create Student</span>
+            <i class="bi bi-arrow-right"></i>
+          }
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

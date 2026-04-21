@@ -7,10 +7,32 @@
                     administrative hub.</p>
             </div>
             <div class="actions">
-                <button class="btn add-student">Add Student</button>
-                <button class="btn add-doctor">Add Doctor</button>
-                <button class="btn add-admin">Add Admin</button>
+                <button class="btn add-student" (click)="openAddStudent()">Add Student</button>
+                <button class="btn add-doctor" (click)="openAddDoctor()">Add Doctor</button>
+                <button class="btn add-admin" (click)="openAddAdmin()">Add Admin</button>
             </div>
         </div>
     </div>
 </section>
+
+<!-- Modals -->
+@if (showAddStudentModal()) {
+  <app-add-student-modal
+    (close)="closeAddStudent()"
+    (success)="onStudentAdded()">
+  </app-add-student-modal>
+}
+
+@if (showAddDoctorModal()) {
+  <app-add-doctor-modal
+    (close)="closeAddDoctor()"
+    (success)="onDoctorAdded()">
+  </app-add-doctor-modal>
+}
+
+@if (showAddAdminModal()) {
+  <app-add-admin-modal
+    (close)="closeAddAdmin()"
+    (success)="onAdminAdded()">
+  </app-add-admin-modal>
+}

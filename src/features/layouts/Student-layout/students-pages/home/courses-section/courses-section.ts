@@ -24,7 +24,7 @@ export class CoursesSection implements OnInit {
   getAllCourses() {
     this.courseService.getAllCourses().subscribe({
       next: (res) => {
-        // نأخذ أول 3 كورسات فقط للعرض في الصفحة الرئيسية
+        // بناخد أول 3 كورسات بس عشان نعرضهم في الصفحة الرئيسية
         this.courses.set(res.slice(0, 3));
         this.isLoading.set(false);
       },

@@ -14,4 +14,11 @@ export class AdminCourseCatalogsService {
   getAllCourseCatalogs(): Observable<any> {
     return this.http.get<any>(`${this.baseUrl}${AdminEndpoints.COURSE_CATALOGS}`);
   }
+
+  /**
+   * إنشاء كورس جديد باستعمال FormData
+   */
+  createCourse(formData: FormData): Observable<any> {
+    return this.http.post<any>(`${this.baseUrl}${AdminEndpoints.CREATE_COURSE}`, formData);
+  }
 }

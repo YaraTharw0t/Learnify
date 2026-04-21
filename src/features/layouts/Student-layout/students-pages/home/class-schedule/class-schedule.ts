@@ -14,17 +14,16 @@ export class ClassSchedule implements OnInit {
 
   private academicScheduleService = inject(AcademicScheduleService);
 
-  // استخدام الـ Signals لإدارة الحالة
+  // بنستعمل الـ Signals عشان ندير حالة الداتا
   scheduleData = signal<Schedule | null>(null);
   isLoading = signal(true);
 
   ngOnInit(): void {
     this.academicScheduleService.getSchedule().subscribe({
       next: (res) => {
-        // الـ API بيرجع Array، فهناخد أول عنصر فيه
+        // الـ API بيرجع Array، فبناخد أول عنصر فيه
         if (res && res.length > 0) {
           this.scheduleData.set(res[0]);
-          console.log(res)
         }
         this.isLoading.set(false);
       },

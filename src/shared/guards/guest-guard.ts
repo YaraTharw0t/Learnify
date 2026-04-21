@@ -7,7 +7,7 @@ export const guestGuard: CanActivateFn = (route, state) => {
     const platformId = inject(PLATFORM_ID);
 
     if (isPlatformBrowser(platformId)) {
-        // Check both local and session storage
+        // بنشوف الـ local والـ session storage
         const token = localStorage.getItem('usertoken') || sessionStorage.getItem('usertoken');
         const role = localStorage.getItem('roles') || sessionStorage.getItem('roles');
 

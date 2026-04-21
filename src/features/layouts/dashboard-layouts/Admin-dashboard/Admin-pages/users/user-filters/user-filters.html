@@ -1,1 +1,39 @@
-<p>user-filters works!</p>
+<div class="filters-bar">
+  <div class="search-container">
+    <i class="bi bi-search search-icon"></i>
+    <input 
+      #searchInput
+      type="text" 
+      placeholder="Search by name, email, or ID..." 
+      (input)="onSearchChange($event)"
+      class="search-input">
+  </div>
+
+  <div class="filter-group">
+    <div class="filter-dropdown">
+      <span class="label">Role:</span>
+      <select #roleSelect (change)="onRoleChange($event)" class="filter-select">
+        <option value="All">All Roles</option>
+        <option value="Student">Student</option>
+        <option value="Doctor">Doctor</option>
+        <option value="Admin">Admin</option>
+        <option value="Super Admin">Super Admin</option>
+      </select>
+      <i class="bi bi-chevron-down dropdown-icon"></i>
+    </div>
+
+    <div class="filter-dropdown">
+      <span class="label">Status:</span>
+      <select #statusSelect (change)="onStatusChange($event)" class="filter-select">
+        <option value="All">All</option>
+        <option value="Active">Active</option>
+        <option value="Disabled">Disabled</option>
+      </select>
+      <i class="bi bi-chevron-down dropdown-icon"></i>
+    </div>
+
+    <button class="btn-icon-filter" (click)="resetFilters(searchInput, roleSelect, statusSelect)" title="Reset Filters">
+      <i class="bi bi-arrow-counterclockwise"></i>
+    </button>
+  </div>
+</div>

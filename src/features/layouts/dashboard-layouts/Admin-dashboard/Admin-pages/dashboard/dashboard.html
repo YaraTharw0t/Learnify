@@ -1,2 +1,19 @@
 <app-welcome-banner></app-welcome-banner>
-<app-stats-card></app-stats-card>
+
+<div class="dashboard-grid">
+  <!-- الإحصائيات السريعة -->
+  <div class="full-width">
+    <app-stats-card></app-stats-card>
+  </div>
+
+  <!-- رسم التتبع البياني -->
+  <div class="chart-section">
+    <app-enrollment-chart></app-enrollment-chart>
+  </div>
+
+
+  <!-- جدول المستخدمين الجدد -->
+  <div class="full-width mt-4">
+    <app-recent-add-users></app-recent-add-users>
+  </div>
+</div>

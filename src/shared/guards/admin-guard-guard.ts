@@ -7,7 +7,7 @@ export const adminGuardGuard: CanActivateFn = (route, state) => {
   const platformId = inject(PLATFORM_ID);
   
   if (isPlatformBrowser(platformId)) {
-    // Check both localStorage and sessionStorage depending on "Remember Me"
+    // بنشوف الـ localStorage والـ sessionStorage على حسب هو اختار "Remember Me" ولا لأ
     const role = localStorage.getItem('roles') || sessionStorage.getItem('roles');
     
     if (role === 'SuperAdmin' || role === 'Admin') {
@@ -18,6 +18,6 @@ export const adminGuardGuard: CanActivateFn = (route, state) => {
     }
   }
 
-  // By default, allow SSR to continue without routing logic preventing it
+  // بشكل افتراضي، بنسيب الـ SSR يكمل من غير ما الـ routing يمنعه
   return true;
 };

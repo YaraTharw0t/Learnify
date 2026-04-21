@@ -21,7 +21,7 @@ export class LectureDetails implements OnInit {
   isLoading = signal(true);
 
   ngOnInit(): void {
-    // Get parameters from the route
+    // بنطلّع الـ parameters من الـ route
     this.courseId.set(this.route.snapshot.paramMap.get('courseId'));
     this.lectureId.set(this.route.snapshot.paramMap.get('lectureId'));
 
@@ -56,7 +56,7 @@ export class LectureDetails implements OnInit {
     this.courseService.markAsViewed(lId).subscribe({
       next: (res) => {
         console.log('Lecture marked as viewed:', res);
-        // Optionally update local state or show a toast
+        // ممكن هنا نحدّث حالة الصفحة أو نظهر رسالة (toast)
       }
     });
   }

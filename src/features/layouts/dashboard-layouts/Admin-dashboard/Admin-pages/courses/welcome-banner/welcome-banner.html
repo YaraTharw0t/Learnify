@@ -1,0 +1,23 @@
+<div class="courses-banner">
+  <div class="banner-info">
+    <h1>Courses</h1>
+    <div class="stats">
+      <div class="stat-item">
+        <i class="bi bi-book-half"></i>
+        <span>{{ activeCourses() | number }} Active Courses</span>
+      </div>
+      <div class="separator">•</div>
+      <div class="stat-item">
+        <i class="bi bi-people-fill"></i>
+        <span>{{ enrolledStudents() | number }} Enrolled Students</span>
+      </div>
+    </div>
+  </div>
+  
+  <div class="banner-actions">
+    <button type="button" class="btn-create" (click)="$event.preventDefault(); onCreateClick()">
+      <i class="bi bi-plus-lg"></i>
+      Create Course
+    </button>
+  </div>
+</div>

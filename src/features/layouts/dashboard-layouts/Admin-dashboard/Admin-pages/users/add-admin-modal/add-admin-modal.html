@@ -1,0 +1,94 @@
+<div class="modal-backdrop" (click)="closeModal()">
+  <div class="modal-container" (click)="$event.stopPropagation()">
+    
+    <div class="modal-header">
+      <div class="title-group">
+        <div class="icon-wrapper admin-icon">
+          <i class="bi bi-shield-lock-fill"></i>
+        </div>
+        <h2>Add New Admin</h2>
+      </div>
+      <button class="btn-close" (click)="closeModal()">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+
+    <form [formGroup]="adminForm" (ngSubmit)="onSubmit()" class="modal-body">
+      
+      @if (errorMessage()) {
+        <div class="error-alert">
+          <i class="bi bi-exclamation-triangle"></i>
+          <span>{{ errorMessage() }}</span>
+        </div>
+      }
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="firstName">First Name</label>
+          <div class="input-wrapper">
+            <i class="bi bi-person input-icon"></i>
+            <input type="text" id="firstName" formControlName="firstName" placeholder="e.g. Mahmoud" autocomplete="off">
+          </div>
+          @if (adminForm.get('firstName')?.touched && adminForm.get('firstName')?.errors?.['required']) {
+            <span class="error-msg">First Name is required</span>
+          }
+        </div>
+
+        <div class="form-group">
+          <label for="lastName">Last Name</label>
+          <div class="input-wrapper">
+            <i class="bi bi-person input-icon"></i>
+            <input type="text" id="lastName" formControlName="lastName" placeholder="e.g. Tarek" autocomplete="off">
+          </div>
+          @if (adminForm.get('lastName')?.touched && adminForm.get('lastName')?.errors?.['required']) {
+            <span class="error-msg">Last Name is required</span>
+          }
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="email">Email Address</label>
+        <div class="input-wrapper">
+          <i class="bi bi-envelope input-icon"></i>
+          <input type="email" id="email" formControlName="email" placeholder="admin@learnefy.tech" autocomplete="off">
+        </div>
+        @if (adminForm.get('email')?.touched && adminForm.get('email')?.errors?.['required']) {
+          <span class="error-msg">Email is required</span>
+        }
+        @if (adminForm.get('email')?.touched && adminForm.get('email')?.errors?.['email']) {
+          <span class="error-msg">Please enter a valid email</span>
+        }
+      </div>
+
+      <!-- Admin requires a password directly in this form -->
+      <div class="form-group">
+        <label for="password">Initial Password</label>
+        <div class="input-wrapper">
+          <i class="bi bi-lock input-icon"></i>
+          <input [type]="showpass() ? 'text' : 'password'" id="password" formControlName="password" placeholder="••••••••">
+          <!-- Password toggle icon -->
+          <i class="input-icon-right bi" [ngClass]="showpass() ? 'bi-eye' : 'bi-eye-slash'" (click)="showpass.set(!showpass())"></i>
+        </div>
+        @if (adminForm.get('password')?.touched && adminForm.get('password')?.errors?.['required']) {
+          <span class="error-msg">Password is required</span>
+        }
+        @if (adminForm.get('password')?.touched && adminForm.get('password')?.errors?.['minlength']) {
+          <span class="error-msg">Password must be at least 6 characters</span>
+        }
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn-cancel" (click)="closeModal()" [disabled]="isLoading()">Cancel</button>
+        <button type="submit" class="btn-submit" [disabled]="isLoading()">
+          @if (isLoading()) {
+            <i class="bi bi-arrow-repeat spinning"></i>
+            <span>Creating...</span>
+          } @else {
+            <span>Create Admin</span>
+            <i class="bi bi-arrow-right"></i>
+          }
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

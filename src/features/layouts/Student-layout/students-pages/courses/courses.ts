@@ -24,7 +24,7 @@ export class Courses implements OnInit {
   getAllCourses() {
     this.courseService.getAllCourses().subscribe({
       next: (res) => {
-        // عرض كل الكورسات في هذه الصفحة
+        // بنعرض كل الكورسات في الصفحة دي
         this.allCourses.set(res);
         this.isLoading.set(false);
       },
