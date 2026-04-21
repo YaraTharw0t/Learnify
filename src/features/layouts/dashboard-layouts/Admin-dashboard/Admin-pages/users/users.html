@@ -1,1 +1,19 @@
-<app-users-header></app-users-header>
+<div class="users-page-container">
+    <app-users-header (success)="onSuccess()"></app-users-header>
+    
+    <div class="users-content-layout">
+        <app-user-filters 
+            (search)="onSearch($event)"
+            (roleChange)="onRoleChange($event)"
+            (statusChange)="onStatusChange($event)">
+        </app-user-filters>
+
+        <app-user-table
+            [searchTerm]="searchTerm()"
+            [roleFilter]="roleFilter()"
+            [statusFilter]="statusFilter()">
+        </app-user-table>
+        
+        <app-user-stats></app-user-stats>
+    </div>
+</div>

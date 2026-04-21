@@ -15,7 +15,8 @@ export const loadingInterceptor: HttpInterceptorFn = (req: HttpRequest<unknown>,
         req.url.includes('/verify-otp') ||
         req.url.includes('/reset-password') ||
         req.url.includes('/logout') ||
-        req.url.includes('/refresh');
+        req.url.includes('/refresh') ||
+        req.urlWithParams.includes('skipLoader=true');
 
     // 1. نشغل اللودر قبل حتى ما نبعت الـ request
     if (!skipGlobalLoader) {

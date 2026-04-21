@@ -1,1 +1,121 @@
-<p>user-table works!</p>
+<div class="table-card">
+  <div class="table-responsive">
+    <table class="modern-table">
+      <thead>
+        <tr>
+          <th>FULL NAME</th>
+          <th>EMAIL</th>
+          <th>ROLE</th>
+          <th>STATUS</th>
+          <th>JOINED DATE</th>
+          <th class="text-end">ACTIONS</th>
+        </tr>
+      </thead>
+      <tbody>
+        <!-- Skeleton Loading -->
+        @if (isLoading()) {
+          @for (item of [1,2,3,4,5]; track $index) {
+            <tr>
+              <td>
+                <div class="user-cell-skeleton">
+                  <div class="avatar-skeleton skeleton-shimmer"></div>
+                  <div class="text-skeleton">
+                    <div class="line-skeleton skeleton-shimmer" style="width: 120px;"></div>
+                    <div class="line-skeleton skeleton-shimmer" style="width: 80px; height: 10px;"></div>
+                  </div>
+                </div>
+              </td>
+              <td><div class="line-skeleton skeleton-shimmer" style="width: 180px;"></div></td>
+              <td><div class="badge-skeleton skeleton-shimmer"></div></td>
+              <td><div class="badge-skeleton skeleton-shimmer"></div></td>
+              <td><div class="line-skeleton skeleton-shimmer" style="width: 100px;"></div></td>
+              <td class="text-end"><div class="icon-skeleton skeleton-shimmer ms-auto"></div></td>
+            </tr>
+          }
+        }
+        @else {
+          @for (user of users(); track user.userId) {
+            <tr>
+              <td>
+                <div class="user-cell">
+                  <div class="avatar">{{ user.fullName.charAt(0) }}</div>
+                  <div class="info">
+                    <span class="name">{{ user.fullName }}</span>
+                    <span class="id">ID: #{{ user.userId.split('-')[0].toUpperCase() }}</span>
+                  </div>
+                </div>
+              </td>
+              <td><span class="email">{{ user.email }}</span></td>
+              <td>
+                <span class="badge" [ngClass]="getRoleClass(user.roles[0])">
+                  {{ user.roles[0] }}
+                </span>
+              </td>
+              <td>
+                <span class="status-pill" [class.active]="user.isActivated">
+                  <i class="bi bi-circle-fill dot"></i>
+                  {{ user.isActivated ? 'ACTIVE' : 'DISABLED' }}
+                </span>
+              </td>
+              <td><span class="user-date">{{ user.createdAt | date:'MMM dd, yyyy' }}</span></td>
+              <td class="text-end">
+                <div class="action-wrapper">
+                  <button class="btn-action" (click)="toggleActionMenu(user.userId, $event)">
+                    <i class="bi bi-gear"></i>
+                  </button>
+
+                  <!-- Actions Dropdown -->
+                  @if (activeActionMenu() === user.userId) {
+                    <div class="action-dropdown" (click)="$event.stopPropagation()">
+                      <button (click)="toggleUserStatus(user)">
+                        <i class="bi" [ngClass]="user.isActivated ? 'bi-person-x' : 'bi-person-check'"></i>
+                        {{ user.isActivated ? 'Disable User' : 'Enable User' }}
+                      </button>
+                      <button class="text-danger">
+                        <i class="bi bi-trash"></i>
+                        Delete User
+                      </button>
+                    </div>
+                  }
+                </div>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="6" class="text-center" style="padding: 4rem 0; color: #64748b;">
+                <div style="display: flex; flex-direction: column; align-items: center; gap: 1rem;">
+                  <i class="bi bi-search" style="font-size: 2.5rem; color: #cbd5e1;"></i>
+                  <span style="font-size: 1.1rem; font-weight: 600;">No users found matching your criteria.</span>
+                  <p style="font-size: 0.9rem; color: #94a3b8; margin: 0;">Try adjusting your search filters.</p>
+                </div>
+              </td>
+            </tr>
+          }
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <div class="table-footer" *ngIf="!isLoading()">
+    <span class="showing-text">
+      Showing 1 - {{ users().length }} of {{ totalUsers() }} users
+    </span>
+    
+    <div class="pagination">
+      <button class="pag-btn" [disabled]="currentPage() === 1" (click)="onPageChange(currentPage() - 1)">
+        <i class="bi bi-chevron-left"></i>
+      </button>
+      
+      <button 
+        class="pag-btn num" 
+        [class.active]="currentPage() === 1" 
+        (click)="onPageChange(1)">1</button>
+      
+      <span class="dots" *ngIf="totalUsers() > pageSize()">...</span>
+      
+      <button class="pag-btn" [disabled]="users().length < pageSize()" (click)="onPageChange(currentPage() + 1)">
+        <i class="bi bi-chevron-right"></i>
+      </button>
+    </div>
+  </div>
+</div>

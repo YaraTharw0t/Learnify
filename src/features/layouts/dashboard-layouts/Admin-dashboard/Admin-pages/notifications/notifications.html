@@ -1,1 +1,86 @@
-<p>notifications works!</p>
+<div class="notifications-container">
+    <div class="page-header">
+        <div class="title-section">
+            <h1>Notifications Centre</h1>
+            <p>Send targeted notifications to students, doctors, or administrators.</p>
+        </div>
+        <div class="header-icon">
+            <i class="bi bi-bell-fill"></i>
+        </div>
+    </div>
+
+    <div class="notification-card">
+        <form [formGroup]="notificationForm" (ngSubmit)="onSubmit()">
+            <div class="form-grid">
+                <!-- User Selection -->
+                <div class="form-field">
+                    <label>Recipient User</label>
+                    <p-select 
+                        [options]="users()" 
+                        formControlName="user" 
+                        optionLabel="fullName" 
+                        placeholder="Select a recipient" 
+                        [loading]="isLoadingUsers()"
+                        appendTo="body"
+                        class="w-full">
+                        <ng-template #item let-user>
+                            <div class="flex items-center gap-2">
+                                <div class="user-avatar-mini">{{ user.fullName?.charAt(0) }}</div>
+                                <div class="user-info-mini">
+                                    <span class="user-name">{{ user.fullName }}</span>
+                                    <span class="user-role">{{ user.roles[0] || 'User' }}</span>
+                                </div>
+                            </div>
+                        </ng-template>
+                    </p-select>
+                    @if (notificationForm.get('user')?.touched && notificationForm.get('user')?.invalid) {
+                        <small class="error-text">Please select a recipient user.</small>
+                    }
+                </div>
+
+                <!-- Title -->
+                <div class="form-field">
+                    <label>Notification Title</label>
+                    <p-iconfield>
+                        <p-inputicon class="bi bi-type-h1" />
+                        <input 
+                            pInputText 
+                            formControlName="title" 
+                            placeholder="Enter a descriptive title" 
+                            class="w-full" />
+                    </p-iconfield>
+                    @if (notificationForm.get('title')?.touched && notificationForm.get('title')?.invalid) {
+                        <small class="error-text">Title is required (min 3 chars).</small>
+                    }
+                </div>
+
+                <!-- Body -->
+                <div class="form-field full-width">
+                    <label>Message Content</label>
+                    <textarea 
+                        pTextarea 
+                        formControlName="body" 
+                        rows="5" 
+                        placeholder="Write your message here..." 
+                        class="w-full"
+                        [autoResize]="true"></textarea>
+                    @if (notificationForm.get('body')?.touched && notificationForm.get('body')?.invalid) {
+                        <small class="error-text">Message content is required (min 5 chars).</small>
+                    }
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button 
+                    pButton 
+                    type="submit" 
+                    label="Send Notification" 
+                    icon="bi bi-send" 
+                    [loading]="isSending()"
+                    [disabled]="notificationForm.invalid"
+                    class="p-button-lg p-button-rounded">
+                </button>
+            </div>
+        </form>
+    </div>
+</div>

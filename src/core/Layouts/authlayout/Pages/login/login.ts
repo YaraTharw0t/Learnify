@@ -111,10 +111,7 @@ export class Login implements OnInit, AfterViewInit {
     username: new FormControl('', { validators: [Validators.required], nonNullable: true }), // حقل مطلوب
     password: new FormControl('', {
       validators: [
-        Validators.required, // حقل مطلوب
-        Validators.minLength(5), // الحد الأدنى 5 أحرف
-        Validators.maxLength(15), // الحد الأقصى 15 حرفاً
-        Validators.pattern(Password_Pattern) // الالتزام بنمط كلمة المرور (حرف كبير في البداية)
+        Validators.required // حقل مطلوب
       ],
       nonNullable: true
     }),

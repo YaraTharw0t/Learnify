@@ -1,0 +1,105 @@
+<div class="modal-backdrop" (click)="closeModal()">
+  <div class="modal-container" (click)="$event.stopPropagation()">
+    
+    <div class="modal-header">
+      <div class="title-group">
+        <div class="icon-wrapper course-icon">
+          <i class="bi bi-journal-plus"></i>
+        </div>
+        <h2>Create New Course</h2>
+      </div>
+      <button type="button" class="btn-close" (click)="closeModal()">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+
+    <!-- Replacing <form> with a <div> to completely bypass HTML native form submission -->
+    <div [formGroup]="courseForm" class="modal-body">
+      
+      @if (errorMessage()) {
+        <div class="error-alert">
+          <i class="bi bi-exclamation-triangle"></i>
+          <span>{{ errorMessage() }}</span>
+        </div>
+      }
+
+      <div class="form-group">
+        <label for="name">Course Name <span class="required-asterisk">*</span></label>
+        <div class="input-wrapper">
+          <i class="bi bi-journal-text input-icon"></i>
+          <input type="text" id="name" formControlName="name" placeholder="e.g. Introduction to Software Engineering" autocomplete="off">
+        </div>
+        @if (courseForm.get('name')?.touched && courseForm.get('name')?.errors?.['required']) {
+          <span class="error-msg">Course name is required</span>
+        }
+      </div>
+
+      <div class="form-group">
+        <label for="description">Course Description</label>
+        <div class="input-wrapper textarea-wrapper">
+          <i class="bi bi-card-text input-icon"></i>
+          <textarea id="description" formControlName="description" placeholder="A brief overview of the course syllabus and goals..."></textarea>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="doctorId">Assign Doctor <span class="required-asterisk">*</span></label>
+        <div class="input-wrapper">
+          <i class="bi bi-person-badge input-icon"></i>
+          <select id="doctorId" formControlName="doctorId" class="form-select">
+            <option value="" disabled selected>Select an active Doctor</option>
+            @for (doc of doctorsList(); track doc.userId) {
+              <option [value]="doc.userId">{{ doc.fullName || (doc.firstName + ' ' + doc.lastName) }}</option>
+            }
+          </select>
+        </div>
+        @if (courseForm.get('doctorId')?.touched && courseForm.get('doctorId')?.errors?.['required']) {
+          <span class="error-msg">Assigning a Doctor is required</span>
+        }
+        @if (doctorsList().length === 0) {
+          <span class="warning-msg"><i class="bi bi-info-circle"></i> No active doctors found. You must create and activate a doctor first.</span>
+        }
+      </div>
+
+      <!-- File Upload Area for Cover Image -->
+      <div class="form-group upload-group">
+        <label>Cover Image</label>
+        
+        <div class="file-upload-wrapper" [class.has-file]="selectedFilePreview()">
+          @if (!selectedFilePreview()) {
+            <label for="fileInput" class="upload-area">
+              <i class="bi bi-cloud-arrow-up"></i>
+              <p class="main-text">Click to upload cover image</p>
+              <p class="sub-text">PNG, JPG or JPEG (Max 5MB)</p>
+            </label>
+          } @else {
+            <div class="image-preview">
+              <img [src]="selectedFilePreview()" alt="Cover Preview">
+              <div class="preview-overlay">
+                <button type="button" class="btn-remove-image" (click)="removeFile()">
+                  <i class="bi bi-trash3-fill"></i> Change Image
+                </button>
+              </div>
+            </div>
+          }
+          <!-- Hidden Native Input -->
+          <input type="file" id="fileInput" accept="image/*" (change)="onFileSelected($event)" hidden>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn-cancel" (click)="closeModal()" [disabled]="isLoading()">Cancel</button>
+        <!-- Using type="button" heavily ensures no browser default actions occur -->
+        <button type="button" class="btn-submit" [disabled]="isLoading() || courseForm.invalid" (click)="onSubmit()">
+          @if (isLoading()) {
+            <i class="bi bi-arrow-repeat spinning"></i>
+            <span>Creating...</span>
+          } @else {
+            <span>Create Course</span>
+            <i class="bi bi-check-lg"></i>
+          }
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

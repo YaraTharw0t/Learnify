@@ -51,35 +51,38 @@
             }
 
             .add-student {
-                background-color: #007bff;
+                background-color: #3b82f6; // Modern dashboard blue
                 color: #fff;
-                transition: all 0.5s ease;
+                transition: all 0.3s ease;
 
                 &:hover {
-                    background-color: #F5F5F5;
-                    color: #000;
+                    background-color: #2563eb;
+                    transform: translateY(-1px);
+                    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
                 }
             }
 
             .add-doctor {
-                background-color: #28a745;
+                background-color: #059669; // Emerald green
                 color: #fff;
-                transition: all 0.5s ease;
+                transition: all 0.3s ease;
 
                 &:hover {
-                    background-color: #F5F5F5;
-                    color: #000;
+                    background-color: #047857;
+                    transform: translateY(-1px);
+                    box-shadow: 0 4px 12px rgba(5, 150, 105, 0.3);
                 }
             }
 
             .add-admin {
-                background-color: #dc3545;
+                background-color: #9333ea; // Admin purple
                 color: #fff;
-                transition: all 0.5s ease;
+                transition: all 0.3s ease;
 
                 &:hover {
-                    background-color: #F5F5F5;
-                    color: #000;
+                    background-color: #7e22ce;
+                    transform: translateY(-1px);
+                    box-shadow: 0 4px 12px rgba(147, 51, 234, 0.3);
                 }
             }
         }

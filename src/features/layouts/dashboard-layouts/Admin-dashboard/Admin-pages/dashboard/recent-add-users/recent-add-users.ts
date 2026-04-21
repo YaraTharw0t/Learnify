@@ -1,5 +1,5 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, OnInit, inject, signal, PLATFORM_ID } from '@angular/core';
+import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { AdminDashboardService } from '../../../../../../Services/admin-dashboard.service';
 import { User } from '../../../../../../interfaces/admin-dashboard';
 
@@ -12,22 +12,31 @@ import { User } from '../../../../../../interfaces/admin-dashboard';
 })
 export class RecentAddUsers implements OnInit {
   private adminService = inject(AdminDashboardService);
+  private platformId = inject(PLATFORM_ID);
 
   users = signal<User[]>([]);
   isLoading = signal<boolean>(true);
   isToggling = signal<string | null>(null); // UserId of the user being toggled
 
   ngOnInit() {
-    this.fetchUsers();
+    if (isPlatformBrowser(this.platformId)) {
+      this.fetchUsers();
+    }
   }
 
   fetchUsers() {
     this.isLoading.set(true);
     this.adminService.getAllUsers(1, 10).subscribe({
       next: (res) => {
-        // بنعرض أول 5 أو 10 مستخدمين تم إضافتهم
+        // بنرتب المستخدمين حسب تاريخ الإضافة (من الأحدث للأقدم) عشان نعرض بس "أحدث المنضمين"
         const items = res.data?.items || [];
-        this.users.set(items.slice(0, 5));
+        const sortedItems = [...items].sort((a, b) => {
+          const dateA = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+          const dateB = b.createdAt ? new Date(b.createdAt).getTime() : 0;
+          return dateB - dateA;
+        });
+
+        this.users.set(sortedItems.slice(0, 5));
         this.isLoading.set(false);
       },
       error: (err: any) => {

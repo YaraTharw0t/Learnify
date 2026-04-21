@@ -1,11 +1,127 @@
-import { Component } from '@angular/core';
+import { Component, inject, OnInit, signal, effect, input, computed } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { AdminDashboardService } from '../../../../../../Services/admin-dashboard.service';
+import { User } from '../../../../../../interfaces/admin-dashboard';
 
 @Component({
   selector: 'app-user-table',
-  imports: [],
+  standalone: true,
+  imports: [CommonModule],
   templateUrl: './user-table.html',
   styleUrl: './user-table.scss',
 })
-export class UserTable {
+export class UserTable implements OnInit {
+  private adminService = inject(AdminDashboardService);
 
+  // Inputs for filtering
+  searchTerm = input<string>('');
+  roleFilter = input<string>('All');
+  statusFilter = input<string>('All');
+
+  allLoadedUsers = signal<User[]>([]); // الداتا الأساسية من السيرفر
+  totalUsers = signal<number>(0);
+  currentPage = signal<number>(1);
+  pageSize = signal<number>(10);
+  isLoading = signal<boolean>(true);
+
+  // لفتح وقفل قائمة الـ Actions
+  activeActionMenu = signal<string | null>(null);
+
+  // Computed Signal: بيتحدث لحظياً وبدون السيرفر لما أي فلتر يتغير
+  users = computed(() => {
+    let list = this.allLoadedUsers();
+
+    // 1. فلترة البحث
+    const term = (this.searchTerm() || '').toLowerCase().trim();
+    if (term) {
+      list = list.filter(u =>
+        (u.fullName?.toLowerCase() || '').includes(term) ||
+        (u.email?.toLowerCase() || '').includes(term) ||
+        (u.userId?.toLowerCase() || '').includes(term)
+      );
+    }
+
+    // 2. فلترة الأدوار
+    const selectedRole = (this.roleFilter() || 'All').toLowerCase().trim();
+    if (selectedRole !== 'all') {
+      list = list.filter(u => {
+        if (!u.roles || !Array.isArray(u.roles)) return false;
+        return u.roles.some(r => {
+          const normalizedRole = r.toLowerCase().replace(/_/g, '').replace(/\s/g, '');
+          const normalizedTarget = selectedRole.replace(/_/g, '').replace(/\s/g, '');
+          return normalizedRole === normalizedTarget;
+        });
+      });
+    }
+
+    // 3. فلترة الحالة
+    const status = (this.statusFilter() || 'All').toLowerCase().trim();
+    if (status !== 'all') {
+      const isEnabled = status === 'active';
+      list = list.filter(u => u.isActivated === isEnabled);
+    }
+
+    return list;
+  });
+
+  constructor() { }
+
+  ngOnInit() {
+    this.fetchUsers();
+  }
+
+  // الدالة دي بتجيب الداتا الأساسية بس ومبتعملش فلترة
+  fetchUsers() {
+    this.isLoading.set(true);
+    this.adminService.getAllUsers(this.currentPage(), this.pageSize(), undefined).subscribe({
+      next: (res) => {
+        this.allLoadedUsers.set(res.data?.items || []);
+        this.totalUsers.set(res.data?.totalCount || this.allLoadedUsers().length);
+        this.isLoading.set(false);
+      },
+      error: (err) => {
+        console.error('Error fetching users:', err);
+        this.isLoading.set(false);
+      }
+    });
+  }
+
+  getRoleClass(role: string): string {
+    const roleMap: any = {
+      'Admin': 'role-admin',
+      'Super Admin': 'role-super-admin',
+      'Doctor': 'role-doctor',
+      'Student': 'role-student',
+      'Parent': 'role-parent'
+    };
+    return roleMap[role] || 'role-student';
+  }
+
+  toggleActionMenu(userId: string, event: Event) {
+    event.stopPropagation();
+    if (this.activeActionMenu() === userId) {
+      this.activeActionMenu.set(null);
+    } else {
+      this.activeActionMenu.set(userId);
+    }
+  }
+
+  toggleUserStatus(user: User) {
+    const newState = !user.isActivated;
+    this.adminService.toggleUserStatus(user.userId, newState).subscribe({
+      next: () => {
+        // تحديث الحالة محلياً في الداتا الأساسية
+        this.allLoadedUsers.update(allUsers =>
+          allUsers.map(u => u.userId === user.userId ? { ...u, isActivated: newState } : u)
+        );
+        this.activeActionMenu.set(null); // قفل المنيو بعد التعديل
+      },
+      error: (err) => console.error('Error toggling status:', err)
+    });
+  }
+
+  onPageChange(page: number) {
+    this.currentPage.set(page);
+    this.fetchUsers();
+  }
 }

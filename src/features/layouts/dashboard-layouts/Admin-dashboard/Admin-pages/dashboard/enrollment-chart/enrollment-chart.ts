@@ -104,41 +104,8 @@ export class EnrollmentChart implements OnInit {
     this.updateChart();
   }
 
-  /**
-   * دالة ذكية لإيجاد القيمة المطلوبة حتى لو اختلف مسمى الحقل من الـ API
-   */
-  private getValueByPossibleKeys(obj: any, keys: string[]): number {
-    if (!obj) return 0;
-    
-    // 1. بندور في الأسماء اللي إحنا عارفينها
-    for (const key of keys) {
-      if (obj[key] !== undefined && obj[key] !== null) {
-        return obj[key];
-      }
-    }
-    
-    // 2. لو منفعش، بنعمل بحث ذكي عن أي حقل رقمي (مش ID أو Price)
-    const numericKeys = Object.keys(obj).filter(k => 
-      typeof obj[k] === 'number' && 
-      !k.toLowerCase().includes('id') && 
-      !k.toLowerCase().includes('price')
-    );
-    
-    if (numericKeys.length > 0) {
-      return obj[numericKeys[0]];
-    }
-    
-    return 0;
-  }
-
   private updateChart() {
     if (!this.rawData) return;
-
-    // --- "قفل التناسق": لو السيرفر بيقول مفيش طلاب أصلاً، التشارت لازم يصفر نفسه عشان ميضللش اليوزر ---
-    const totalStudentsSummary = this.getValueByPossibleKeys(this.rawData, ['totalStudents', 'studentsCount', 'allStudents']);
-    
-    // بناخد قرار التصفير لو إجمالي الطلاب 0 وإحنا في تاب الـ SEMESTER (الخاص بالتسجيلات)
-    const shouldForceEmpty = this.activeTab() === 'SEMESTER' && totalStudentsSummary === 0;
 
     let labels: string[] = [];
     let dataValues: number[] = [];
@@ -146,29 +113,27 @@ export class EnrollmentChart implements OnInit {
     let color = '#4f46e5';
 
     if (this.activeTab() === 'SEMESTER') {
-      let topCourses = shouldForceEmpty ? [] : (this.rawData.topCoursesByEnrollment || []);
-      topCourses = topCourses.slice(0, 3);
+      const topCourses = (this.rawData.topCoursesByEnrollment || []).slice(0, 10);
 
       labels = topCourses.length > 0 
-        ? topCourses.map((c: any) => c.title || c.courseName || c.name || c.courseCode || 'كورس غير معروف')
+        ? topCourses.map((c: any) => c.courseName || 'كورس غير معروف')
         : ['لا يوجد بيانات'];
       
       dataValues = topCourses.length > 0 
-        ? topCourses.map((c: any) => this.getValueByPossibleKeys(c, ['enrolledCount', 'enrollmentCount', 'studentCount', 'count']))
+        ? topCourses.map((c: any) => c.enrolledStudents || 0)
         : [0];
       
       labelText = 'عدد الطلاب المسجلين';
       color = '#4f46e5';
     } else {
-      let lowAttendance = this.rawData.lowestAttendanceCourses || [];
-      lowAttendance = lowAttendance.slice(0, 3);
+      const lowAttendance = (this.rawData.lowestAttendanceCourses || []).slice(0, 10);
 
       labels = lowAttendance.length > 0
-        ? lowAttendance.map((c: any) => c.title || c.courseName || c.name || c.courseCode || 'كورس غير معروف')
+        ? lowAttendance.map((c: any) => c.courseName || 'كورس غير معروف')
         : ['لا يوجد بيانات'];
       
       dataValues = lowAttendance.length > 0
-        ? lowAttendance.map((c: any) => this.getValueByPossibleKeys(c, ['attendancePercentage', 'attendanceRate', 'avgAttendance', 'attendance', 'percentage']))
+        ? lowAttendance.map((c: any) => c.attendancePercentage || 0)
         : [0];
       
       labelText = 'نسبة الحضور (%)';

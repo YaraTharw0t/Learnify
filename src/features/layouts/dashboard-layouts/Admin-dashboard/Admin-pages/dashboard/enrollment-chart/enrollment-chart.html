@@ -16,15 +16,24 @@
     </div>
   </div>
 
-  <div class="chart-container" [class.loading]="isLoading()" *ngIf="isBrowser()">
-    <canvas baseChart
+  <div class="chart-container" *ngIf="isBrowser()">
+    <!-- Skeleton Loading -->
+    <div *ngIf="isLoading()" class="chart-skeleton">
+      <div class="skeleton-bars">
+        <div class="skeleton-bar skeleton-shimmer" style="height: 40%"></div>
+        <div class="skeleton-bar skeleton-shimmer" style="height: 70%"></div>
+        <div class="skeleton-bar skeleton-shimmer" style="height: 50%"></div>
+        <div class="skeleton-bar skeleton-shimmer" style="height: 90%"></div>
+        <div class="skeleton-bar skeleton-shimmer" style="height: 60%"></div>
+      </div>
+      <div class="skeleton-axis skeleton-shimmer"></div>
+    </div>
+
+    <canvas *ngIf="!isLoading()" 
+            baseChart
             [data]="barChartData"
             [options]="barChartOptions"
             [type]="barChartType">
     </canvas>
-
-    <div *ngIf="isLoading()" class="loading-overlay">
-      <div class="spinner"></div>
-    </div>
   </div>
 </div>

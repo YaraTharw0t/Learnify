@@ -23,49 +23,71 @@
         </tr>
       </thead>
       <tbody>
-        <tr *ngFor="let user of users(); let i = index">
-          <td>
-            <div class="user-info">
-              <div class="avatar">{{ user.fullName.charAt(0) }}</div>
-              <span class="name">{{ user.fullName }}</span>
-            </div>
-          </td>
-          <td><span class="email">{{ user.email }}</span></td>
-          <td>
-            <span class="role-badge" [ngClass]="getRoleClass(user.roles)">
-              {{ user.roles[0] }}
-            </span>
-          </td>
-          <td><span class="date">{{ user.createdAt | date:'MMM dd, yyyy' }}</span></td>
-          <td>
-            <div class="status-badge" [class.active]="user.isActivated">
-              <i class="bi bi-circle-fill dot"></i>
-              {{ user.isActivated ? 'Active' : 'Disabled' }}
-            </div>
-          </td>
-          <td class="text-end">
-            <!-- استخدام زر صريح بـ type="button" أضمن لمنع الـ Reload -->
-            <button 
-              type="button"
-              class="custom-toggle" 
-              [class.active]="user.isActivated" 
-              (click)="toggleStatus($event, user.userId); $event.stopPropagation()"
-              [disabled]="isToggling() === user.userId">
-              <span class="slider"></span>
-            </button>
-          </td>
-        </tr>
+        <!-- Skeleton Rows -->
+        @if (isLoading()) {
+          @for (item of [1,2,3,4,5]; track $index) {
+            <tr>
+              <td>
+                <div class="user-info skeleton-shimmer" style="height: 24px; width: 140px; border-radius: 12px;"></div>
+              </td>
+              <td>
+                <div class="skeleton-shimmer" style="height: 16px; width: 180px;"></div>
+              </td>
+              <td>
+                <div class="skeleton-shimmer" style="height: 20px; width: 80px; border-radius: 10px;"></div>
+              </td>
+              <td>
+                <div class="skeleton-shimmer" style="height: 16px; width: 100px;"></div>
+              </td>
+              <td>
+                <div class="skeleton-shimmer" style="height: 20px; width: 70px; border-radius: 10px;"></div>
+              </td>
+              <td class="text-end">
+                <div class="skeleton-shimmer ms-auto" style="height: 24px; width: 44px; border-radius: 12px;"></div>
+              </td>
+            </tr>
+          }
+        }
+        @else {
+          <tr *ngFor="let user of users(); let i = index">
+            <td>
+              <div class="user-info">
+                <div class="avatar">{{ user.fullName.charAt(0) }}</div>
+                <span class="name">{{ user.fullName }}</span>
+              </div>
+            </td>
+            <td><span class="email">{{ user.email }}</span></td>
+            <td>
+              <span class="role-badge" [ngClass]="getRoleClass(user.roles)">
+                {{ user.roles[0] }}
+              </span>
+            </td>
+            <td><span class="date">{{ user.createdAt | date:'MMM dd, yyyy' }}</span></td>
+            <td>
+              <div class="status-badge" [class.active]="user.isActivated">
+                <i class="bi bi-circle-fill dot"></i>
+                {{ user.isActivated ? 'Active' : 'Disabled' }}
+              </div>
+            </td>
+            <td class="text-end">
+              <button 
+                type="button"
+                class="custom-toggle" 
+                [class.active]="user.isActivated" 
+                (click)="toggleStatus($event, user.userId); $event.stopPropagation()"
+                [disabled]="isToggling() === user.userId">
+                <span class="slider"></span>
+              </button>
+            </td>
+          </tr>
 
-        <tr *ngIf="users().length === 0 && !isLoading()">
-          <td colspan="6" class="text-center empty-state">
-            No users found.
-          </td>
-        </tr>
+          <tr *ngIf="users().length === 0">
+            <td colspan="6" class="text-center empty-state">
+              No users found.
+            </td>
+          </tr>
+        }
       </tbody>
     </table>
-
-    <div *ngIf="isLoading()" class="loading-overlay">
-      <div class="spinner"></div>
-    </div>
   </div>
 </div>

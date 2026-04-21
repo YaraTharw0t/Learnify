@@ -1,0 +1,77 @@
+<div class="course-list-container">
+  
+  <div class="header-section">
+    <div class="title-info">
+      <h3>Active Course Catalog</h3>
+      <p>Manage and monitor all academic courses in the system.</p>
+    </div>
+    <div class="count-badge">
+      {{ courses().length }} Courses
+    </div>
+  </div>
+
+  @if (isLoading()) {
+    <div class="grid-container">
+      @for (i of [1,2,3,4]; track i) {
+        <div class="course-card skeleton">
+          <div class="skeleton-img"></div>
+          <div class="skeleton-content">
+            <div class="skeleton-line title"></div>
+            <div class="skeleton-line sub"></div>
+          </div>
+        </div>
+      }
+    </div>
+  } @else if (courses().length === 0) {
+    <div class="empty-state">
+      <div class="icon-box">
+        <i class="bi bi-journal-x"></i>
+      </div>
+      <h4>No Courses Found</h4>
+      <p>There are currently no courses in the catalog. Click the button above to create one.</p>
+    </div>
+  } @else {
+    <div class="grid-container">
+      @for (course of courses(); track course.courseId) {
+        <div class="course-card">
+          <div class="course-image">
+            @if (course.coverImage) {
+              <img [src]="course.coverImage" alt="Course Cover">
+            } @else {
+              <div class="placeholder-img">
+                <i class="bi bi-journal-code"></i>
+              </div>
+            }
+            <div class="card-overlay">
+                <button class="btn-action edit" title="Edit Course">
+                    <i class="bi bi-pencil-square"></i>
+                </button>
+                <button class="btn-action delete" title="Delete Course">
+                    <i class="bi bi-trash3"></i>
+                </button>
+            </div>
+          </div>
+          
+          <div class="course-content">
+            <div class="course-type">Academic Course</div>
+            <h4 class="course-title" [title]="course.name">{{ course.name }}</h4>
+            <p class="course-description" [title]="course.description || ''">
+              {{ course.description || 'No description available for this course yet. Please check back later.' }}
+            </p>
+            
+            <div class="course-footer">
+              <div class="doctor-info">
+                <i class="bi bi-person-badge"></i>
+                <span>{{ getDoctorName(course) }}</span>
+              </div>
+              <div class="enrollment-pill">
+                <i class="bi bi-people"></i>
+                <span>{{ course.enrolledStudents || 0 }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>
