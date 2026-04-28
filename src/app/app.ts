@@ -3,6 +3,7 @@ import { Router, NavigationStart, NavigationEnd, NavigationCancel, NavigationErr
 import { CommonModule } from '@angular/common';
 import { LoadingService } from '../shared/services/loading.service';
 import { Toast } from 'primeng/toast';
+import { AdminDashboardService } from '../features/Services/admin-dashboard.service';
 
 @Component({
   selector: 'app-root',
@@ -16,6 +17,10 @@ export class App implements OnInit {
   // Inject the global loading service
   public loadingService = inject(LoadingService);
   private router = inject(Router);
+
+  constructor() {
+  }
+
 
   ngOnInit() {
     this.router.events.subscribe(event => {

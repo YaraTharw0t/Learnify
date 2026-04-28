@@ -1,7 +1,12 @@
 footer {
-    background-color: var(--color);
+    background-color: #212121;
     color: #fff;
     border-top: 1px solid rgba(255, 255, 255, 0.05);
+
+    // إصلاح مشكلة الوضع المظلم في أنجولار
+    :host-context(.dark-mode) & {
+        background-color: var(--card-bg);
+    }
 
     .logo-section {
         span {

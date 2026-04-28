@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Output, inject, signal } from '@angular/core';
+import { Component, EventEmitter, Output, inject, signal, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MessageService } from 'primeng/api';
@@ -12,7 +12,7 @@ import { CreateStudentPayload } from '../../../../../../interfaces/admin-dashboa
   templateUrl: './add-student-modal.html',
   styleUrl: './add-student-modal.scss',
 })
-export class AddStudentModal {
+export class AddStudentModal implements OnInit {
   @Output() close = new EventEmitter<void>();
   @Output() success = new EventEmitter<void>();
 
@@ -30,6 +30,24 @@ export class AddStudentModal {
     gender: new FormControl('', [Validators.required]),
     departmentId: new FormControl('', [Validators.required])
   });
+
+  departments = signal<any[]>([]);
+
+  ngOnInit() {
+    this.loadDepartments();
+  }
+
+  loadDepartments() {
+    this.adminService.getDepartments().subscribe({
+      next: (res) => {
+        const data = res.data || res;
+        this.departments.set(Array.isArray(data) ? data : (data.items || []));
+      },
+      error: (err) => {
+        console.error('Failed to load departments', err);
+      }
+    });
+  }
 
   closeModal() {
     this.close.emit();

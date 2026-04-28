@@ -1,9 +1,10 @@
 .navbar-container {
     width: 100%;
-    background-color: #ffffff;
+    background-color: var(--card-bg);
     padding: 15px 30px;
     box-sizing: border-box;
     font-family: 'Cairo', sans-serif;
+    transition: all 0.3s ease;
 }
 
 .navbar-content {
@@ -30,19 +31,19 @@
 
         i {
             font-size: 1.5rem;
-            color: #3f4254;
+            color: var(--color);
         }
 
         p {
             margin: 0;
             font-size: 1.1rem;
             font-weight: 600;
-            color: #181c32;
+            color: var(--color);
             text-transform: capitalize;
         }
 
         &:hover {
-            background-color: #f3f6f9;
+            background-color: var(--subtle-bg);
         }
     }
 }
@@ -60,8 +61,8 @@
         width: 42px;
         height: 42px;
         border-radius: 10px;
-        background-color: #f3f6f9;
-        color: #4b5675;
+        background-color: var(--subtle-bg);
+        color: var(--color);
         border: none;
         cursor: pointer;
         transition: all 0.3s ease;
@@ -107,8 +108,8 @@
         margin-left: 10px;
 
         &:hover {
-            background-color: #f3f6f9;
-            border-color: #eff2f5;
+            background-color: var(--subtle-bg);
+            border-color: rgba(255, 255, 255, 0.1);
         }
 
         img {
@@ -117,7 +118,7 @@
             border-radius: 10px;
             object-fit: cover;
             box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-            background-color: #e4e6ef;
+            background-color: var(--subtle-bg);
             /* Placeholder background */
         }
 
@@ -129,14 +130,15 @@
                 margin: 0;
                 font-size: 0.95rem;
                 font-weight: 700;
-                color: #181c32;
+                color: var(--color);
             }
 
             p {
                 margin: 0;
                 font-size: 0.8rem;
                 font-weight: 500;
-                color: #a1a5b7;
+                color: var(--color);
+                opacity: 0.7;
             }
         }
     }

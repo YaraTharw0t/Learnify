@@ -31,9 +31,16 @@ export class Notifications implements OnInit {
   private adminService = inject(AdminDashboardService);
   private messageService = inject(MessageService);
 
+  t(key: string): string {
+    return this.adminService.translate(key);
+  }
+
   users = signal<User[]>([]);
+  receivedNotifications = signal<any[]>([]);
   isLoadingUsers = signal(false);
+  isLoadingNotifications = signal(false);
   isSending = signal(false);
+  activeTab = signal<'SEND' | 'INBOX'>('SEND');
 
   notificationForm = new FormGroup({
     user: new FormControl<User | null>(null, [Validators.required]),
@@ -43,6 +50,59 @@ export class Notifications implements OnInit {
 
   ngOnInit() {
     this.loadUsers();
+    this.loadNotifications();
+  }
+
+  setTab(tab: 'SEND' | 'INBOX') {
+    this.activeTab.set(tab);
+    if (tab === 'INBOX') {
+      this.loadNotifications();
+    }
+  }
+
+  loadNotifications() {
+    this.isLoadingNotifications.set(true);
+    this.adminService.getNotifications(1, 20).subscribe({
+      next: (res) => {
+        this.receivedNotifications.set(res.data?.items || []);
+        this.isLoadingNotifications.set(false);
+      },
+      error: (err) => {
+        console.error('Failed to load notifications', err);
+        this.isLoadingNotifications.set(false);
+      }
+    });
+  }
+
+  markAsRead(notificationId: string) {
+    this.adminService.markNotificationRead(notificationId).subscribe({
+      next: () => {
+        this.receivedNotifications.update(list => 
+          list.map(n => n.notificationId === notificationId ? { ...n, isRead: true } : n)
+        );
+        this.messageService.add({ severity: 'success', summary: 'Read', detail: 'Notification marked as read' });
+      }
+    });
+  }
+
+  markAllAsRead() {
+    this.adminService.markAllNotificationsRead().subscribe({
+      next: () => {
+        this.receivedNotifications.update(list => list.map(n => ({ ...n, isRead: true })));
+        this.messageService.add({ severity: 'success', summary: 'Read All', detail: 'All notifications marked as read' });
+      }
+    });
+  }
+
+  deleteReceivedNotification(notificationId: string) {
+    if (!confirm('Are you sure you want to delete this notification?')) return;
+    
+    this.adminService.deleteNotification(notificationId).subscribe({
+      next: () => {
+        this.receivedNotifications.update(list => list.filter(n => n.notificationId !== notificationId));
+        this.messageService.add({ severity: 'success', summary: 'Deleted', detail: 'Notification deleted' });
+      }
+    });
   }
 
   loadUsers() {

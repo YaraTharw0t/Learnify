@@ -1,86 +1,170 @@
 <div class="notifications-container">
     <div class="page-header">
         <div class="title-section">
-            <h1>Notifications Centre</h1>
-            <p>Send targeted notifications to students, doctors, or administrators.</p>
+            <h1>{{ t('notifications_centre') }}</h1>
+            <p>{{ t('notifications_desc') }}</p>
         </div>
         <div class="header-icon">
             <i class="bi bi-bell-fill"></i>
         </div>
     </div>
 
-    <div class="notification-card">
-        <form [formGroup]="notificationForm" (ngSubmit)="onSubmit()">
-            <div class="form-grid">
-                <!-- User Selection -->
-                <div class="form-field">
-                    <label>Recipient User</label>
-                    <p-select 
-                        [options]="users()" 
-                        formControlName="user" 
-                        optionLabel="fullName" 
-                        placeholder="Select a recipient" 
-                        [loading]="isLoadingUsers()"
-                        appendTo="body"
-                        class="w-full">
-                        <ng-template #item let-user>
-                            <div class="flex items-center gap-2">
-                                <div class="user-avatar-mini">{{ user.fullName?.charAt(0) }}</div>
-                                <div class="user-info-mini">
-                                    <span class="user-name">{{ user.fullName }}</span>
-                                    <span class="user-role">{{ user.roles[0] || 'User' }}</span>
+    <div class="tabs-switcher">
+        <button 
+            type="button" 
+            class="tab-btn" 
+            [class.active]="activeTab() === 'SEND'"
+            (click)="setTab('SEND')">
+            <i class="bi bi-plus-circle"></i>
+            {{ t('compose') }}
+        </button>
+        <button 
+            type="button" 
+            class="tab-btn" 
+            [class.active]="activeTab() === 'INBOX'"
+            (click)="setTab('INBOX')">
+            <i class="bi bi-inbox"></i>
+            {{ t('inbox') }}
+            @if (receivedNotifications().length > 0) {
+                <span class="badge">{{ receivedNotifications().length }}</span>
+            }
+        </button>
+    </div>
+
+    @if (activeTab() === 'SEND') {
+        <div class="notification-card animate-in">
+            <form [formGroup]="notificationForm" (ngSubmit)="onSubmit()">
+                <div class="form-grid">
+                    <!-- User Selection -->
+                    <div class="form-field">
+                        <label>{{ t('recipient_user') }}</label>
+                        <p-select 
+                            [options]="users()" 
+                            formControlName="user" 
+                            optionLabel="fullName" 
+                            [placeholder]="t('select_recipient')" 
+                            [loading]="isLoadingUsers()"
+                            appendTo="body"
+                            class="w-full">
+                            <ng-template #item let-user>
+                                <div class="flex items-center gap-2">
+                                    <div class="user-avatar-mini">{{ user.fullName?.charAt(0) }}</div>
+                                    <div class="user-info-mini">
+                                        <span class="user-name">{{ user.fullName }}</span>
+                                        <span class="user-role">{{ user.roles[0] || 'User' }}</span>
+                                    </div>
                                 </div>
-                            </div>
-                        </ng-template>
-                    </p-select>
-                    @if (notificationForm.get('user')?.touched && notificationForm.get('user')?.invalid) {
-                        <small class="error-text">Please select a recipient user.</small>
-                    }
+                            </ng-template>
+                        </p-select>
+                        @if (notificationForm.get('user')?.touched && notificationForm.get('user')?.invalid) {
+                            <small class="error-text">Please select a recipient user.</small>
+                        }
+                    </div>
+
+                    <!-- Title -->
+                    <div class="form-field">
+                        <label>{{ t('notification_title') }}</label>
+                        <p-iconfield>
+                            <p-inputicon class="bi bi-type-h1" />
+                            <input 
+                                pInputText 
+                                formControlName="title" 
+                                [placeholder]="t('enter_title')" 
+                                class="w-full" />
+                        </p-iconfield>
+                        @if (notificationForm.get('title')?.touched && notificationForm.get('title')?.invalid) {
+                            <small class="error-text">Title is required (min 3 chars).</small>
+                        }
+                    </div>
+
+                    <!-- Body -->
+                    <div class="form-field full-width">
+                        <label>{{ t('message_content') }}</label>
+                        <textarea 
+                            pTextarea 
+                            formControlName="body" 
+                            rows="5" 
+                            [placeholder]="t('write_message')" 
+                            class="w-full"
+                            [autoResize]="true"></textarea>
+                        @if (notificationForm.get('body')?.touched && notificationForm.get('body')?.invalid) {
+                            <small class="error-text">Message content is required (min 5 chars).</small>
+                        }
+                    </div>
                 </div>
 
-                <!-- Title -->
-                <div class="form-field">
-                    <label>Notification Title</label>
-                    <p-iconfield>
-                        <p-inputicon class="bi bi-type-h1" />
-                        <input 
-                            pInputText 
-                            formControlName="title" 
-                            placeholder="Enter a descriptive title" 
-                            class="w-full" />
-                    </p-iconfield>
-                    @if (notificationForm.get('title')?.touched && notificationForm.get('title')?.invalid) {
-                        <small class="error-text">Title is required (min 3 chars).</small>
-                    }
+                <div class="form-actions">
+                    <button 
+                        pButton 
+                        type="submit" 
+                        [label]="t('send_notification')" 
+                        icon="bi bi-send" 
+                        [loading]="isSending()"
+                        [disabled]="notificationForm.invalid"
+                        class="p-button-lg p-button-rounded">
+                    </button>
                 </div>
-
-                <!-- Body -->
-                <div class="form-field full-width">
-                    <label>Message Content</label>
-                    <textarea 
-                        pTextarea 
-                        formControlName="body" 
-                        rows="5" 
-                        placeholder="Write your message here..." 
-                        class="w-full"
-                        [autoResize]="true"></textarea>
-                    @if (notificationForm.get('body')?.touched && notificationForm.get('body')?.invalid) {
-                        <small class="error-text">Message content is required (min 5 chars).</small>
-                    }
-                </div>
-            </div>
-
-            <div class="form-actions">
+            </form>
+        </div>
+    } @else {
+        <div class="inbox-container animate-in">
+            <div class="inbox-header">
+                <h3>{{ t('inbox') }} ({{ receivedNotifications().length }})</h3>
                 <button 
+                    *ngIf="receivedNotifications().length > 0"
                     pButton 
-                    type="submit" 
-                    label="Send Notification" 
-                    icon="bi bi-send" 
-                    [loading]="isSending()"
-                    [disabled]="notificationForm.invalid"
-                    class="p-button-lg p-button-rounded">
+                    [label]="t('mark_all_read')" 
+                    icon="bi bi-check-all" 
+                    class="p-button-text p-button-sm"
+                    (click)="markAllAsRead()">
                 </button>
             </div>
-        </form>
-    </div>
+
+            <div class="notification-list">
+                @if (isLoadingNotifications()) {
+                    <div class="loading-state">
+                        <i class="bi bi-arrow-repeat spinning"></i>
+                        <p>Loading your notifications...</p>
+                    </div>
+                } @else if (receivedNotifications().length === 0) {
+                    <div class="empty-state">
+                        <i class="bi bi-envelope-open"></i>
+                        <p>{{ t('no_notifications') }}</p>
+                    </div>
+                } @else {
+                    @for (note of receivedNotifications(); track note.notificationId) {
+                        <div class="inbox-card" [class.unread]="!note.isRead">
+                            <div class="card-status-bar"></div>
+                            <div class="inbox-card-content">
+                                <div class="card-top">
+                                    <h4 class="note-title">{{ note.title }}</h4>
+                                    <span class="note-date">{{ note.createdAt | date:'MMM dd, HH:mm' }}</span>
+                                </div>
+                                <p class="note-body">{{ note.body }}</p>
+                                <div class="card-actions">
+                                    <button 
+                                        *ngIf="!note.isRead"
+                                        pButton 
+                                        type="button"
+                                        [label]="t('mark_read')" 
+                                        icon="bi bi-check2" 
+                                        class="p-button-sm p-button-outlined p-button-success"
+                                        (click)="markAsRead(note.notificationId)">
+                                    </button>
+                                    <button 
+                                        pButton 
+                                        type="button"
+                                        [label]="t('delete')" 
+                                        icon="bi bi-trash" 
+                                        class="p-button-sm p-button-outlined p-button-danger"
+                                        (click)="deleteReceivedNotification(note.notificationId)">
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+    }
 </div>

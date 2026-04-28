@@ -2,6 +2,7 @@ import { Component, inject, OnInit, signal, effect, input, computed } from '@ang
 import { CommonModule } from '@angular/common';
 import { AdminDashboardService } from '../../../../../../Services/admin-dashboard.service';
 import { User } from '../../../../../../interfaces/admin-dashboard';
+import { MessageService } from 'primeng/api';
 
 @Component({
   selector: 'app-user-table',
@@ -12,6 +13,7 @@ import { User } from '../../../../../../interfaces/admin-dashboard';
 })
 export class UserTable implements OnInit {
   private adminService = inject(AdminDashboardService);
+  private messageService = inject(MessageService);
 
   // Inputs for filtering
   searchTerm = input<string>('');
@@ -26,6 +28,11 @@ export class UserTable implements OnInit {
 
   // لفتح وقفل قائمة الـ Actions
   activeActionMenu = signal<string | null>(null);
+
+  // تقارير الطلاب
+  showReportModal = signal<boolean>(false);
+  selectedStudentReport = signal<any>(null);
+  isLoadingReport = signal<boolean>(false);
 
   // Computed Signal: بيتحدث لحظياً وبدون السيرفر لما أي فلتر يتغير
   users = computed(() => {
@@ -65,6 +72,10 @@ export class UserTable implements OnInit {
   });
 
   constructor() { }
+
+  t(key: string): string {
+    return this.adminService.translate(key);
+  }
 
   ngOnInit() {
     this.fetchUsers();
@@ -115,9 +126,80 @@ export class UserTable implements OnInit {
           allUsers.map(u => u.userId === user.userId ? { ...u, isActivated: newState } : u)
         );
         this.activeActionMenu.set(null); // قفل المنيو بعد التعديل
+        this.messageService.add({ 
+          severity: 'success', 
+          summary: 'Success', 
+          detail: `User ${user.fullName} has been ${newState ? 'enabled' : 'disabled'}` 
+        });
       },
-      error: (err) => console.error('Error toggling status:', err)
+      error: (err) => {
+        console.error('Error toggling status:', err);
+        this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Failed to update user status' });
+      }
     });
+  }
+
+  deleteUser(user: User) {
+    const confirmed = window.confirm(`Are you sure you want to delete user ${user.fullName}? This action cannot be undone.`);
+    
+    if (confirmed) {
+      this.adminService.deleteUser(user.userId).subscribe({
+        next: () => {
+          // مسح اليوزر من اللستة محلياً
+          this.allLoadedUsers.update(allUsers => 
+            allUsers.filter(u => u.userId !== user.userId)
+          );
+          this.totalUsers.update(total => total - 1);
+          this.activeActionMenu.set(null);
+          this.messageService.add({ severity: 'success', summary: 'Deleted', detail: 'User has been deleted successfully' });
+        },
+        error: (err) => {
+          console.error('Error deleting user:', err);
+          this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Failed to delete user' });
+        }
+      });
+    }
+  }
+
+  isStudent(user: User): boolean {
+    return user.roles && user.roles.some(r => r.toUpperCase() === 'STUDENT');
+  }
+
+  viewReport(user: User) {
+    // التحقق من أن المستخدم طالب بطريقة غير حساسة لحالة الأحرف
+    const isStudent = user.roles.some(r => r.toUpperCase() === 'STUDENT');
+
+    if (!isStudent) {
+      this.messageService.add({ severity: 'info', summary: 'Info', detail: 'Reports are only available for Students' });
+      return;
+    }
+
+    this.isLoadingReport.set(true);
+    this.showReportModal.set(true);
+    this.activeActionMenu.set(null);
+
+    this.adminService.getStudentReport(user.userId).subscribe({
+      next: (res) => {
+        // دمج بيانات اليوزر الأساسية مع بيانات التقرير
+        const reportData = res.data || res;
+        this.selectedStudentReport.set({
+          ...user,         // الاسم والإيميل من الجدول
+          ...reportData    // الـ GPA والكورسات من الـ API
+        });
+        this.isLoadingReport.set(false);
+      },
+      error: (err) => {
+        console.error('Error fetching report:', err);
+        this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Failed to load student report' });
+        this.isLoadingReport.set(false);
+        this.showReportModal.set(false);
+      }
+    });
+  }
+
+  closeReportModal() {
+    this.showReportModal.set(false);
+    this.selectedStudentReport.set(null);
   }
 
   onPageChange(page: number) {

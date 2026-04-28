@@ -3,12 +3,12 @@
     <table class="modern-table">
       <thead>
         <tr>
-          <th>FULL NAME</th>
-          <th>EMAIL</th>
-          <th>ROLE</th>
-          <th>STATUS</th>
-          <th>JOINED DATE</th>
-          <th class="text-end">ACTIONS</th>
+          <th>{{ t('full_name') }}</th>
+          <th>{{ t('email') }}</th>
+          <th>{{ t('role') }}</th>
+          <th>{{ t('status') }}</th>
+          <th>{{ t('joined') }}</th>
+          <th class="text-end">{{ t('actions') }}</th>
         </tr>
       </thead>
       <tbody>
@@ -54,7 +54,7 @@
               <td>
                 <span class="status-pill" [class.active]="user.isActivated">
                   <i class="bi bi-circle-fill dot"></i>
-                  {{ user.isActivated ? 'ACTIVE' : 'DISABLED' }}
+                  {{ user.isActivated ? t('active') : t('inactive') }}
                 </span>
               </td>
               <td><span class="user-date">{{ user.createdAt | date:'MMM dd, yyyy' }}</span></td>
@@ -67,13 +67,19 @@
                   <!-- Actions Dropdown -->
                   @if (activeActionMenu() === user.userId) {
                     <div class="action-dropdown" (click)="$event.stopPropagation()">
+                      @if (isStudent(user)) {
+                        <button (click)="viewReport(user)">
+                          <i class="bi bi-file-earmark-bar-graph"></i>
+                          {{ t('view_report') || 'View Report' }}
+                        </button>
+                      }
                       <button (click)="toggleUserStatus(user)">
                         <i class="bi" [ngClass]="user.isActivated ? 'bi-person-x' : 'bi-person-check'"></i>
-                        {{ user.isActivated ? 'Disable User' : 'Enable User' }}
+                        {{ user.isActivated ? t('inactive') : t('active') }}
                       </button>
-                      <button class="text-danger">
+                      <button class="text-danger" (click)="deleteUser(user)">
                         <i class="bi bi-trash"></i>
-                        Delete User
+                        {{ t('delete') || 'Delete' }}
                       </button>
                     </div>
                   }
@@ -82,11 +88,11 @@
             </tr>
           } @empty {
             <tr>
-              <td colspan="6" class="text-center" style="padding: 4rem 0; color: #64748b;">
+              <td colspan="6" class="text-center" style="padding: 4rem 0; color: var(--color); opacity: 0.6;">
                 <div style="display: flex; flex-direction: column; align-items: center; gap: 1rem;">
-                  <i class="bi bi-search" style="font-size: 2.5rem; color: #cbd5e1;"></i>
+                  <i class="bi bi-search" style="font-size: 2.5rem; color: var(--color); opacity: 0.4;"></i>
                   <span style="font-size: 1.1rem; font-weight: 600;">No users found matching your criteria.</span>
-                  <p style="font-size: 0.9rem; color: #94a3b8; margin: 0;">Try adjusting your search filters.</p>
+                  <p style="font-size: 0.9rem; color: var(--color); opacity: 0.5; margin: 0;">Try adjusting your search filters.</p>
                 </div>
               </td>
             </tr>
@@ -119,3 +125,109 @@
     </div>
   </div>
 </div>
+
+<!-- Student Report Modal -->
+@if (showReportModal()) {
+  <div class="report-modal-overlay animate-in" (click)="closeReportModal()">
+    <div class="report-modal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <div class="header-content">
+          <i class="bi bi-file-earmark-bar-graph icon"></i>
+          <div>
+            <h3>{{ t('student_report') || 'Student Performance Report' }}</h3>
+            <p>{{ selectedStudentReport()?.fullName || 'Loading student data...' }}</p>
+          </div>
+        </div>
+        <button class="close-btn" (click)="closeReportModal()">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        @if (isLoadingReport()) {
+          <div class="report-loading">
+            <i class="bi bi-arrow-repeat spinning"></i>
+            <p>Gathering performance data...</p>
+          </div>
+        } @else if (selectedStudentReport()) {
+          <div class="report-grid">
+            <!-- Student Profile Summary -->
+            <div class="report-section full-width profile-banner">
+              <div class="student-avatar">{{ selectedStudentReport().fullName.charAt(0) }}</div>
+              <div class="student-meta">
+                <h2>{{ selectedStudentReport().fullName }}</h2>
+                <span class="student-id">ID: #{{ selectedStudentReport().userId?.split('-')[0].toUpperCase() }}</span>
+                <p class="student-email"><i class="bi bi-envelope"></i> {{ selectedStudentReport().email }}</p>
+              </div>
+            </div>
+
+            <!-- Stats Overview -->
+            <div class="report-section">
+              <label>Academic Standing</label>
+              <div class="stats-card-mini">
+                <div class="stat-item">
+                  <span class="stat-label">GPA</span>
+                  <span class="stat-value">{{ selectedStudentReport().gpa || '0.0' }}</span>
+                </div>
+                <div class="stat-item">
+                  <span class="stat-label">Total Courses</span>
+                  <span class="stat-value text-success">{{ selectedStudentReport().enrolledCourses?.length || 0 }}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="report-section">
+              <label>Attendance Rate</label>
+              <div class="stats-card-mini">
+                <div class="circular-progress" [style.background]="'conic-gradient(#4f46e5 ' + (selectedStudentReport().attendanceRate || 0) + '%, #e2e8f0 0)'">
+                  <span class="progress-value">{{ selectedStudentReport().attendanceRate || 0 }}%</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Courses List -->
+            <div class="report-section full-width">
+              <label>Enrolled Courses & Performance</label>
+              <div class="courses-list">
+                @for (course of selectedStudentReport().enrolledCourses; track course.courseId) {
+                  <div class="course-item">
+                    <div class="course-info">
+                      <span class="course-name">{{ course.courseName }}</span>
+                      <span class="course-code">ID: {{ course.courseId }}</span>
+                    </div>
+                    <div class="course-stats">
+                      <div class="course-stat">
+                        <span class="label">Attendance</span>
+                        <span class="value">{{ course.attendancePercentage }}%</span>
+                      </div>
+                      <div class="course-stat">
+                        <span class="label">Grade</span>
+                        <span class="value badge" [ngClass]="course.grade === 'A' ? 'role-doctor' : 'role-student'">{{ course.grade || 'N/A' }}</span>
+                      </div>
+                    </div>
+                  </div>
+                } @empty {
+                  <p class="text-center opacity-50">No courses enrolled yet.</p>
+                }
+              </div>
+            </div>
+          </div>
+        } @else {
+          <div class="report-empty-state">
+            <i class="bi bi-clipboard-x"></i>
+            <p>No performance data found for this student.</p>
+            <span class="sub-text">This might be because the student hasn't enrolled in any courses yet.</span>
+          </div>
+        }
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-cancel" (click)="closeReportModal()">Close</button>
+        <button class="btn-print" (click)="closeReportModal()">
+          <i class="bi bi-printer"></i>
+          Print Report
+        </button>
+      </div>
+    </div>
+  </div>
+}

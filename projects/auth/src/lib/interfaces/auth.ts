@@ -143,6 +143,7 @@ export interface BasicResponse {
  * البيانات المطلوبة لتجديد التوكن.
  */
 export interface RefreshTokenForm {
+	token?: string;
 	refreshToken: string;
 }
 

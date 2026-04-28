@@ -67,7 +67,7 @@ export const routes: Routes = [
             { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
             { path: 'dashboard', loadComponent: () => import('../features/layouts/dashboard-layouts/Admin-dashboard/Admin-pages/dashboard/dashboard').then(c => c.Dashboard), title: 'Dashboard' },
             { path: 'users', loadComponent: () => import('../features/layouts/dashboard-layouts/Admin-dashboard/Admin-pages/users/users').then(c => c.Users), title: 'Users' },
-            { path: 'courses', loadComponent: () => import('../features/layouts/dashboard-layouts/Admin-dashboard/Admin-pages/courses/courses').then(c => c.Courses), title: 'Courses' },
+            { path: 'department', loadComponent: () => import('../features/layouts/dashboard-layouts/Admin-dashboard/Admin-pages/departments/departments').then(c => c.Departments), title: 'Department' },
             { path: 'notifications', loadComponent: () => import('../features/layouts/dashboard-layouts/Admin-dashboard/Admin-pages/notifications/notifications').then(c => c.Notifications), title: 'Notifications' },
             { path: 'settings', loadComponent: () => import('../features/layouts/dashboard-layouts/Admin-dashboard/Admin-pages/settings/settings').then(c => c.Settings), title: 'Settings' },
         ]

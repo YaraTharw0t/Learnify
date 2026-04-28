@@ -1,8 +1,7 @@
-import { Component, EventEmitter, OnInit, Output, inject, signal } from '@angular/core';
+import { Component, EventEmitter, OnInit, Output, Input, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MessageService } from 'primeng/api';
-import { AdminCourseCatalogsService } from '../../../../../../Services/admin-course-catalogs.service';
 import { AdminDashboardService } from '../../../../../../Services/admin-dashboard.service';
 
 @Component({
@@ -16,7 +15,8 @@ export class CreateCourseModal implements OnInit {
   @Output() close = new EventEmitter<void>();
   @Output() success = new EventEmitter<void>();
 
-  private coursesService = inject(AdminCourseCatalogsService);
+  @Input() departmentId!: string;
+
   private adminDashboardService = inject(AdminDashboardService);
   private messageService = inject(MessageService);
 
@@ -102,12 +102,13 @@ export class CreateCourseModal implements OnInit {
     formData.append('name', this.courseForm.get('name')?.value || '');
     formData.append('description', this.courseForm.get('description')?.value || '');
     formData.append('doctorId', this.courseForm.get('doctorId')?.value || '');
+    formData.append('departmentId', this.departmentId);
     
     if (this.selectedFile()) {
-      formData.append('coverImage', this.selectedFile() as File);
+      formData.append('coverimage', this.selectedFile() as File);
     }
 
-    this.coursesService.createCourse(formData).subscribe({
+    this.adminDashboardService.createCourse(formData).subscribe({
       next: (res) => {
         this.isLoading.set(false);
         this.messageService.add({ 

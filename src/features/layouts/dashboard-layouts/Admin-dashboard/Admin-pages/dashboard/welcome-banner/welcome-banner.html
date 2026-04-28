@@ -2,7 +2,7 @@
 <section>
     <div class="container">
         <div class="welcome-banner-skeleton">
-            <h1 class="skeleton-title"> dashboard overview</h1>
+            <h1 class="skeleton-title"> {{ t('dashboard_overview') }}</h1>
             <div class="skeleton-description"></div>
         </div>
         <div class="btn-skeleton">
@@ -47,12 +47,12 @@
 <section>
     <div class="container">
         <div class="welcome-banner">
-            <h1>system overview</h1>
-            <p>real-time performance metrics for learnify university</p>
+            <h1>{{ t('system_overview') }}</h1>
+            <p>{{ t('system_desc') }}</p>
         </div>
         <div class="btn">
-            <button class="btn-view-report"> <i class="bi bi-download"></i> download report</button>
-            <button class="btn-new-management"> <i class="bi bi-plus"></i> new management</button>
+            <button class="btn-view-report" (click)="downloadReport()"> <i class="bi bi-download"></i> {{ t('download_report') }}</button>
+            <button class="btn-new-management"> <i class="bi bi-plus"></i> {{ t('new_management') }}</button>
         </div>
     </div>
 

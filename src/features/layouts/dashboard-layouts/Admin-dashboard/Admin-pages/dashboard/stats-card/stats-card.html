@@ -59,10 +59,10 @@
                         <i class="bi bi-mortarboard"></i>
                     </div>
                     <div class="card-content">
-                        <h5 class="card-title">Total Students</h5>
+                        <h5 class="card-title">{{ t('total_students') }}</h5>
                         <h2 class="card-number">0</h2>
                         <div class="card-badge disabled-badge">
-                            <span>No data available</span>
+                            <span>{{ t('no_data') }}</span>
                         </div>
                     </div>
                 </div>
@@ -75,10 +75,10 @@
                         <i class="bi bi-book-half"></i>
                     </div>
                     <div class="card-content">
-                        <h5 class="card-title">Active Courses</h5>
+                        <h5 class="card-title">{{ t('active_courses') }}</h5>
                         <h2 class="card-number">0</h2>
                         <div class="card-badge disabled-badge">
-                            <span>No data available</span>
+                            <span>{{ t('no_data') }}</span>
                         </div>
                     </div>
                 </div>
@@ -91,10 +91,10 @@
                         <i class="bi bi-person-check"></i>
                     </div>
                     <div class="card-content">
-                        <h5 class="card-title">Total Doctors</h5>
+                        <h5 class="card-title">{{ t('total_doctors') }}</h5>
                         <h2 class="card-number">0</h2>
                         <div class="card-badge disabled-badge">
-                            <span>No data available</span>
+                            <span>{{ t('no_data') }}</span>
                         </div>
                     </div>
                 </div>
@@ -107,10 +107,10 @@
                         <i class="bi bi-calendar-check"></i>
                     </div>
                     <div class="card-content">
-                        <h5 class="card-title">Attendance Avg</h5>
+                        <h5 class="card-title">{{ t('attendance_avg') }}</h5>
                         <h2 class="card-number">0%</h2>
                         <div class="card-badge disabled-badge">
-                            <span>No data available</span>
+                            <span>{{ t('no_data') }}</span>
                         </div>
                     </div>
                 </div>
@@ -146,11 +146,11 @@
                         <i class="bi bi-mortarboard"></i>
                     </div>
                     <div class="card-content">
-                        <h5 class="card-title">Total Students</h5>
+                        <h5 class="card-title">{{ t('total_students') }}</h5>
                         <h2 class="card-number">{{ totalStudents() }}</h2>
                         <div class="card-badge new-badge">
                             <i class="bi bi-graph-up"></i>
-                            <span>+{{ newStudentsCount() }} New this month</span>
+                            <span>+{{ newStudentsCount() }} {{ t('new_this_month') }}</span>
                         </div>
                     </div>
                 </div>
@@ -162,11 +162,11 @@
                         <i class="bi bi-person-check"></i>
                     </div>
                     <div class="card-content">
-                        <h5 class="card-title">Total Doctors</h5>
+                        <h5 class="card-title">{{ t('total_doctors') }}</h5>
                         <h2 class="card-number">{{ totalDoctors() }}</h2>
                         <div class="card-badge info-badge">
                             <i class="bi bi-activity"></i>
-                            <span>Active personnel</span>
+                            <span>{{ t('active_personnel') }}</span>
                         </div>
                     </div>
                 </div>
@@ -178,11 +178,11 @@
                         <i class="bi bi-book-half"></i>
                     </div>
                     <div class="card-content">
-                        <h5 class="card-title">Active Courses</h5>
+                        <h5 class="card-title">{{ t('active_courses') }}</h5>
                         <h2 class="card-number">{{ totalActiveCourses() }}</h2>
                         <div class="card-badge success-badge">
                             <i class="bi bi-check-circle"></i>
-                            <span>Available to students</span>
+                            <span>{{ t('available_students') }}</span>
                         </div>
                     </div>
                 </div>
@@ -197,11 +197,11 @@
                         <i class="bi bi-calendar-check"></i>
                     </div>
                     <div class="card-content">
-                        <h5 class="card-title">Attendance Avg</h5>
+                        <h5 class="card-title">{{ t('attendance_avg') }}</h5>
                         <h2 class="card-number">{{ systemAttendanceAverage() }}%</h2>
                         <div class="card-badge warning-badge">
                             <i class="bi bi-activity"></i>
-                            <span>System average</span>
+                            <span>{{ t('system_average') || 'System average' }}</span>
                         </div>
                     </div>
                 </div>

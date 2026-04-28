@@ -1,5 +1,5 @@
 .lectures-page {
-    background: #ffffff;
+    background: var(--background-color);
     min-height: 100vh;
 
     .page-header {
@@ -16,7 +16,7 @@
     }
 
     .lecture-card {
-        background: #fff;
+        background: var(--card-bg);
         border: 1px solid rgba(0, 0, 0, 0.08);
         border-radius: 20px;
         padding: 1.5rem 2rem;

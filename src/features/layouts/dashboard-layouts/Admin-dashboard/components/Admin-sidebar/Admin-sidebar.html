@@ -9,7 +9,7 @@
                 <h2>Learnify</h2>
             </div>
             <div class="admin-profile">
-                <p>admin-profile</p>
+                <p>{{ t('profile') }}</p>
             </div>
 
         </div>
@@ -17,21 +17,21 @@
         <div class="sidebar-links-one">
             <ul>
                 <li><a routerLink="/Admin-dashboard/dashboard" routerLinkActive="active"> <i class="bi bi-house"></i>
-                        dashboard</a></li>
+                        {{ t('dashboard') }}</a></li>
                 <li><a routerLink="/Admin-dashboard/users" routerLinkActive="active"> <i class="bi bi-people"></i>
-                        users</a></li>
-                <li><a routerLink="/Admin-dashboard/courses" routerLinkActive="active"> <i class="bi bi-book"></i>
-                        courses</a>
+                        {{ t('users') }}</a></li>
+                <li><a routerLink="/Admin-dashboard/department" routerLinkActive="active"> <i class="bi bi-building"></i>
+                        {{ t('department') }}</a>
                 </li>
                 <li><a routerLink="/Admin-dashboard/notifications" routerLinkActive="active"> <i class="bi bi-bell"></i>
-                        notifications</a></li>
+                        {{ t('notifications') }}</a></li>
             </ul>
         </div>
         <div class="sidebar-links-two">
             <ul>
                 <li><a routerLink="/Admin-dashboard/settings" routerLinkActive="active"> <i class="bi bi-gear"></i>
-                        settings</a></li>
-                <li><a (click)="logout()"> <i class="bi bi-box-arrow-right"></i> logout</a></li>
+                        {{ t('settings') }}</a></li>
+                <li><a (click)="logout()"> <i class="bi bi-box-arrow-right"></i> {{ t('logout') }}</a></li>
             </ul>
         </div>
     </div>

@@ -10,7 +10,7 @@
         animation: fadeInUp 1s ease-out;
 
         h1 {
-            color: #212121;
+            color: var(--color);
             line-height: 1.1;
 
             .text-gradient {
@@ -22,7 +22,7 @@
         }
 
         p {
-            color: #6c757d !important;
+            color: var(--color) !important;
             font-size: 1.15rem;
             line-height: 1.8;
         }

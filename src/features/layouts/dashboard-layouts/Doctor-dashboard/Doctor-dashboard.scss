@@ -2,7 +2,7 @@
     min-height: 100vh;
     width: 100vw;
     max-width: 100%;
-    background-color: #f8f9fa;
+    background-color: var(--background-color);
     display: flex;
     overflow: hidden;
 
@@ -23,7 +23,7 @@
 
     app-doctor-navbar {
         width: 100%;
-        background: #ffffff;
+        background: transparent;
         box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
         z-index: 999;
         position: sticky;

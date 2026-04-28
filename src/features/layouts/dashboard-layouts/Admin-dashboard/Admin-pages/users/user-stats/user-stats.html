@@ -4,8 +4,8 @@
     <div class="col-lg-7">
       <div class="stat-card main-stat-card">
         <div class="card-content">
-          <span class="category">GROWTH MATRIX</span>
-          <h2 class="stat-value">+12.5% New Registrations</h2>
+          <span class="category">{{ t('growth_matrix') }}</span>
+          <h2 class="stat-value">+12.5% {{ t('new_registrations') }}</h2>
           <div class="mini-graph">
             <div class="bar-group">
               @for (h of [30, 45, 60, 40, 80, 55, 70]; track $index) {
@@ -28,7 +28,7 @@
         </div>
         <div class="card-info">
           <h2 class="value">2.4k</h2>
-          <p class="label">Verified Accounts</p>
+          <p class="label">{{ t('verified_accounts') }}</p>
         </div>
       </div>
     </div>
@@ -41,7 +41,7 @@
         </div>
         <div class="card-info">
           <h2 class="value">14</h2>
-          <p class="label">Pending Restrictions</p>
+          <p class="label">{{ t('pending_restrictions') }}</p>
         </div>
       </div>
     </div>

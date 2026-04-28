@@ -20,10 +20,10 @@
 .stat-card {
   height: 100%;
   border-radius: 24px;
-  background: #ffffff;
+  background: var(--card-bg);
   padding: 2rem;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.03);
-  border: 1px solid #f1f5f9;
+  border: 1px solid rgba(255, 255, 255, 0.05);
   display: flex;
   position: relative;
   overflow: hidden;
@@ -98,12 +98,12 @@
       font-size: 1.8rem;
 
       &.success {
-        background: #dcfce7;
+        background: rgba(16, 185, 129, 0.1);
         color: #10b981;
       }
 
       &.danger {
-        background: #fee2e2;
+        background: rgba(239, 68, 68, 0.1);
         color: #ef4444;
       }
     }
@@ -112,14 +112,15 @@
       .value {
         font-size: 1.75rem;
         font-weight: 900;
-        color: #1e293b;
+        color: var(--color);
         margin: 0;
       }
 
       .label {
         font-size: 0.9rem;
         font-weight: 600;
-        color: #64748b;
+        color: var(--color);
+        opacity: 0.7;
         margin-top: 0.25rem;
       }
     }

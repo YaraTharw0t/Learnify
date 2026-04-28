@@ -16,6 +16,10 @@ export class EnrollmentChart implements OnInit {
   private adminService = inject(AdminDashboardService);
   isBrowser = signal<boolean>(false);
 
+  t(key: string): string {
+    return this.adminService.translate(key);
+  }
+
   activeTab = signal<'MONTHLY' | 'SEMESTER'>('SEMESTER');
   isLoading = signal<boolean>(true);
 
@@ -37,21 +41,24 @@ export class EnrollmentChart implements OnInit {
     scales: {
       x: {
         grid: { display: false },
-        border: { display: true, color: '#e2e8f0' },
-        ticks: { color: '#64748b', font: { size: 12 } }
+        border: { display: true, color: 'rgba(255, 255, 255, 0.1)' },
+        ticks: { 
+          color: typeof window !== 'undefined' && localStorage.getItem('theme') === 'dark' ? '#f8fafc' : '#64748b', 
+          font: { size: 12 } 
+        }
       },
       y: {
         beginAtZero: true,
-        border: { display: true, color: '#e2e8f0' }, // إظهار الخط الرأسي الجانبي
+        border: { display: true, color: 'rgba(255, 255, 255, 0.1)' },
         grid: { 
-          color: 'rgba(226, 232, 240, 0.4)',
+          color: 'rgba(255, 255, 255, 0.05)',
           drawTicks: true
         },
-        suggestedMax: 10, // عشان ميبقاش شكل التشارت "مكسور" لو الأرقام صغيرة
+        suggestedMax: 10,
         ticks: { 
-          color: '#64748b', 
+          color: typeof window !== 'undefined' && localStorage.getItem('theme') === 'dark' ? '#f8fafc' : '#64748b', 
           font: { size: 12 },
-          precision: 0 // عرض أرقام صحيحة فقط (عدد طلاب)
+          precision: 0
         }
       }
     }
@@ -123,20 +130,20 @@ export class EnrollmentChart implements OnInit {
         ? topCourses.map((c: any) => c.enrolledStudents || 0)
         : [0];
       
-      labelText = 'عدد الطلاب المسجلين';
+      labelText = this.t('enrolled_students');
       color = '#4f46e5';
     } else {
       const lowAttendance = (this.rawData.lowestAttendanceCourses || []).slice(0, 10);
 
       labels = lowAttendance.length > 0
-        ? lowAttendance.map((c: any) => c.courseName || 'كورس غير معروف')
-        : ['لا يوجد بيانات'];
+        ? lowAttendance.map((c: any) => c.courseName || this.t('unknown_course'))
+        : [this.t('no_data')];
       
       dataValues = lowAttendance.length > 0
         ? lowAttendance.map((c: any) => c.attendancePercentage || 0)
         : [0];
       
-      labelText = 'نسبة الحضور (%)';
+      labelText = this.t('attendance_percentage');
       color = '#f43f5e';
     }
 

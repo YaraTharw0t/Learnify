@@ -1,0 +1,121 @@
+<div class="modal-backdrop" (click)="closeModal()">
+    <div class="modal-container" (click)="$event.stopPropagation()">
+        
+        <div class="modal-header">
+            <div class="title-group">
+                <div class="icon-wrapper">
+                    <i class="bi bi-collection-play-fill"></i>
+                </div>
+                <div>
+                    <h2>Manage Lectures</h2>
+                    <p class="subtitle">{{ courseName }}</p>
+                </div>
+            </div>
+            <button class="btn-close" (click)="closeModal()">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+
+        <div class="modal-body">
+            <!-- Add New Lecture Form -->
+            <section class="add-lecture-section">
+                <h3>{{ isEditMode() ? 'Edit Lecture' : 'Add New Lecture' }}</h3>
+                <form [formGroup]="lectureForm" (ngSubmit)="onSubmit()" class="lecture-form">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="title">Lecture Title</label>
+                            <div class="input-wrapper">
+                                <i class="bi bi-type input-icon"></i>
+                                <input type="text" id="title" formControlName="title" placeholder="e.g. Introduction to logic gates">
+                            </div>
+                        </div>
+                        <div class="form-group compact">
+                            <label for="orderIndex">Order</label>
+                            <div class="input-wrapper">
+                                <i class="bi bi-list-ol input-icon"></i>
+                                <input type="number" id="orderIndex" formControlName="orderIndex">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="file-upload-area">
+                        <div class="upload-box" [class.has-file]="selectedFilePreview()">
+                            @if (!selectedFilePreview()) {
+                                <label for="thumbInput" class="upload-label">
+                                    <i class="bi bi-image"></i>
+                                    <span>Upload {{ isEditMode() ? 'New' : '' }} Thumbnail</span>
+                                </label>
+                            } @else {
+                                <div class="preview-wrapper">
+                                    <img [src]="selectedFilePreview()" alt="Preview">
+                                    <button type="button" class="btn-remove" (click)="removeFile()">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </div>
+                            }
+                            <input type="file" id="thumbInput" (change)="onFileSelected($event)" accept="image/*" hidden>
+                        </div>
+                    </div>
+
+                    <div class="form-actions gap-2">
+                        @if (isEditMode()) {
+                            <button type="button" class="btn-secondary" (click)="cancelEdit()" [disabled]="isSubmitting()">
+                                Cancel Edit
+                            </button>
+                        }
+                        <button type="submit" class="btn-primary" [disabled]="lectureForm.invalid || isSubmitting()">
+                            @if (isSubmitting()) {
+                                <i class="bi bi-arrow-repeat spinning"></i>
+                                <span>{{ isEditMode() ? 'Updating...' : 'Adding...' }}</span>
+                            } @else {
+                                <i class="bi" [class.bi-check-lg]="isEditMode()" [class.bi-plus-lg]="!isEditMode()"></i>
+                                <span>{{ isEditMode() ? 'Update Lecture' : 'Add Lecture' }}</span>
+                            }
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+            <hr class="divider">
+
+            <!-- Current Lectures List -->
+            <section class="lectures-list-section">
+                <h3>Current Lectures ({{ lectures().length }})</h3>
+                
+                @if (isLoading()) {
+                    <div class="loading-state">
+                        <i class="bi bi-arrow-repeat spinning"></i>
+                        <p>Loading lectures...</p>
+                    </div>
+                } @else if (lectures().length === 0) {
+                    <div class="empty-state">
+                        <i class="bi bi-inbox"></i>
+                        <p>No lectures added to this course yet.</p>
+                    </div>
+                } @else {
+                    <div class="lectures-grid">
+                        @for (lecture of lectures(); track lecture.id) {
+                            <div class="lecture-item">
+                                <div class="lecture-thumb">
+                                    <img [src]="getLectureImage(lecture)" alt="Thumb">
+                                    <span class="order-badge">#{{ lecture.orderIndex }}</span>
+                                </div>
+                                <div class="lecture-info">
+                                    <h4>{{ lecture.title }}</h4>
+                                    <div class="actions">
+                                        <button class="btn-icon edit" (click)="editLecture(lecture)" title="Edit">
+                                            <i class="bi bi-pencil-square"></i>
+                                        </button>
+                                        <button class="btn-icon delete" (click)="deleteLecture(lecture.id)" title="Delete">
+                                            <i class="bi bi-trash3"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+            </section>
+        </div>
+    </div>
+</div>
