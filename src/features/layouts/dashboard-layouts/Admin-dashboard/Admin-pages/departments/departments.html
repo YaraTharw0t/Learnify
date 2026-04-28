@@ -1,0 +1,143 @@
+<div class="departments-page-container p-4">
+    <!-- Scene 1: Departments Grid -->
+    @if (!selectedDepartmentId()) {
+    <div class="header-actions mb-4 d-flex justify-content-between align-items-center">
+        <div>
+            <h2>{{ t('department') }}</h2>
+            <p class="text-muted">Manage university departments, courses, and enrollments</p>
+        </div>
+        <button class="btn btn-primary premium-btn" (click)="isCreateDeptModalOpen.set(true)">
+            <i class="bi bi-plus-lg"></i> Add Department
+        </button>
+    </div>
+
+    @if (isLoading()) {
+        <!-- User requested to remove the loading screen to avoid flashes -->
+    } @else if (departments().length === 0) {
+    <div class="empty-state">
+        <i class="bi bi-building"></i>
+        <p>No departments found. Create your first department to get started.</p>
+    </div>
+    } @else {
+    <div class="departments-grid">
+        @for (dept of departments(); track dept.id) {
+        <div class="department-card" (click)="openDepartmentDetails(dept.id, dept.name)">
+            <div class="card-banner">
+                <i class="bi bi-diagram-3-fill"></i>
+            </div>
+            <div class="card-content">
+                <h3>{{ dept.name }}</h3>
+                <p class="desc">{{ dept.description || 'Manage courses, enrollments, and academic operations for this department.' }}</p>
+                <div class="stats">
+                    <!-- Fallback properties depending on backend response shape -->
+                    <span><i class="bi bi-people"></i> {{ dept.studentCount || 0 }} Students</span>
+                    <span><i class="bi bi-book"></i> {{ dept.courseCount || dept.courses?.length || 0 }} Courses</span>
+                </div>
+            </div>
+        </div>
+        }
+    </div>
+    }
+    }
+    <!-- Scene 2: Department Details -->
+    @else {
+    <div class="department-details animate-in">
+        <div class="header-actions mb-4 d-flex justify-content-between align-items-center">
+            <div class="d-flex align-items-center gap-3">
+                <button class="btn btn-icon back-btn" (click)="backToDepartments()" title="Back to Departments">
+                    <i class="bi bi-arrow-left"></i>
+                </button>
+                <div>
+                    <h2>{{ selectedDepartmentName() }}</h2>
+                    <p class="text-muted">Department details and courses management</p>
+                </div>
+            </div>
+            <div class="action-buttons d-flex gap-2">
+                <button class="btn btn-primary premium-btn" (click)="isCreateCourseModalOpen.set(true)">
+                    <i class="bi bi-plus-lg"></i> Add Course
+                </button>
+            </div>
+        </div>
+
+        <div class="table-container">
+            <table class="premium-table">
+                <thead>
+                    <tr>
+                        <th>Course Name</th>
+                        <th>Code</th>
+                        <th>Doctor/Instructor</th>
+                        <th>Enrolled Students</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (departmentCourses().length === 0) {
+                    <tr>
+                        <td colspan="5" class="text-center py-4">No courses available in this department.</td>
+                    </tr>
+                    }
+                    @for (course of departmentCourses(); track course.id) {
+                    <tr>
+                        <td>
+                            <div class="course-info">
+                                <div class="course-img">
+                                    <img [src]="getCourseImage(course)" (error)="onImageError($event)" alt="Course">
+                                </div>
+                                <span>{{ course.name }}</span>
+                            </div>
+                        </td>
+                        <td>{{ course.code || 'N/A' }}</td>
+                        <td>{{ getDoctorName(course) }}</td>
+                        <td>{{ course.enrolledCount || 0 }}</td>
+                        <td>
+                            <div class="actions-group">
+                                <button class="btn-action edit" (click)="editCourse(course)" title="Edit Course">
+                                    <i class="bi bi-pencil"></i>
+                                </button>
+                                <button class="btn-action lectures" (click)="openManageLectures(course)" title="Manage Lectures">
+                                    <i class="bi bi-collection-play"></i>
+                                </button>
+                                <button class="btn-action enroll" (click)="openEnrollModal(course)"
+                                    title="Enroll Students">
+                                    <i class="bi bi-person-plus"></i>
+                                </button>
+                                <button class="btn-action delete" (click)="deleteCourse(course)" title="Delete Course">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+    }
+
+    <!-- Modals -->
+    @if (isCreateDeptModalOpen()) {
+    <app-create-department-modal (close)="isCreateDeptModalOpen.set(false)" (created)="onDeptCreated()">
+    </app-create-department-modal>
+    }
+
+    @if (isCreateCourseModalOpen()) {
+    <app-create-course-modal [departmentId]="selectedDepartmentId()!" (close)="isCreateCourseModalOpen.set(false)"
+        (success)="onCourseCreated()">
+    </app-create-course-modal>
+    }
+
+    @if (isEnrollModalOpen()) {
+    <app-enroll-student-modal [departmentId]="selectedDepartmentId()!"
+        [courseId]="selectedCourseForEnrollment()?.id || selectedCourseForEnrollment()?.courseId"
+        (close)="isEnrollModalOpen.set(false)" (success)="onEnrollSuccess()">
+    </app-enroll-student-modal>
+    }
+
+    @if (isManageLecturesModalOpen()) {
+    <app-manage-lectures-modal 
+        [courseId]="selectedCourseForLectures()?.id || selectedCourseForLectures()?.courseId" 
+        [courseName]="selectedCourseForLectures()?.name"
+        (close)="isManageLecturesModalOpen.set(false)">
+    </app-manage-lectures-modal>
+    }
+</div>

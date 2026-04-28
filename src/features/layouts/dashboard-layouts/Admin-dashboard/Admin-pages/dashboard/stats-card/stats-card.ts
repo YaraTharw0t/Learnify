@@ -1,9 +1,7 @@
 import { Component, OnInit, inject, PLATFORM_ID, signal } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { AdminDashboardService } from '../../../../../../Services/admin-dashboard.service';
-import { AdminCourseCatalogsService } from '../../../../../../Services/admin-course-catalogs.service';
 import { User } from '../../../../../../interfaces/admin-dashboard';
-import { AdminCourseCatalogs } from '../../../../../../interfaces/admin-course-catalogs';
 
 @Component({
   selector: 'app-stats-card',
@@ -22,8 +20,11 @@ export class StatsCard implements OnInit {
 
   private platformId = inject(PLATFORM_ID);
   private adminService = inject(AdminDashboardService);
-  private coursesService = inject(AdminCourseCatalogsService);
   totalActiveCourses = signal<number>(0);
+
+  t(key: string): string {
+    return this.adminService.translate(key);
+  }
 
   ngOnInit() {
     if (isPlatformBrowser(this.platformId)) {

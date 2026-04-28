@@ -1,9 +1,29 @@
 .all-courses-page {
-    background: #ffffff;
+    background: var(--background-color);
     min-height: 100vh;
 
+    // تفعيل قوي للوضع المظلم
+    :host-context(.dark-mode) & {
+        background-color: #0f172a !important;
+
+        .page-header {
+            background: linear-gradient(180deg, rgba(124, 77, 255, 0.05) 0%, #0f172a 100%) !important;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05) !important;
+            h1, p { color: #f8fafc !important; }
+        }
+
+        .course-card {
+            background-color: #1e293b !important;
+            border-color: rgba(255, 255, 255, 0.1) !important;
+            
+            .instructor span, .course-title {
+                color: #f8fafc !important;
+            }
+        }
+    }
+
     .page-header {
-        background: linear-gradient(180deg, rgba(124, 77, 255, 0.05) 0%, rgba(255, 255, 255, 1) 100%);
+        background: linear-gradient(180deg, rgba(124, 77, 255, 0.05) 0%, var(--background-color) 100%);
         padding: 6rem 0 4rem;
         border-bottom: 1px solid rgba(0, 0, 0, 0.05);
 
@@ -25,7 +45,7 @@
 
     // Reuse the premium card style
     .course-card {
-        background: #fff;
+        background: var(--card-bg);
         border: 1px solid rgba(0, 0, 0, 0.06);
         border-radius: 24px;
         overflow: hidden;
@@ -80,13 +100,13 @@
                 letter-spacing: 1px;
 
                 span {
-                    color: #0f172a;
+                    color: var(--color);
                     font-weight: 600;
                 }
             }
 
             .course-title {
-                color: #0f172a;
+                color: var(--color);
                 font-size: 1.35rem;
                 font-weight: 700;
                 margin-bottom: 1.8rem;

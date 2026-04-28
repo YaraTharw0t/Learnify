@@ -21,6 +21,144 @@
   --font-primary: "Tajawal", sans-serif;
   --blur-background: rgba(255, 255, 255, 0.10);
   --filter-bac: blur(15px);
+  --card-bg: #ffffff;
+  --subtle-bg: #f3f6f9;
+}
+
+/* Dark Mode Overrides */
+.dark-mode, :root.dark-mode, body.dark-mode {
+  --background-color: #0f172a !important;
+  --card-bg: #1e293b !important;
+  --color: #f8fafc !important;
+  --secound-color: #6366f1 !important;
+  --subtle-bg: rgba(255, 255, 255, 0.05) !important;
+  
+  background-color: var(--background-color) !important;
+  color: var(--color) !important;
+}
+
+body {
+  background-color: var(--background-color);
+  color: var(--color);
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+// Global Dark Mode Force Visibility (Final Solution)
+body.dark-mode {
+  background-color: #0f172a !important;
+  color: #f8fafc !important;
+
+  // Icons visibility
+  i, .bi, .material-icons, [class^="pi-"], .p-icon {
+    color: #f8fafc !important;
+    opacity: 1 !important;
+  }
+
+  // Badges and Status Pills (Fixing the invisible text)
+  .badge, .status-pill, .role-badge, [class*="badge-"] {
+    background-color: #1e293b !important;
+    color: #f8fafc !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    
+    span, p, b, strong {
+      color: #f8fafc !important;
+    }
+  }
+
+  // Modal Specific Fixes
+  .modal-container, .modal-content, .p-dialog {
+    background-color: #1e293b !important;
+    
+    // Force all icons in modals to be bright
+    i, .bi, .material-icons, .input-icon, .icon-wrapper i {
+      color: #f8fafc !important;
+      opacity: 1 !important;
+    }
+
+    // Force header icon wrapper to be dark
+    .icon-wrapper {
+      background-color: rgba(255, 255, 255, 0.1) !important;
+      border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    }
+
+    // Force close button to be bright white and clean
+    .btn-close, .p-dialog-header-close {
+      background-image: none !important; // Remove bootstrap default X
+      background-color: rgba(255, 255, 255, 0.05) !important;
+      color: #ffffff !important;
+      opacity: 0.8 !important;
+      border-radius: 50% !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      transition: all 0.2s ease !important;
+      padding: 0 !important;
+      width: 32px !important;
+      height: 32px !important;
+
+      i {
+        color: #ffffff !important;
+        font-size: 1rem !important;
+      }
+
+      &:hover {
+        background-color: #ef4444 !important;
+        color: #ffffff !important;
+        opacity: 1 !important;
+        transform: rotate(90deg) !important;
+      }
+    }
+    
+    h2, h3, h4, h5, p, label, span {
+      color: #f8fafc !important;
+    }
+  }
+
+  // Input icons and placeholders
+  .input-icon, .p-input-icon, .input-wrapper i {
+    color: #f8fafc !important;
+    opacity: 0.9 !important;
+    z-index: 10 !important;
+  }
+  
+  input::placeholder, textarea::placeholder {
+    color: #cbd5e1 !important;
+    opacity: 0.6 !important;
+  }
+}
+
+/* Force Global Dark Mode Overrides */
+.dark-mode {
+  .filters-bar, 
+  .course-list-container,
+  .course-card,
+  .courses-banner,
+  .notification-card,
+  .stat-card,
+  .modal-container,
+  .modal-header,
+  .users-card {
+    background: #1e293b !important;
+    color: #f8fafc !important;
+    border-color: rgba(255, 255, 255, 0.1) !important;
+  }
+
+  .search-input,
+  .filter-dropdown,
+  .filter-select,
+  .p-select,
+  .p-inputtext,
+  .input-wrapper input,
+  .input-wrapper select,
+  .input-wrapper textarea {
+    background: #0f172a !important;
+    color: #f8fafc !important;
+    border-color: rgba(255, 255, 255, 0.1) !important;
+  }
+
+  h1, h2, h3, h4, h5, h6, p, span, label, i, .bi, .material-icons {
+    color: #f8fafc !important;
+  }
 }
 
 /* Custom Scrollbar */
@@ -40,4 +178,29 @@
 
 ::-webkit-scrollbar-thumb:hover {
   background: var(--secound-color);
+}
+/* --- Global Language & RTL Support --- */
+html[dir="rtl"], .rtl-mode {
+  font-family: 'Tajawal', sans-serif !important;
+  
+  .me-auto { margin-left: auto !important; margin-right: 0 !important; }
+  .ms-auto { margin-right: auto !important; margin-left: 0 !important; }
+  
+  .text-start { text-align: right !important; }
+  .text-end { text-align: left !important; }
+
+  .p-input-icon-left > i, .p-input-icon-left > .p-icon-wrapper {
+    left: auto !important;
+    right: 0.75rem !important;
+  }
+  
+  .p-input-icon-left > .p-inputtext {
+    padding-left: 0.75rem !important;
+    padding-right: 2.5rem !important;
+  }
+
+  .ps-2 { padding-right: 0.5rem !important; padding-left: 0 !important; }
+  .pe-2 { padding-left: 0.5rem !important; padding-right: 0 !important; }
+  .ms-2 { margin-right: 0.5rem !important; margin-left: 0 !important; }
+  .me-2 { margin-left: 0.5rem !important; margin-right: 0 !important; }
 }

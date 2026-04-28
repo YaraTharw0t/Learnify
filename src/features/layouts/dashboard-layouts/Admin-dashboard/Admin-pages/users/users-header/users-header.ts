@@ -1,4 +1,5 @@
-import { Component, EventEmitter, Output, signal } from '@angular/core';
+import { Component, EventEmitter, Output, signal, inject } from '@angular/core';
+import { AdminDashboardService } from '../../../../../../Services/admin-dashboard.service';
 import { AddStudentModal } from '../add-student-modal/add-student-modal';
 import { AddDoctorModal } from '../add-doctor-modal/add-doctor-modal';
 import { AddAdminModal } from '../add-admin-modal/add-admin-modal';
@@ -11,9 +12,14 @@ import { AddAdminModal } from '../add-admin-modal/add-admin-modal';
   styleUrl: './users-header.scss',
 })
 export class UsersHeader {
+  private adminService = inject(AdminDashboardService);
   showAddStudentModal = signal(false);
   showAddDoctorModal = signal(false);
   showAddAdminModal = signal(false);
+
+  t(key: string): string {
+    return this.adminService.translate(key);
+  }
 
   @Output() success = new EventEmitter<void>();
 

@@ -2,12 +2,12 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background: #ffffff;
+  background: var(--card-bg);
   padding: 1rem 1.5rem;
   border-radius: 16px;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
   margin-bottom: 2rem;
-  border: 1px solid #f1f5f9;
+  border: 1px solid rgba(255, 255, 255, 0.05);
   gap: 1.5rem;
 
   @media (max-width: 992px) {
@@ -25,19 +25,20 @@
   .search-icon {
     position: absolute;
     left: 1rem;
-    color: #475569; /* أغمق للرؤية الواضحة */
+    color: var(--color); 
+    opacity: 0.6;
     font-size: 1.1rem;
   }
 
   .search-input {
     width: 100%;
     padding: 0.6rem 1rem 0.6rem 2.8rem;
-    border: 1px solid #e2e8f0;
+    border: 1px solid rgba(255, 255, 255, 0.1);
     border-radius: 12px;
-    background: #f8fafc;
+    background: var(--subtle-bg);
     font-size: 0.95rem;
     transition: all 0.3s ease;
-    color: #1e293b;
+    color: var(--color);
 
     &::placeholder {
       color: #94a3b8;
@@ -45,7 +46,7 @@
 
     &:focus {
       outline: none;
-      background: #ffffff;
+      background: var(--card-bg);
       border-color: #6366f1;
       box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
     }
@@ -67,8 +68,8 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
+  background: var(--subtle-bg);
+  border: 1px solid rgba(255, 255, 255, 0.1);
   padding: 0.6rem 1rem;
   border-radius: 12px;
   min-width: 160px;
@@ -83,7 +84,8 @@
   .label {
     font-size: 0.85rem;
     font-weight: 700;
-    color: #475569;
+    color: var(--color);
+    opacity: 0.7;
     white-space: nowrap;
   }
 
@@ -92,7 +94,7 @@
     background: transparent;
     font-size: 0.9rem;
     font-weight: 800;
-    color: #1e293b !important;
+    color: var(--color) !important;
     appearance: none;
     padding-right: 1.5rem;
     cursor: pointer;
@@ -103,8 +105,8 @@
     }
 
     option {
-        color: #1e293b;
-        background: #ffffff;
+        color: var(--color);
+        background: var(--card-bg);
     }
   }
 
@@ -123,10 +125,11 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
+  background: var(--subtle-bg);
+  border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 12px;
-  color: #64748b;
+  color: var(--color);
+  opacity: 0.8;
   cursor: pointer;
   transition: all 0.2s ease;
 

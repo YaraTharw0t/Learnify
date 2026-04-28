@@ -1,4 +1,5 @@
-import { Component, EventEmitter, Output } from '@angular/core';
+import { Component, EventEmitter, Output, inject } from '@angular/core';
+import { AdminDashboardService } from '../../../../../../Services/admin-dashboard.service';
 
 @Component({
   selector: 'app-user-filters',
@@ -8,7 +9,12 @@ import { Component, EventEmitter, Output } from '@angular/core';
   styleUrl: './user-filters.scss',
 })
 export class UserFilters {
+  private adminService = inject(AdminDashboardService);
   @Output() search = new EventEmitter<string>();
+
+  t(key: string): string {
+    return this.adminService.translate(key);
+  }
   @Output() roleChange = new EventEmitter<string>();
   @Output() statusChange = new EventEmitter<string>();
 

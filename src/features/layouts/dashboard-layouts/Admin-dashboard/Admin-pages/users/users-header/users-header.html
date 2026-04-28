@@ -2,14 +2,13 @@
     <div class="container">
         <div class="content">
             <div class="title">
-                <h1>Users Management</h1>
-                <p>Manage permissions, roles, and profiles for the entire Learnify University ecosystem from a single
-                    administrative hub.</p>
+                <h1>{{ t('users_management') }}</h1>
+                <p>{{ t('users_management_desc') }}</p>
             </div>
             <div class="actions">
-                <button class="btn add-student" (click)="openAddStudent()">Add Student</button>
-                <button class="btn add-doctor" (click)="openAddDoctor()">Add Doctor</button>
-                <button class="btn add-admin" (click)="openAddAdmin()">Add Admin</button>
+                <button class="btn add-student" (click)="openAddStudent()">{{ t('add_student') }}</button>
+                <button class="btn add-doctor" (click)="openAddDoctor()">{{ t('add_doctor') }}</button>
+                <button class="btn add-admin" (click)="openAddAdmin()">{{ t('add_admin') }}</button>
             </div>
         </div>
     </div>

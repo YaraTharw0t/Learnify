@@ -119,12 +119,17 @@ export class AuthService implements authapi {
    }
    // داله  بتشوف  tokens  فين وتحدثهم ف نفس المكان 
    private saveTokens(access: string, refresh: string) {
+      if (!access || !refresh) return;
+
       if (localStorage.getItem('usertoken') || localStorage.getItem('refreshToken')) {
          localStorage.setItem('usertoken', access);
          localStorage.setItem('refreshToken', refresh);
-      } else {
+      } else if (sessionStorage.getItem('usertoken') || sessionStorage.getItem('refreshToken')) {
          sessionStorage.setItem('usertoken', access);
          sessionStorage.setItem('refreshToken', refresh);
+      } else {
+         localStorage.setItem('usertoken', access);
+         localStorage.setItem('refreshToken', refresh);
       }
    }
 

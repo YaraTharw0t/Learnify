@@ -1,9 +1,9 @@
-import { inject, Injectable } from '@angular/core';
+import { inject, Injectable, signal, effect } from '@angular/core';
 import { AdminEndpoints } from '../enums/admin-endpoints';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { AdminReportingResponse, UsersResponse, CreateStudentPayload, CreateDoctorPayload, CreateAdminPayload, GenericApiResponse } from '../interfaces/admin-dashboard';
 import { map, Observable } from 'rxjs';
-import { AUTH_URL, REPORTING_URL, NOTIFICATION_URL } from '../../Tokens/API-Token';
+import { AUTH_URL, REPORTING_URL, NOTIFICATION_URL, ACADEMIC_URL } from '../../Tokens/API-Token';
 import { SendNotificationPayload } from '../interfaces/admin-dashboard';
 
 @Injectable({
@@ -14,6 +14,276 @@ export class AdminDashboardService {
   private baseUrl = inject(AUTH_URL);
   private reportingUrl = inject(REPORTING_URL);
   private notificationUrl = inject(NOTIFICATION_URL);
+  private academicUrl = inject(ACADEMIC_URL);
+
+  // --- قاموس الترجمة المركزي ---
+  private translations: any = {
+    'English': {
+      // Navigation
+      'dashboard': 'Dashboard',
+      'users': 'Users',
+      'courses': 'Courses',
+      'department': 'Department',
+      'notifications': 'Notifications',
+      'settings': 'Settings',
+      'logout': 'Logout',
+      'search': 'Search...',
+      
+      // Dashboard Stats
+      'total_students': 'Total Students',
+      'total_doctors': 'Total Doctors',
+      'active_courses': 'Active Courses',
+      'new_enrollments': 'New Enrollments',
+      'view_all': 'View All',
+      
+      // User Management
+      'add_student': 'Add Student',
+      'add_doctor': 'Add Doctor',
+      'add_admin': 'Add Admin',
+      'name': 'Name',
+      'email': 'Email',
+      'role': 'Role',
+      'status': 'Status',
+      'joined': 'Joined At',
+      'actions': 'Actions',
+      'active': 'Active',
+      'inactive': 'Inactive',
+      
+      // Settings Page
+      'general_settings': 'General Settings',
+      'settings_desc': 'Manage Your Account Preferences And Application Environment.',
+      'account_info': 'Account Information',
+      'account_info_desc': 'Manage Your Personal Profile And Identity',
+      'appearance': 'Appearance',
+      'appearance_desc': 'Customize How Learnify Looks On Your Screen',
+      'language': 'Language',
+      'language_desc': 'Select Your Preferred Interface Language',
+      'change_email': 'Change Email',
+      'change_email_desc': 'Update Your Administrative Contact Email',
+      'user_id_placeholder': 'Enter User ID',
+      'new_email_placeholder': 'Enter New Email Address',
+      'update_btn': 'Update',
+      'full_name': 'Full Name',
+      'user_id': 'User ID',
+      'joined_date': 'Joined Date',
+      'users_management': 'Users Management',
+      'users_management_desc': 'Manage permissions, roles, and profiles for the entire Learnify University ecosystem from a single administrative hub.',
+      'search_users_placeholder': 'Search by name, email, or ID...',
+      'all_roles': 'All Roles',
+      'all_status': 'All Status',
+      'reset_filters': 'Reset Filters',
+      'growth_matrix': 'Growth Matrix',
+      'verified_accounts': 'Verified Accounts',
+      'pending_restrictions': 'Pending Restrictions',
+      'new_registrations': 'New Registrations',
+      'create_course': 'Create Course',
+      'enrolled_students': 'Enrolled Students',
+      'notifications_centre': 'Notifications Centre',
+      'notifications_desc': 'Send targeted notifications to students, doctors, or administrators.',
+      'recipient_user': 'Recipient User',
+      'select_recipient': 'Select a recipient',
+      'notification_title': 'Notification Title',
+      'enter_title': 'Enter a descriptive title',
+      'message_content': 'Message Content',
+      'write_message': 'Write your message here...',
+      'send_notification': 'Send Notification',
+      'profile': 'Profile',
+      'enrollment_trends': 'Enrollment Trends',
+      'academic_year': 'Academic Year',
+      'attendance_avg': 'Attendance Avg',
+      'no_data': 'No data available',
+      'active_personnel': 'Active personnel',
+      'available_students': 'Available to students',
+      'new_this_month': 'New this month',
+      'enrollment_tracking': 'Enrollment Tracking',
+      'enrollment_desc': 'Analyze course performance and student engagement',
+      'monthly': 'Monthly',
+      'semester': 'Semester',
+      'attendance_percentage': 'Attendance Percentage (%)',
+      'unknown_course': 'Unknown Course',
+      'recent_users': 'Recently Added Users',
+      'manage_access': 'Manage latest system access and account status',
+      'refresh_list': 'Refresh List',
+      'account_access': 'Account Access',
+      'dashboard_overview': 'Dashboard Overview',
+      'system_overview': 'System Overview',
+      'system_desc': 'Real-time performance metrics for Learnify University',
+      'download_report': 'Download Report',
+      'new_management': 'New Management',
+      'inbox': 'Inbox',
+      'compose': 'Compose',
+      'mark_read': 'Mark as Read',
+      'delete': 'Delete',
+      'no_notifications': 'No notifications yet',
+      'unread': 'Unread',
+      'read': 'Read',
+      'mark_all_read': 'Mark All as Read'
+    },
+    'Arabic': {
+      // التنقل
+      'dashboard': 'لوحة التحكم',
+      'users': 'المستخدمين',
+      'courses': 'الكورسات',
+      'department': 'القسم',
+      'notifications': 'التنبيهات',
+      'settings': 'الإعدادات',
+      'logout': 'تسجيل الخروج',
+      'search': 'بحث...',
+      
+      // إحصائيات لوحة التحكم
+      'total_students': 'إجمالي الطلاب',
+      'total_doctors': 'إجمالي الدكاترة',
+      'active_courses': 'الكورسات النشطة',
+      'new_enrollments': 'التسجيلات الجديدة',
+      'view_all': 'عرض الكل',
+      
+      // إدارة المستخدمين
+      'add_student': 'إضافة طالب',
+      'add_doctor': 'إضافة دكتور',
+      'add_admin': 'إضافة أدمن',
+      'name': 'الاسم',
+      'email': 'البريد الإلكتروني',
+      'role': 'الصلاحية',
+      'status': 'الحالة',
+      'joined': 'تاريخ الانضمام',
+      'actions': 'الإجراءات',
+      'active': 'نشط',
+      'inactive': 'غير نشط',
+      
+      // صفحة الإعدادات
+      'general_settings': 'الإعدادات العامة',
+      'settings_desc': 'إدارة تفضيلات حسابك وبيئة التطبيق الخاصة بك.',
+      'account_info': 'معلومات الحساب',
+      'account_info_desc': 'إدارة ملفك الشخصي وهويتك',
+      'appearance': 'المظهر',
+      'appearance_desc': 'تخصيص شكل Learnify على شاشتك',
+      'language': 'اللغة',
+      'language_desc': 'اختر لغة واجهة المستخدم المفضلة لديك',
+      'change_email': 'تغيير البريد الإلكتروني',
+      'change_email_desc': 'تحديث بريد التواصل الإداري الخاص بك',
+      'user_id_placeholder': 'أدخل رقم المستخدم (ID)',
+      'new_email_placeholder': 'أدخل البريد الإلكتروني الجديد',
+      'update_btn': 'تحديث',
+      'full_name': 'الاسم الكامل',
+      'user_id': 'رقم المستخدم',
+      'joined_date': 'تاريخ الانضمام',
+      'users_management': 'إدارة المستخدمين',
+      'users_management_desc': 'إدارة الأذونات والأدوار والملفات الشخصية لنظام Learnify بالكامل من مركز إداري واحد.',
+      'search_users_placeholder': 'ابحث بالاسم، البريد الإلكتروني أو الرقم...',
+      'all_roles': 'جميع الأدوار',
+      'all_status': 'جميع الحالات',
+      'reset_filters': 'إعادة ضبط الفلاتر',
+      'growth_matrix': 'مصفوفة النمو',
+      'verified_accounts': 'الحسابات الموثقة',
+      'pending_restrictions': 'قيود معلقة',
+      'new_registrations': 'تسجيلات جديدة',
+      'create_course': 'إنشاء كورس',
+      'enrolled_students': 'طالب مسجل',
+      'notifications_centre': 'مركز التنبيهات',
+      'notifications_desc': 'إرسال تنبيهات مستهدفة للطلاب أو الدكاترة أو المديرين.',
+      'recipient_user': 'المستخدم المستلم',
+      'select_recipient': 'اختر المستلم',
+      'notification_title': 'عنوان التنبيه',
+      'enter_title': 'أدخل عنواناً وصفياً',
+      'message_content': 'محتوى الرسالة',
+      'write_message': 'اكتب رسالتك هنا...',
+      'send_notification': 'إرسال التنبيه',
+      'profile': 'الملف الشخصي',
+      'enrollment_trends': 'اتجاهات التسجيل',
+      'academic_year': 'العام الأكاديمي',
+      'attendance_avg': 'معدل الحضور',
+      'no_data': 'لا توجد بيانات',
+      'active_personnel': 'طاقم نشط',
+      'available_students': 'متاح للطلاب',
+      'new_this_month': 'جديد هذا الشهر',
+      'enrollment_tracking': 'تتبع التسجيل',
+      'enrollment_desc': 'تحليل أداء الكورس وتفاعل الطلاب',
+      'monthly': 'شهري',
+      'semester': 'فصلي',
+      'attendance_percentage': 'نسبة الحضور (%)',
+      'unknown_course': 'كورس غير معروف',
+      'recent_users': 'أحدث المستخدمين المضافين',
+      'manage_access': 'إدارة الوصول إلى النظام وحالة الحساب',
+      'refresh_list': 'تحديث القائمة',
+      'account_access': 'الوصول للحساب',
+      'dashboard_overview': 'نظرة عامة على لوحة التحكم',
+      'system_overview': 'نظرة عامة على النظام',
+      'system_desc': 'مقاييس الأداء في الوقت الفعلي لجامعة Learnify',
+      'download_report': 'تحميل التقرير',
+      'new_management': 'إدارة جديدة',
+      'inbox': 'صندوق الوارد',
+      'compose': 'إرسال تنبيه',
+      'mark_read': 'تعيين كمقروء',
+      'delete': 'حذف',
+      'no_notifications': 'لا توجد تنبيهات حالياً',
+      'unread': 'غير مقروء',
+      'read': 'مقروء',
+      'mark_all_read': 'تعليم الكل كمقروء'
+    }
+  };
+
+  // --- نظام إدارة الثيم المركزي ---
+  public isDarkMode = signal<boolean>(
+    typeof window !== 'undefined' ? localStorage.getItem('theme') === 'dark' : false
+  );
+
+  // --- نظام إدارة اللغة المركزي ---
+  public currentLang = signal<string>(
+    typeof window !== 'undefined' ? localStorage.getItem('lang') || 'English' : 'English'
+  );
+
+  // --- عداد التنبيهات غير المقروءة ---
+  public unreadCount = signal<number>(0);
+
+  constructor() {
+    // مراقبة الثيم
+    effect(() => {
+      if (typeof window !== 'undefined') {
+        const dark = this.isDarkMode();
+        localStorage.setItem('theme', dark ? 'dark' : 'light');
+        
+        if (dark) {
+          document.documentElement.classList.add('dark-mode');
+          document.body.classList.add('dark-mode');
+        } else {
+          document.documentElement.classList.remove('dark-mode');
+          document.body.classList.remove('dark-mode');
+        }
+      }
+    });
+
+    // مراقبة اللغة والاتجاه (RTL/LTR)
+    effect(() => {
+      if (typeof window !== 'undefined') {
+        const lang = this.currentLang();
+        localStorage.setItem('lang', lang);
+        
+        if (lang === 'Arabic') {
+          document.documentElement.dir = 'rtl';
+          document.documentElement.lang = 'ar';
+          document.body.classList.add('rtl-mode');
+        } else {
+          document.documentElement.dir = 'ltr';
+          document.documentElement.lang = 'en';
+          document.body.classList.remove('rtl-mode');
+        }
+      }
+    });
+  }
+
+  toggleDarkMode() {
+    this.isDarkMode.update(v => !v);
+  }
+
+  setLanguage(lang: string) {
+    this.currentLang.set(lang);
+  }
+
+  // وظيفة الترجمة الذكية
+  translate(key: string): string {
+    const lang = this.currentLang();
+    return this.translations[lang]?.[key] || key;
+  }
 
   /**
    * هات كل اليوزرات من الـ API.
@@ -40,8 +310,12 @@ export class AdminDashboardService {
   /**
    * هات إحصائيات تقارير الأدمن.
    */
-  getAdminReporting(): Observable<AdminReportingResponse> {
-    return this.http.get<AdminReportingResponse>(`${this.reportingUrl}${AdminEndpoints.ADMIN_REPORTING}`).pipe(
+  getAdminReporting(skipLoader: boolean = true): Observable<AdminReportingResponse> {
+    let params = new HttpParams();
+    if (skipLoader) {
+      params = params.set('skipLoader', 'true');
+    }
+    return this.http.get<AdminReportingResponse>(`${this.reportingUrl}${AdminEndpoints.ADMIN_REPORTING}`, { params }).pipe(
       map(res => res)
     );
   }
@@ -51,7 +325,7 @@ export class AdminDashboardService {
    */
   toggleUserStatus(userId: string, enable: boolean): Observable<any> {
     const params = new HttpParams().set('enable', enable.toString());
-    return this.http.put(`${this.baseUrl}${AdminEndpoints.TOGGLE_STATUS(userId)}`, {}, { params });
+    return this.http.put(`${this.baseUrl}${AdminEndpoints.TOGGLE_STATUS}/${userId}/toggle-status`, {}, { params });
   }
   /**
    * إضافة طالب جديد للنظام.
@@ -79,5 +353,149 @@ export class AdminDashboardService {
    */
   sendNotification(payload: SendNotificationPayload): Observable<GenericApiResponse> {
     return this.http.post<GenericApiResponse>(`${this.notificationUrl}${AdminEndpoints.SEND_NOTIFICATION}`, payload);
+  }
+
+  deleteUser(userId: string): Observable<GenericApiResponse> {
+    return this.http.delete<GenericApiResponse>(`${this.baseUrl}${AdminEndpoints.DELETE_USER}/${userId}`);
+  }
+
+  /**
+   * تحديث إيميل المستخدم.
+   */
+  updateUserEmail(userId: string, newEmail: string): Observable<GenericApiResponse> {
+    const payload = { userId, newEmail };
+    return this.http.put<GenericApiResponse>(`${this.baseUrl}${AdminEndpoints.UPDATE_EMAIL}/${userId}/email`, payload);
+  }
+
+  /**
+   * هات التنبيهات الخاصة بالمستخدم الحالي.
+   */
+  getNotifications(page: number = 1, pageSize: number = 10, skipLoader: boolean = true): Observable<any> {
+    let params = new HttpParams()
+      .set('page', page.toString())
+      .set('pageSize', pageSize.toString());
+      
+    if (skipLoader) {
+      params = params.set('skipLoader', 'true');
+    }
+
+    return this.http.get<any>(`${this.notificationUrl}${AdminEndpoints.NOTIFICATIONS}`, { params }).pipe(
+      map(res => {
+        // تحديث العداد العالمي بناءً على التنبيهات غير المقروءة في الصفحة الأولى
+        if (page === 1) {
+          const unread = res.data?.items?.filter((n: any) => !n.isRead).length || 0;
+          this.unreadCount.set(unread);
+        }
+        return res;
+      })
+    );
+  }
+
+  /**
+   * تعليم تنبيه كـ "مقروء".
+   */
+  markNotificationRead(notificationId: string): Observable<any> {
+    return this.http.put(`${this.notificationUrl}${AdminEndpoints.NOTIFICATIONS}/${notificationId}/read`, {}).pipe(
+      map(res => {
+        this.unreadCount.update(c => Math.max(0, c - 1));
+        return res;
+      })
+    );
+  }
+
+  /**
+   * تعليم كل التنبيهات كـ "مقروءة".
+   */
+  markAllNotificationsRead(): Observable<any> {
+    return this.http.put(`${this.notificationUrl}${AdminEndpoints.NOTIFICATIONS}/read-all`, {}).pipe(
+      map(res => {
+        this.unreadCount.set(0);
+        return res;
+      })
+    );
+  }
+
+  /**
+   * مسح تنبيه.
+   */
+  deleteNotification(notificationId: string): Observable<any> {
+    return this.http.delete(`${this.notificationUrl}${AdminEndpoints.NOTIFICATIONS}/${notificationId}`);
+  }
+
+  /**
+   * هات تقرير مفصل عن طالب معين.
+   */
+  getStudentReport(studentId: string): Observable<any> {
+    return this.http.get<any>(`${this.reportingUrl}${AdminEndpoints.STUDENT_REPORT}/${studentId}`);
+  }
+
+  /**
+   * هات إحصائيات مفصلة عن كورس معين.
+   */
+  getCourseStats(courseId: string): Observable<any> {
+    return this.http.get<any>(`${this.reportingUrl}${AdminEndpoints.COURSE_STATS}/${courseId}/stats`);
+  }
+
+  /**
+   * هات كل الأقسام الموجودة.
+   */
+  getDepartments(skipLoader: boolean = true): Observable<any> {
+    let params = new HttpParams();
+    if (skipLoader) {
+      params = params.set('skipLoader', 'true');
+    }
+    return this.http.get<any>(`${this.academicUrl}${AdminEndpoints.DEPARTMENTS}`, { params }).pipe(
+      map(res => res)
+    );
+  }
+
+  getAllCourses(): Observable<any> {
+    return this.http.get<any>(`${this.academicUrl}${AdminEndpoints.COURSES}?skipLoader=true`);
+  }
+
+  getDepartmentDetails(departmentId: string): Observable<any> {
+    return this.http.get<any>(`${this.academicUrl}${AdminEndpoints.DEPARTMENTS}/${departmentId}?skipLoader=true`);
+  }
+
+  createDepartment(payload: any): Observable<GenericApiResponse> {
+    return this.http.post<GenericApiResponse>(`${this.academicUrl}${AdminEndpoints.DEPARTMENTS}`, payload);
+  }
+
+  syncDepartmentEnrollments(departmentId: string): Observable<GenericApiResponse> {
+    return this.http.post<GenericApiResponse>(`${this.academicUrl}${AdminEndpoints.SYNC_ENROLLMENTS}/${departmentId}/enrollments/sync`, {});
+  }
+
+  createCourse(payload: any): Observable<GenericApiResponse> {
+    return this.http.post<GenericApiResponse>(`${this.academicUrl}${AdminEndpoints.CREATE_COURSE}`, payload);
+  }
+
+  updateCourse(courseId: string, payload: any): Observable<GenericApiResponse> {
+    return this.http.put<GenericApiResponse>(`${this.academicUrl}${AdminEndpoints.COURSES}/${courseId}`, payload);
+  }
+
+  deleteCourse(courseId: string): Observable<GenericApiResponse> {
+    return this.http.delete<GenericApiResponse>(`${this.academicUrl}${AdminEndpoints.COURSES}/${courseId}`);
+  }
+
+  enrollStudentsInCourse(courseId: string, payload: any): Observable<GenericApiResponse> {
+    return this.http.post<GenericApiResponse>(`${this.academicUrl}${AdminEndpoints.ENROLL_STUDENTS}/${courseId}/enroll`, payload);
+  }
+
+  // --- Lecture Management (Admin) ---
+  
+  getCourseLectures(courseId: string): Observable<any> {
+    return this.http.get<any>(`${this.academicUrl}/api/v1/academic/courses/${courseId}/lectures?skipLoader=true`);
+  }
+
+  addLecture(courseId: string, formData: FormData): Observable<GenericApiResponse> {
+    return this.http.post<GenericApiResponse>(`${this.academicUrl}${AdminEndpoints.COURSE_LECTURES}/${courseId}/lectures`, formData);
+  }
+
+  updateLecture(lectureId: string, formData: FormData): Observable<GenericApiResponse> {
+    return this.http.put<GenericApiResponse>(`${this.academicUrl}${AdminEndpoints.LECTURES}/${lectureId}`, formData);
+  }
+
+  deleteLecture(lectureId: string): Observable<GenericApiResponse> {
+    return this.http.delete<GenericApiResponse>(`${this.academicUrl}${AdminEndpoints.LECTURES}/${lectureId}`);
   }
 }

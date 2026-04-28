@@ -18,6 +18,10 @@ export class RecentAddUsers implements OnInit {
   isLoading = signal<boolean>(true);
   isToggling = signal<string | null>(null); // UserId of the user being toggled
 
+  t(key: string): string {
+    return this.adminService.translate(key);
+  }
+
   ngOnInit() {
     if (isPlatformBrowser(this.platformId)) {
       this.fetchUsers();

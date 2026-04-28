@@ -1,12 +1,12 @@
 <div class="users-card">
   <div class="card-header">
     <div class="title-group">
-      <h3>Recently Added Users</h3>
-      <p>Manage latest system access and account status</p>
+      <h3>{{ t('recent_users') }}</h3>
+      <p>{{ t('manage_access') }}</p>
     </div>
     <button type="button" class="btn-refresh" (click)="fetchUsers()" [disabled]="isLoading()">
       <i class="bi bi-arrow-clockwise" [class.spinning]="isLoading()"></i>
-      <span>Refresh List</span>
+      <span>{{ t('refresh_list') }}</span>
     </button>
   </div>
 
@@ -14,12 +14,12 @@
     <table class="users-table">
       <thead>
         <tr>
-          <th>NAME</th>
-          <th>EMAIL</th>
-          <th>ROLE</th>
-          <th>JOINED AT</th>
-          <th>STATUS</th>
-          <th class="text-end disable-header">ACCOUNT ACCESS</th>
+          <th>{{ t('name') || 'NAME' }}</th>
+          <th>{{ t('email') }}</th>
+          <th>{{ t('role') }}</th>
+          <th>{{ t('joined') }}</th>
+          <th>{{ t('status') }}</th>
+          <th class="text-end disable-header">{{ t('account_access') }}</th>
         </tr>
       </thead>
       <tbody>
@@ -66,7 +66,7 @@
             <td>
               <div class="status-badge" [class.active]="user.isActivated">
                 <i class="bi bi-circle-fill dot"></i>
-                {{ user.isActivated ? 'Active' : 'Disabled' }}
+                {{ user.isActivated ? t('active') : t('inactive') }}
               </div>
             </td>
             <td class="text-end">
@@ -83,7 +83,7 @@
 
           <tr *ngIf="users().length === 0">
             <td colspan="6" class="text-center empty-state">
-              No users found.
+              {{ t('no_users_found') || 'No users found.' }}
             </td>
           </tr>
         }

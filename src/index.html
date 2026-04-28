@@ -1,6 +1,44 @@
 <!DOCTYPE html>
 <html lang="en">
   <head>
+    <style>
+      /* Force visibility of icons and text in dark mode */
+      .dark-mode i, .dark-mode .bi, .dark-mode .material-icons {
+        color: #f8fafc !important;
+      }
+      .dark-mode button:not(.btn-submit) {
+        color: #f8fafc !important;
+      }
+      .dark-mode .badge, .dark-mode .status-pill {
+        background-color: #1e293b !important;
+        color: #f8fafc !important;
+        border: 1px solid rgba(255, 255, 255, 0.1) !important;
+      }
+      .dark-mode .badge span, .dark-mode .badge p {
+         color: #f8fafc !important;
+      }
+      /* Fix for the badges in the screenshot */
+      .dark-mode .badge.role-student, 
+      .dark-mode .badge.role-doctor,
+      .dark-mode .badge.role-admin {
+        background-color: #1e293b !important;
+        color: #f8fafc !important;
+      }
+    </style>
+    <script>
+      (function() {
+        try {
+          const theme = localStorage.getItem('theme');
+          if (theme === 'dark') {
+            document.documentElement.classList.add('dark-mode');
+            document.body.classList.add('dark-mode');
+            // التأكد إن أي عنصر داخل الـ body هيشوف الكلاس
+            const root = document.querySelector('app-root');
+            if (root) root.classList.add('dark-mode');
+          }
+        } catch (e) {}
+      })();
+    </script>
     <meta charset="utf-8" />
     <title>Learnify</title>
     <base href="/" />

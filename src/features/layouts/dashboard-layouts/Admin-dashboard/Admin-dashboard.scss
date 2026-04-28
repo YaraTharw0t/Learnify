@@ -2,7 +2,7 @@
     min-height: 100vh;
     width: 100vw; /* Force full viewport width */
     max-width: 100%; /* Prevent horizontal scroll */
-    background-color: #f1f5f9; /* Slate 100 for better contrast with white cards */
+    background-color: var(--background-color);
     display: flex;
     overflow: hidden;
 
@@ -23,7 +23,7 @@
 
     .navbar {
         width: 100%;
-        background: #ffffff;
+        background: var(--card-bg);
         box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05); /* Softer shadow */
         z-index: 999;
         /* Ensure it sits at the very top and spans full width of main container */

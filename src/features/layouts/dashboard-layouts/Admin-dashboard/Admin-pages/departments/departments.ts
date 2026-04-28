@@ -1,0 +1,212 @@
+import { Component, inject, OnInit, signal, Signal } from '@angular/core';
+import { forkJoin, of, Subject, Observable } from 'rxjs';
+import { catchError, map, switchMap, startWith, tap } from 'rxjs/operators';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { AdminDashboardService } from '../../../../../Services/admin-dashboard.service';
+import { CreateCourseModal } from './create-course-modal/create-course-modal';
+import { CreateDepartmentModal } from './create-department-modal/create-department-modal';
+import { EnrollStudentModal } from './enroll-student-modal/enroll-student-modal';
+import { CommonModule } from '@angular/common';
+import { MessageService } from 'primeng/api';
+import { ACADEMIC_URL } from '../../../../../../Tokens/API-Token';
+import { ManageLecturesModal } from './manage-lectures-modal/manage-lectures-modal';
+
+@Component({
+  selector: 'app-departments',
+  standalone: true,
+  imports: [CreateCourseModal, CreateDepartmentModal, EnrollStudentModal, ManageLecturesModal, CommonModule],
+  templateUrl: './departments.html',
+  styleUrl: './departments.scss',
+})
+export class Departments implements OnInit {
+  private adminService = inject(AdminDashboardService);
+  private messageService = inject(MessageService);
+  private academicUrl = inject(ACADEMIC_URL);
+
+  // Scene 1: Departments
+  private refreshTrigger = new Subject<void>();
+  private isInitialLoad = true;
+  isLoading = signal(true);
+
+  departments: Signal<any[]> = toSignal(
+    this.refreshTrigger.pipe(
+      startWith(undefined),
+      tap(() => {
+        if (this.isInitialLoad) {
+          this.isLoading.set(true);
+        }
+      }),
+      switchMap(() => this.adminService.getDepartments().pipe(
+        map(res => {
+          const data = res.data || res;
+          return Array.isArray(data) ? data : (data.items || []);
+        }),
+        switchMap(depts => {
+          if (depts.length === 0) return of([]);
+
+          // Fetch details for each department to populate stats
+          const detailRequests = depts.map((dept: any) => 
+            this.adminService.getDepartmentDetails(dept.id).pipe(
+              map(detailRes => {
+                const detailData = detailRes.data || detailRes;
+                return {
+                  ...dept,
+                  studentCount: detailData.studentCount ?? detailData.enrolledStudents ?? 0,
+                  courseCount: detailData.courseCount ?? detailData.courses?.length ?? 0
+                };
+              }),
+              catchError(() => of({ ...dept, studentCount: 0, courseCount: 0 }))
+            )
+          );
+
+          return forkJoin(detailRequests);
+        }),
+        tap(() => {
+          this.isLoading.set(false);
+          this.isInitialLoad = false;
+        }),
+        catchError(err => {
+          console.error('Failed to fetch departments', err);
+          this.isLoading.set(false);
+          this.isInitialLoad = false;
+          return of([] as any[]);
+        })
+      ))
+    ) as Observable<any[]>,
+    { initialValue: [] as any[] }
+  );
+
+  // Scene 2: Department Details
+  selectedDepartmentId = signal<string | null>(null);
+  selectedDepartmentName = signal<string>('');
+  departmentCourses = signal<any[]>([]);
+  isLoadingDetails = signal(false);
+  
+  // Modals
+  isCreateCourseModalOpen = signal(false);
+  isCreateDeptModalOpen = signal(false);
+  isEnrollModalOpen = signal(false);
+  isManageLecturesModalOpen = signal(false);
+  selectedCourseForEnrollment = signal<any>(null);
+  selectedCourseForLectures = signal<any>(null);
+  
+  ngOnInit(): void {
+    // Initial fetch is triggered automatically by toSignal's startWith
+  }
+
+  t(key: string): string {
+    return this.adminService.translate(key);
+  }
+
+  fetchDepartments() {
+    this.refreshTrigger.next();
+  }
+
+  openDepartmentDetails(id: string, name: string) {
+    this.selectedDepartmentId.set(id);
+    this.selectedDepartmentName.set(name);
+    this.fetchDepartmentDetails(id);
+  }
+
+  backToDepartments() {
+    this.selectedDepartmentId.set(null);
+    this.selectedDepartmentName.set('');
+    this.departmentCourses.set([]);
+    this.fetchDepartments(); // Refresh stats
+  }
+
+  fetchDepartmentDetails(id: string) {
+    this.isLoadingDetails.set(true);
+    this.adminService.getAllCourses().subscribe({
+      next: (res) => {
+        const data = res.data || res;
+        // The backend returns an object with a "courses" array as seen in swagger
+        let allCourses = [];
+        if (data && Array.isArray(data.courses)) {
+          allCourses = data.courses;
+        } else if (Array.isArray(data)) {
+          allCourses = data;
+        } else if (data && Array.isArray(data.items)) {
+          allCourses = data.items;
+        }
+        
+        const deptCourses = allCourses.filter((c: any) => c.departmentId === id);
+        this.departmentCourses.set(deptCourses);
+        this.isLoadingDetails.set(false);
+      },
+      error: (err) => {
+        console.error('Failed to fetch courses', err);
+        this.isLoadingDetails.set(false);
+      }
+    });
+  }
+
+  editCourse(course: any) {
+    // Placeholder for edit course modal
+    console.log('Edit course:', course);
+  }
+
+  deleteCourse(course: any) {
+    if (confirm(`Are you sure you want to delete ${course.name}?`)) {
+      this.adminService.deleteCourse(course.id || course.courseId).subscribe({
+        next: () => {
+          this.messageService.add({ severity: 'success', summary: 'Success', detail: 'Course deleted successfully' });
+          this.fetchDepartmentDetails(this.selectedDepartmentId()!);
+        },
+        error: (err) => console.error('Delete failed', err)
+      });
+    }
+  }
+
+  openEnrollModal(course: any) {
+    this.selectedCourseForEnrollment.set(course);
+    this.isEnrollModalOpen.set(true);
+  }
+
+  onEnrollSuccess() {
+    this.fetchDepartmentDetails(this.selectedDepartmentId()!);
+  }
+
+  openManageLectures(course: any) {
+    this.selectedCourseForLectures.set(course);
+    this.isManageLecturesModalOpen.set(true);
+  }
+
+  onDeptCreated() {
+    this.isCreateDeptModalOpen.set(false);
+    this.fetchDepartments();
+  }
+
+  onCourseCreated() {
+    this.isCreateCourseModalOpen.set(false);
+    if (this.selectedDepartmentId()) {
+      this.fetchDepartmentDetails(this.selectedDepartmentId()!);
+    }
+  }
+
+  getCourseImage(course: any): string {
+    let imgPath = course.coverImageUrl || course.coverImage || course.imageUrl || course.image;
+    if (imgPath) {
+      // Ensure we use HTTPS and prepend base URL if it's just a filename/relative path
+      if (imgPath.startsWith('http')) {
+        return imgPath.replace(/^http:\/\//i, 'https://');
+      }
+      
+      const cleanPath = imgPath.startsWith('/') ? imgPath : `/${imgPath}`;
+      // Use the injected academicUrl which points to https://academic.learnefy.tech
+      return `${this.academicUrl}${cleanPath}`;
+    }
+    return 'https://placehold.co/600x400/f1f5f9/6366f1?text=No+Image';
+  }
+
+  onImageError(event: any) {
+    event.target.src = 'https://placehold.co/600x400/f1f5f9/6366f1?text=Image+Not+Found';
+  }
+
+  getDoctorName(course: any): string {
+    if (course.doctor) {
+        return course.doctor.fullName || (course.doctor.firstName + ' ' + course.doctor.lastName);
+    }
+    return course.instructorName || course.doctorName || 'N/A';
+  }
+}

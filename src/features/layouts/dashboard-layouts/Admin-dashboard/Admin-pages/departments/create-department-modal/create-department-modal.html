@@ -1,0 +1,51 @@
+<div class="modal-overlay" (click)="close.emit()">
+    <div class="modal-container animate-in" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+            <div class="header-info">
+                <i class="bi bi-building-plus icon"></i>
+                <div>
+                    <h3>Create New Department</h3>
+                    <p>Add a new organizational unit to the academy.</p>
+                </div>
+            </div>
+            <button class="close-btn" (click)="close.emit()">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+
+        <form [formGroup]="deptForm" (ngSubmit)="onSubmit()">
+            <div class="modal-body">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="name">Department Name</label>
+                        <div class="input-wrapper">
+                            <i class="bi bi-tag"></i>
+                            <input type="text" id="name" formControlName="name" placeholder="e.g. Computer Science">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="code">Department Code</label>
+                        <div class="input-wrapper">
+                            <i class="bi bi-hash"></i>
+                            <input type="text" id="code" formControlName="code" placeholder="e.g. CS101">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn-secondary" (click)="close.emit()" [disabled]="isSubmitting()">Cancel</button>
+                <button type="submit" class="btn-primary" [disabled]="deptForm.invalid || isSubmitting()">
+                    @if (isSubmitting()) {
+                        <i class="bi bi-arrow-repeat spinning"></i>
+                        <span>Saving...</span>
+                    } @else {
+                        <i class="bi bi-check-circle"></i>
+                        <span>Create Department</span>
+                    }
+                </button>
+            </div>
+        </form>
+    </div>
+</div>

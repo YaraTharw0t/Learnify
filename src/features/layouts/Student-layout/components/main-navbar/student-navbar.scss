@@ -20,7 +20,7 @@
       padding: 10px 20px !important;
       transition: color 0.4s ease;
       cursor: pointer;
-      color: #000; // اللون الأساسي أسود كما طلبتِ
+      color: var(--color); // استخدام المتغير ليدعم الوضعين
 
       &:hover {
         color: #fff !important; // يرجع أبيض لما المؤشر يجي عليه
@@ -34,10 +34,10 @@
     }
   }
 
-  // إذا كنا بنعمل hover على القائمة، نرجع عنصر الـ active للون الأسود (إلا لو كنا واقفين عليه بالماوس)
+  // إذا كنا بنعمل hover على القائمة، نرجع عنصر الـ active للون الأساسي (إلا لو كنا واقفين عليه بالماوس)
   &.is-hovering {
     .nav-item .nav-link.active-router:not(:hover) {
-      color: #000 !important;
+      color: var(--color) !important;
       font-weight: 500;
     }
   }
@@ -66,6 +66,11 @@
 .navbar {
   transition: all 0.3s ease-in-out;
 
+  // الخلفية في الوضع العادي (لما يكون فوق) للوضع المظلم
+  :host-context(.dark-mode) & {
+    background-color: var(--card-bg) !important;
+  }
+
   &.sticky {
     position: fixed;
     top: 0;
@@ -76,6 +81,11 @@
     backdrop-filter: blur(10px);
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
     animation: slideDown 0.4s ease-out;
+
+    :host-context(.dark-mode) & {
+      background-color: rgba(30, 41, 59, 0.95) !important;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+    }
   }
 }
 

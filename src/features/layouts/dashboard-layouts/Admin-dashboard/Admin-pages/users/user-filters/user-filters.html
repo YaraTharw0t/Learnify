@@ -4,35 +4,35 @@
     <input 
       #searchInput
       type="text" 
-      placeholder="Search by name, email, or ID..." 
+      [placeholder]="t('search_users_placeholder')" 
       (input)="onSearchChange($event)"
       class="search-input">
   </div>
 
   <div class="filter-group">
     <div class="filter-dropdown">
-      <span class="label">Role:</span>
+      <span class="label">{{ t('role') }}:</span>
       <select #roleSelect (change)="onRoleChange($event)" class="filter-select">
-        <option value="All">All Roles</option>
-        <option value="Student">Student</option>
-        <option value="Doctor">Doctor</option>
-        <option value="Admin">Admin</option>
-        <option value="Super Admin">Super Admin</option>
+        <option value="All">{{ t('all_roles') }}</option>
+        <option value="Student">{{ t('student') || 'Student' }}</option>
+        <option value="Doctor">{{ t('doctor') || 'Doctor' }}</option>
+        <option value="Admin">{{ t('admin') || 'Admin' }}</option>
+        <option value="Super Admin">{{ t('super_admin') || 'Super Admin' }}</option>
       </select>
       <i class="bi bi-chevron-down dropdown-icon"></i>
     </div>
 
     <div class="filter-dropdown">
-      <span class="label">Status:</span>
+      <span class="label">{{ t('status') }}:</span>
       <select #statusSelect (change)="onStatusChange($event)" class="filter-select">
-        <option value="All">All</option>
-        <option value="Active">Active</option>
-        <option value="Disabled">Disabled</option>
+        <option value="All">{{ t('all_status') }}</option>
+        <option value="Active">{{ t('active') }}</option>
+        <option value="Disabled">{{ t('inactive') }}</option>
       </select>
       <i class="bi bi-chevron-down dropdown-icon"></i>
     </div>
 
-    <button class="btn-icon-filter" (click)="resetFilters(searchInput, roleSelect, statusSelect)" title="Reset Filters">
+    <button class="btn-icon-filter" (click)="resetFilters(searchInput, roleSelect, statusSelect)" [title]="t('reset_filters')">
       <i class="bi bi-arrow-counterclockwise"></i>
     </button>
   </div>

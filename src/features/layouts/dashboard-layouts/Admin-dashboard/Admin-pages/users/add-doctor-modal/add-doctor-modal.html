@@ -81,7 +81,12 @@
           <label for="department">Department</label>
           <div class="input-wrapper">
             <i class="bi bi-building input-icon"></i>
-            <input type="text" id="department" formControlName="department" placeholder="e.g. BIS or CS">
+            <select id="department" formControlName="department" class="form-select">
+              <option value="" disabled selected>Select Department</option>
+              @for (dept of departments(); track dept.id) {
+                <option [value]="dept.id">{{ dept.name }}</option>
+              }
+            </select>
           </div>
           @if (doctorForm.get('department')?.touched && doctorForm.get('department')?.errors?.['required']) {
             <span class="error-msg">Department is required</span>
