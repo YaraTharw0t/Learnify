@@ -3,10 +3,10 @@
     
     <div class="modal-header">
       <div class="title-group">
-        <div class="icon-wrapper course-icon">
-          <i class="bi bi-journal-plus"></i>
+        <div class="icon-wrapper course-icon" [class.edit-mode]="isEditMode()">
+          <i class="bi" [class.bi-journal-plus]="!isEditMode()" [class.bi-pencil-square]="isEditMode()"></i>
         </div>
-        <h2>Create New Course</h2>
+        <h2>{{ isEditMode() ? 'Edit Course' : 'Create New Course' }}</h2>
       </div>
       <button type="button" class="btn-close" (click)="closeModal()">
         <i class="bi bi-x-lg"></i>
@@ -91,9 +91,9 @@
         <button type="button" class="btn-submit" [disabled]="isLoading() || courseForm.invalid" (click)="onSubmit()">
           @if (isLoading()) {
             <i class="bi bi-arrow-repeat spinning"></i>
-            <span>Creating...</span>
+            <span>{{ isEditMode() ? 'Updating...' : 'Creating...' }}</span>
           } @else {
-            <span>Create Course</span>
+            <span>{{ isEditMode() ? 'Update Course' : 'Create Course' }}</span>
             <i class="bi bi-check-lg"></i>
           }
         </button>

@@ -30,6 +30,10 @@ export class ManageLecturesModal implements OnInit {
   isEditMode = signal(false);
   editingLectureId = signal<string | null>(null);
 
+  t(key: string): string {
+    return this.adminService.translate(key);
+  }
+
   // Form for adding/editing a lecture
   lectureForm = new FormGroup({
     title: new FormControl('', [Validators.required]),

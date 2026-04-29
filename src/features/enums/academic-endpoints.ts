@@ -1,6 +1,6 @@
 export class AcademicEndpoints {
     static SCHEDULE = `/api/v1/academic/schedule`;
-    static MIDTERM = `/api/v1/academic/midterm`;
+    static MIDTERM = `/api/v1/academic/schedule/midterm`;
     static COURSES = `/api/v1/academic/courses`;
     static LECTURES = `/api/v1/academic/courses/{courseId}/lectures`;
     static LECTURE_DETAILS = `/api/v1/academic/courses/{courseId}/lectures/{lectureId}`;

@@ -1,13 +1,17 @@
-@if (scheduleData()) {
-    <section class="schedule-section">
-        <div class="schedule-header">
-            <h2>{{ scheduleData()?.type === 'ClassSchedule' ? 'الجدول الدراسي العام' : 'جدول امتحانات الميدترم' }}</h2>
-            <span class="academic-year">{{ scheduleData()?.academicYear }}</span>
-        </div>
-        
-        <div class="schedule-card">
-            <img [src]="scheduleData()?.imageUrl" [alt]="scheduleData()?.type" class="schedule-img">
-        </div>
+@if (schedules().length > 0) {
+    <section class="schedules-container">
+        @for (schedule of schedules(); track schedule.id) {
+            <div class="schedule-section">
+                <div class="schedule-header">
+                    <h2>{{ schedule.type === 'ClassSchedule' ? 'الجدول الدراسي العام' : 'جدول امتحانات الميدترم' }}</h2>
+                    <span class="academic-year">{{ schedule.academicYear }}</span>
+                </div>
+                
+                <div class="schedule-card">
+                    <img [src]="getScheduleImage(schedule.imageUrl)" [alt]="schedule.type" class="schedule-img">
+                </div>
+            </div>
+        }
     </section>
 } @else if (isLoading()) {
     <div class="loading-container">

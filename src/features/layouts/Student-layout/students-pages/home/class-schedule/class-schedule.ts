@@ -2,6 +2,9 @@ import { Component, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { AcademicScheduleService } from '../../../../../Services/academic-schedule.service';
 import { Schedule } from '../../../../../interfaces/Acadmic-Schedule';
+import { forkJoin, of } from 'rxjs';
+import { catchError } from 'rxjs/operators';
+import { ACADEMIC_URL } from '../../../../../../Tokens/API-Token';
 
 @Component({
   selector: 'app-class-schedule',
@@ -13,25 +16,36 @@ import { Schedule } from '../../../../../interfaces/Acadmic-Schedule';
 export class ClassSchedule implements OnInit {
 
   private academicScheduleService = inject(AcademicScheduleService);
+  private academicUrl = inject(ACADEMIC_URL);
 
   // بنستعمل الـ Signals عشان ندير حالة الداتا
-  scheduleData = signal<Schedule | null>(null);
+  schedules = signal<Schedule[]>([]);
   isLoading = signal(true);
 
   ngOnInit(): void {
-    this.academicScheduleService.getSchedule().subscribe({
+    forkJoin({
+      general: this.academicScheduleService.getSchedule().pipe(catchError(() => of([]))),
+      midterm: this.academicScheduleService.getMidtermSchedule().pipe(catchError(() => of([])))
+    }).subscribe({
       next: (res) => {
-        // الـ API بيرجع Array، فبناخد أول عنصر فيه
-        if (res && res.length > 0) {
-          this.scheduleData.set(res[0]);
-        }
+        console.log('Schedules API Response:', res); // بنطبع الداتا عشان نتأكد منها
+        const allSchedules: Schedule[] = [];
+        if (res.general.length > 0) allSchedules.push(res.general[0]);
+        if (res.midterm.length > 0) allSchedules.push(res.midterm[0]);
+        
+        this.schedules.set(allSchedules);
         this.isLoading.set(false);
       },
       error: (err) => {
-        console.error('Error fetching schedule:', err);
+        console.error('Error fetching schedules:', err);
         this.isLoading.set(false);
       }
     });
+  }
+
+  getScheduleImage(imageUrl: string): string {
+    if (imageUrl.startsWith('http')) return imageUrl;
+    return `${this.academicUrl}/api/v1/academic/${imageUrl.startsWith('/') ? imageUrl.slice(1) : imageUrl}`;
   }
 
 }

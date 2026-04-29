@@ -122,3 +122,52 @@
 @keyframes spin {
     100% { transform: rotate(360deg); }
 }
+
+/* --- Dark Mode Overrides --- */
+:host-context(.dark-mode) {
+    .modal-container {
+        background: #1e293b;
+        color: #f1f5f9;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+    }
+
+    .modal-header {
+        border-color: #334155;
+        h2 { color: #f1f5f9; }
+        p { color: #94a3b8; }
+    }
+
+    .student-item {
+        background: #0f172a;
+        border-color: #334155;
+        
+        .student-name { color: #f1f5f9; }
+        .student-email { color: #94a3b8; }
+
+        &:hover {
+            background: #1e293b;
+        }
+
+        &.selected {
+            background: rgba(99, 102, 241, 0.1);
+            border-color: #6366f1;
+        }
+    }
+
+    .modal-footer {
+        border-color: #334155;
+        background: #0f172a;
+    }
+
+    .btn-secondary {
+        background: #334155;
+        border-color: #475569;
+        color: #f1f5f9;
+        &:hover { background: #475569; }
+    }
+
+    .selection-stats {
+        color: #cbd5e1;
+    }
+}
+

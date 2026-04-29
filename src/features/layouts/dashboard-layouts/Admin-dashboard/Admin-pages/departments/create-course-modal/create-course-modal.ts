@@ -16,12 +16,14 @@ export class CreateCourseModal implements OnInit {
   @Output() success = new EventEmitter<void>();
 
   @Input() departmentId!: string;
+  @Input() courseData?: any;
 
   private adminDashboardService = inject(AdminDashboardService);
   private messageService = inject(MessageService);
 
   isLoading = signal(false);
   errorMessage = signal('');
+  isEditMode = signal(false);
   
   doctorsList = signal<any[]>([]);
   selectedFile = signal<File | null>(null);
@@ -36,10 +38,24 @@ export class CreateCourseModal implements OnInit {
 
   ngOnInit() {
     this.fetchDoctors();
+    
+    if (this.courseData) {
+      this.isEditMode.set(true);
+      this.courseForm.patchValue({
+        name: this.courseData.name,
+        description: this.courseData.description,
+        doctorId: this.courseData.doctorId || this.courseData.doctor?.id
+      });
+      
+      // If there's an existing image, show it
+      const existingImg = this.courseData.coverImageUrl || this.courseData.coverImage || this.courseData.imageUrl;
+      if (existingImg) {
+        this.selectedFilePreview.set(existingImg);
+      }
+    }
   }
 
   fetchDoctors() {
-    // نجيب أول صفحة من المستخدمين (حجم كبير عشان نغطي كل الدكاترة المتاحين) وبنمنع اللودر الإجباري
     this.adminDashboardService.getAllUsers(1, 1000, undefined, true).subscribe({
       next: (res) => {
         const users = res.data?.items || [];
@@ -58,7 +74,6 @@ export class CreateCourseModal implements OnInit {
         return;
       }
       
-      // التحقق من حجم الصورة (مثلاً الحد الأقصى 2 ميجا) لتجنب ايرور 413
       const maxSizeInMB = 2;
       const maxSizeInBytes = maxSizeInMB * 1024 * 1024;
       if (file.size > maxSizeInBytes) {
@@ -69,7 +84,6 @@ export class CreateCourseModal implements OnInit {
       this.selectedFile.set(file);
       this.errorMessage.set('');
 
-      // Preview
       const reader = new FileReader();
       reader.onload = (e: any) => {
         this.selectedFilePreview.set(e.target.result);
@@ -108,21 +122,25 @@ export class CreateCourseModal implements OnInit {
       formData.append('coverimage', this.selectedFile() as File);
     }
 
-    this.adminDashboardService.createCourse(formData).subscribe({
+    const request = this.isEditMode() 
+      ? this.adminDashboardService.updateCourse(this.courseData.id || this.courseData.courseId, formData)
+      : this.adminDashboardService.createCourse(formData);
+
+    request.subscribe({
       next: (res) => {
         this.isLoading.set(false);
         this.messageService.add({ 
             severity: 'success', 
             summary: 'Success', 
-            detail: 'Course created successfully',
+            detail: `Course ${this.isEditMode() ? 'updated' : 'created'} successfully`,
             life: 3000 
         });
-        this.success.emit(); // To trigger table/stats refresh
+        this.success.emit();
         this.closeModal();
       },
       error: (err) => {
         this.isLoading.set(false);
-        this.errorMessage.set(err.error?.message || 'Failed to create course. Please try again.');
+        this.errorMessage.set(err.error?.message || `Failed to ${this.isEditMode() ? 'update' : 'create'} course. Please try again.`);
         console.error('API Error:', err);
       }
     });

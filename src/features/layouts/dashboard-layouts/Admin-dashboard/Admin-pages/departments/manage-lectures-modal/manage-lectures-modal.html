@@ -19,18 +19,18 @@
         <div class="modal-body">
             <!-- Add New Lecture Form -->
             <section class="add-lecture-section">
-                <h3>{{ isEditMode() ? 'Edit Lecture' : 'Add New Lecture' }}</h3>
+                <h3>{{ isEditMode() ? t('edit_lecture') : t('add_lecture') }}</h3>
                 <form [formGroup]="lectureForm" (ngSubmit)="onSubmit()" class="lecture-form">
                     <div class="form-grid">
                         <div class="form-group">
-                            <label for="title">Lecture Title</label>
+                            <label for="title">{{ t('lecture_title') }}</label>
                             <div class="input-wrapper">
                                 <i class="bi bi-type input-icon"></i>
-                                <input type="text" id="title" formControlName="title" placeholder="e.g. Introduction to logic gates">
+                                <input type="text" id="title" formControlName="title" [placeholder]="t('lecture_title')">
                             </div>
                         </div>
                         <div class="form-group compact">
-                            <label for="orderIndex">Order</label>
+                            <label for="orderIndex">{{ t('order') }}</label>
                             <div class="input-wrapper">
                                 <i class="bi bi-list-ol input-icon"></i>
                                 <input type="number" id="orderIndex" formControlName="orderIndex">
@@ -43,7 +43,7 @@
                             @if (!selectedFilePreview()) {
                                 <label for="thumbInput" class="upload-label">
                                     <i class="bi bi-image"></i>
-                                    <span>Upload {{ isEditMode() ? 'New' : '' }} Thumbnail</span>
+                                    <span>{{ t('upload_thumb') }}</span>
                                 </label>
                             } @else {
                                 <div class="preview-wrapper">
@@ -60,16 +60,16 @@
                     <div class="form-actions gap-2">
                         @if (isEditMode()) {
                             <button type="button" class="btn-secondary" (click)="cancelEdit()" [disabled]="isSubmitting()">
-                                Cancel Edit
+                                {{ t('cancel') }}
                             </button>
                         }
                         <button type="submit" class="btn-primary" [disabled]="lectureForm.invalid || isSubmitting()">
                             @if (isSubmitting()) {
                                 <i class="bi bi-arrow-repeat spinning"></i>
-                                <span>{{ isEditMode() ? 'Updating...' : 'Adding...' }}</span>
+                                <span>{{ isEditMode() ? t('update_lecture') : t('add_lecture') }}</span>
                             } @else {
                                 <i class="bi" [class.bi-check-lg]="isEditMode()" [class.bi-plus-lg]="!isEditMode()"></i>
-                                <span>{{ isEditMode() ? 'Update Lecture' : 'Add Lecture' }}</span>
+                                <span>{{ isEditMode() ? t('update_lecture') : t('add_lecture') }}</span>
                             }
                         </button>
                     </div>

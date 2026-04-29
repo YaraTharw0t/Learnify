@@ -4,7 +4,7 @@
         <div class="modal-header">
             <div>
                 <h2>Enroll Students</h2>
-                <p class="text-muted mb-0">Select students to enroll in this course</p>
+                <p class="subtitle">Select students to enroll in this course</p>
             </div>
             <button class="btn-close-modal" (click)="close.emit()">
                 <i class="bi bi-x-lg"></i>
@@ -25,9 +25,9 @@
             } @else {
                 <div class="students-list-container">
                     <div class="d-flex justify-content-between align-items-center mb-3">
-                        <span class="text-muted">{{ selectedStudentIds().length }} selected</span>
+                        <span class="selection-stats">{{ selectedStudentIds().length }} {{ t('selected') || 'selected' }}</span>
                         <button class="btn btn-sm btn-outline-primary" (click)="selectAll()">
-                            {{ selectedStudentIds().length === students().length ? 'Deselect All' : 'Select All' }}
+                            {{ selectedStudentIds().length === students().length ? (t('deselect_all') || 'Deselect All') : (t('select_all') || 'Select All') }}
                         </button>
                     </div>
 
@@ -55,14 +55,14 @@
         </div>
 
         <div class="modal-footer">
-            <button class="btn btn-light" (click)="close.emit()" [disabled]="isSubmitting()">Cancel</button>
+            <button class="btn btn-secondary" (click)="close.emit()" [disabled]="isSubmitting()">{{ t('cancel') }}</button>
             <button class="btn btn-primary premium-btn" 
                     (click)="submitEnrollment()" 
                     [disabled]="isSubmitting() || selectedStudentIds().length === 0 || isLoading()">
                 @if (isSubmitting()) {
-                    <i class="bi bi-arrow-repeat spinning"></i> Enrolling...
+                    <i class="bi bi-arrow-repeat spinning"></i> {{ t('enrolling') || 'Enrolling...' }}
                 } @else {
-                    Enroll Selected
+                    {{ t('enroll_selected') }}
                 }
             </button>
         </div>

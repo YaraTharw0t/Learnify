@@ -1,3 +1,10 @@
+.schedules-container {
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+    width: 100%;
+}
+
 .schedule-section {
     padding: 2rem;
     background: rgba(255, 255, 255, 0.05);

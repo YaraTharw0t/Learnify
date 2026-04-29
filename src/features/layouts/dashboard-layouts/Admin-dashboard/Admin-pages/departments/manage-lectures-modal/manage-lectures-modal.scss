@@ -24,6 +24,11 @@
     flex-direction: column;
     overflow: hidden;
     animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+
+    :host-context(.dark-mode) & {
+        background: #1e293b;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+    }
 }
 
 .modal-header {
@@ -32,6 +37,11 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
+
+    :host-context(.dark-mode) & {
+        background: #0f172a;
+        border-color: #334155;
+    }
 
     .title-group {
         display: flex;
@@ -55,12 +65,20 @@
             font-size: 1.25rem;
             color: #1e293b;
             font-weight: 700;
+
+            :host-context(.dark-mode) & {
+                color: #f1f5f9;
+            }
         }
 
         .subtitle {
             margin: 0;
             font-size: 0.875rem;
             color: #64748b;
+
+            :host-context(.dark-mode) & {
+                color: #94a3b8;
+            }
         }
     }
 }
@@ -84,6 +102,11 @@
     border-radius: 16px;
     border: 1px solid #e2e8f0;
 
+    :host-context(.dark-mode) & {
+        background: #0f172a;
+        border-color: #334155;
+    }
+
     .form-grid {
         display: grid;
         grid-template-columns: 1fr 120px;
@@ -99,6 +122,10 @@
         font-weight: 600;
         color: #64748b;
         margin-bottom: 8px;
+
+        :host-context(.dark-mode) & {
+            color: #94a3b8;
+        }
     }
 
     .input-wrapper {
@@ -110,6 +137,10 @@
             top: 50%;
             transform: translateY(-50%);
             color: #94a3b8;
+
+            :host-context(.dark-mode) & {
+                color: #6366f1;
+            }
         }
 
         input {
@@ -119,7 +150,13 @@
             border-radius: 10px;
             font-size: 0.938rem;
             transition: all 0.2s;
-            background-color: #ffffff !important; // Force white background
+            background-color: #ffffff;
+
+            :host-context(.dark-mode) & {
+                background-color: #1e293b !important;
+                border-color: #334155;
+                color: #f1f5f9;
+            }
             color: #1e293b; // Dark text for readability
 
             &::placeholder {
@@ -156,9 +193,18 @@
         transition: all 0.2s;
         overflow: hidden;
 
+        :host-context(.dark-mode) & {
+            border-color: #334155;
+            background: #0f172a;
+        }
+
         &:hover:not(.has-file) {
             border-color: #6366f1;
             background: rgba(99, 102, 241, 0.02);
+
+            :host-context(.dark-mode) & {
+                background: #1e293b;
+            }
         }
 
         .upload-label {
@@ -391,3 +437,48 @@
 
     i { font-size: 2.5rem; margin-bottom: 12px; display: block; }
 }
+
+/* --- Dark Mode Overrides --- */
+:host-context(.dark-mode) {
+    .modal-container {
+        background: #1e293b;
+        color: #f1f5f9;
+    }
+    .modal-header {
+        background: #0f172a;
+        border-color: #334155;
+        h2 { color: #f1f5f9; }
+        .subtitle { color: #94a3b8; }
+    }
+    .add-lecture-section {
+        background: #0f172a;
+        border-color: #334155;
+        h3 { color: #f1f5f9; }
+    }
+    .form-group {
+        label { color: #cbd5e1; }
+        input {
+            background-color: #1e293b !important;
+            border-color: #334155;
+            color: #f1f5f9;
+            &::placeholder { color: #64748b; }
+        }
+    }
+    .lecture-item {
+        background: #0f172a;
+        border-color: #334155;
+        .lecture-title { color: #f1f5f9; }
+        .lecture-meta { color: #94a3b8; }
+        &:hover {
+            border-color: #6366f1;
+            background: #1e293b;
+        }
+    }
+    .btn-secondary {
+        background: #334155;
+        border-color: #475569;
+        color: #f1f5f9;
+        &:hover { background: #475569; }
+    }
+}
+

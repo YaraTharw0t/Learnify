@@ -117,7 +117,25 @@ export class AdminDashboardService {
       'no_notifications': 'No notifications yet',
       'unread': 'Unread',
       'read': 'Read',
-      'mark_all_read': 'Mark All as Read'
+      'mark_all_read': 'Mark All as Read',
+      'manage_lectures': 'Manage Lectures',
+      'manage_schedule': 'Manage Schedule',
+      'add_lecture': 'Add New Lecture',
+      'edit_lecture': 'Edit Lecture',
+      'update_lecture': 'Update Lecture',
+      'lecture_title': 'Lecture Title',
+      'order': 'Order',
+      'upload_thumb': 'Upload Thumbnail',
+      'schedule_type': 'Schedule Type',
+      'save_schedule': 'Save Schedule',
+      'general_schedule': 'General Class Schedule',
+      'midterm_schedule': 'Midterm Exam Schedule',
+      'cancel': 'Cancel',
+      'upload_msg': 'Click to upload or drag and drop',
+      'selected': 'Selected',
+      'select_all': 'Select All',
+      'deselect_all': 'Deselect All',
+      'enroll_selected': 'Enroll Selected'
     },
     'Arabic': {
       // التنقل
@@ -218,7 +236,26 @@ export class AdminDashboardService {
       'no_notifications': 'لا توجد تنبيهات حالياً',
       'unread': 'غير مقروء',
       'read': 'مقروء',
-      'mark_all_read': 'تعليم الكل كمقروء'
+      'mark_all_read': 'تعليم الكل كمقروء',
+      'manage_lectures': 'إدارة المحاضرات',
+      'manage_schedule': 'إدارة الجداول',
+      'add_lecture': 'إضافة محاضرة جديدة',
+      'edit_lecture': 'تعديل المحاضرة',
+      'update_lecture': 'تحديث المحاضرة',
+      'lecture_title': 'عنوان المحاضرة',
+      'order': 'الترتيب',
+      'upload_thumb': 'رفع صورة مصغرة',
+      'schedule_type': 'نوع الجدول',
+      'save_schedule': 'حفظ الجدول',
+      'general_schedule': 'الجدول الدراسي العام',
+      'midterm_schedule': 'جدول امتحانات الميدترم',
+      'cancel': 'إلغاء',
+      'upload_msg': 'اضغط للرفع أو اسحب الملف هنا',
+      'selected': 'تم اختيارهم',
+      'select_all': 'اختيار الكل',
+      'deselect_all': 'إلغاء اختيار الكل',
+      'enroll_selected': 'تسجيل الطلاب المختارين',
+      'enrolling': 'جاري التسجيل...'
     }
   };
 
@@ -495,7 +532,12 @@ export class AdminDashboardService {
     return this.http.put<GenericApiResponse>(`${this.academicUrl}${AdminEndpoints.LECTURES}/${lectureId}`, formData);
   }
 
-  deleteLecture(lectureId: string): Observable<GenericApiResponse> {
-    return this.http.delete<GenericApiResponse>(`${this.academicUrl}${AdminEndpoints.LECTURES}/${lectureId}`);
+  deleteLecture(lectureId: string): Observable<any> {
+    return this.http.delete<any>(`${this.academicUrl}${AdminEndpoints.LECTURES}/${lectureId}`);
+  }
+
+  // --- Schedule Management (Admin) ---
+  uploadSchedule(formData: FormData): Observable<any> {
+    return this.http.post<any>(`${this.academicUrl}/api/v1/academic/admin/schedule`, formData);
   }
 }

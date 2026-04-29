@@ -10,11 +10,12 @@ import { CommonModule } from '@angular/common';
 import { MessageService } from 'primeng/api';
 import { ACADEMIC_URL } from '../../../../../../Tokens/API-Token';
 import { ManageLecturesModal } from './manage-lectures-modal/manage-lectures-modal';
+import { ManageScheduleModal } from './manage-schedule-modal/manage-schedule-modal';
 
 @Component({
   selector: 'app-departments',
   standalone: true,
-  imports: [CreateCourseModal, CreateDepartmentModal, EnrollStudentModal, ManageLecturesModal, CommonModule],
+  imports: [CreateCourseModal, CreateDepartmentModal, EnrollStudentModal, ManageLecturesModal, ManageScheduleModal, CommonModule],
   templateUrl: './departments.html',
   styleUrl: './departments.scss',
 })
@@ -89,6 +90,11 @@ export class Departments implements OnInit {
   isManageLecturesModalOpen = signal(false);
   selectedCourseForEnrollment = signal<any>(null);
   selectedCourseForLectures = signal<any>(null);
+  selectedCourseForEdit = signal<any>(null);
+  
+  // Manage Schedule Modal
+  isManageScheduleModalOpen = signal(false);
+  selectedDeptForSchedule = signal<any>(null);
   
   ngOnInit(): void {
     // Initial fetch is triggered automatically by toSignal's startWith
@@ -142,8 +148,8 @@ export class Departments implements OnInit {
   }
 
   editCourse(course: any) {
-    // Placeholder for edit course modal
-    console.log('Edit course:', course);
+    this.selectedCourseForEdit.set(course);
+    this.isCreateCourseModalOpen.set(true);
   }
 
   deleteCourse(course: any) {
@@ -172,6 +178,12 @@ export class Departments implements OnInit {
     this.isManageLecturesModalOpen.set(true);
   }
 
+  // Schedule Management
+  openManageSchedule(dept: any) {
+    this.selectedDeptForSchedule.set(dept);
+    this.isManageScheduleModalOpen.set(true);
+  }
+
   onDeptCreated() {
     this.isCreateDeptModalOpen.set(false);
     this.fetchDepartments();
@@ -179,6 +191,7 @@ export class Departments implements OnInit {
 
   onCourseCreated() {
     this.isCreateCourseModalOpen.set(false);
+    this.selectedCourseForEdit.set(null);
     if (this.selectedDepartmentId()) {
       this.fetchDepartmentDetails(this.selectedDepartmentId()!);
     }

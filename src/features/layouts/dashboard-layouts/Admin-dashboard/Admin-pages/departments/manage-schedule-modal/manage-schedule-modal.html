@@ -1,0 +1,80 @@
+<div class="modal-backdrop" (click)="closeModal()">
+    <div class="modal-container" (click)="$event.stopPropagation()">
+        
+        <div class="modal-header">
+            <div class="title-group">
+                <div class="icon-wrapper">
+                    <i class="bi bi-calendar-event-fill"></i>
+                </div>
+                <div>
+                    <h2>{{ t('manage_schedule') }}</h2>
+                    <p class="subtitle">{{ departmentName }}</p>
+                </div>
+            </div>
+            <button class="btn-close" (click)="closeModal()">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+
+        <div class="modal-body">
+            <form [formGroup]="scheduleForm" (ngSubmit)="onSubmit()" class="schedule-form">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="type">{{ t('schedule_type') }}</label>
+                        <div class="input-wrapper">
+                            <i class="bi bi-tags input-icon"></i>
+                            <select id="type" formControlName="type">
+                                <option value="ClassSchedule">{{ t('general_schedule') }}</option>
+                                <option value="MidtermSchedule">{{ t('midterm_schedule') }}</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="academicYear">{{ t('academic_year') }}</label>
+                        <div class="input-wrapper">
+                            <i class="bi bi-clock-history input-icon"></i>
+                            <input type="text" id="academicYear" formControlName="academicYear" placeholder="e.g. 2025/2026">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="file-upload-area">
+                    <label>{{ t('upload_thumb') }}</label>
+                    <div class="upload-box" [class.has-file]="selectedFilePreview()">
+                        @if (!selectedFilePreview()) {
+                            <label for="schedInput" class="upload-label">
+                                <i class="bi bi-cloud-arrow-up"></i>
+                                <span>{{ t('upload_msg') }}</span>
+                                <small>PNG, JPG or JPEG (Max 5MB)</small>
+                            </label>
+                        } @else {
+                            <div class="preview-wrapper">
+                                <img [src]="selectedFilePreview()" alt="Preview">
+                                <div class="preview-overlay">
+                                    <button type="button" class="btn-remove" (click)="removeFile()">
+                                        <i class="bi bi-trash"></i> Remove
+                                    </button>
+                                </div>
+                            </div>
+                        }
+                        <input type="file" id="schedInput" (change)="onFileSelected($event)" accept="image/*" hidden>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" class="btn-cancel" (click)="closeModal()">{{ t('cancel') }}</button>
+                    <button type="submit" class="btn-primary" [disabled]="scheduleForm.invalid || !selectedFile() || isSubmitting()">
+                        @if (isSubmitting()) {
+                            <i class="bi bi-arrow-repeat spinning"></i>
+                            <span>{{ t('save_schedule') }}</span>
+                        } @else {
+                            <i class="bi bi-check2-circle"></i>
+                            <span>{{ t('save_schedule') }}</span>
+                        }
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
