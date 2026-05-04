@@ -121,9 +121,7 @@ export class Register implements OnInit, AfterViewInit {
       // 4. بنبعت البيانات للسيرفر عشان نفعل الحساب
       this.authservice.ActivateAccount(this.ActivateAccountForm.getRawValue() as ActivateAccountform).pipe(
         finalize(() => {
-          setTimeout(() => {
-            this.isLoading.set(false);
-          }, 2000);
+          this.isLoading.set(false);
         })
       ).subscribe({
         next: (res: AuthResponse) => {
@@ -131,10 +129,10 @@ export class Register implements OnInit, AfterViewInit {
           this.successMessage.set(res.message);
           console.log('تم تفعيل الحساب بنجاح:', res);
 
-          // 5. بنستنى 3.5 ثواني عشان اللودر يخلص لفته والمستخدم يلحق يقرا رسالة النجاح قبل ما نحوله
+          // 5. بنستنى 500 مللي ثانية بس عشان رسالة النجاح تظهر
           setTimeout(() => {
             this.router.navigate(['/login']); // على صفحة اللوجين بقى
-          }, 3500);
+          }, 500);
         },
         error: (err) => {
           // لو حصل مشكلة (مثلاً الكود غلط أو منتهي الصلاحية)

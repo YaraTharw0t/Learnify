@@ -34,8 +34,8 @@
                 </div>
                 <p class="desc">{{ dept.description || 'Manage courses, enrollments, and academic operations for this department.' }}</p>
                 <div class="stats">
-                    <!-- Fallback properties depending on backend response shape -->
-                    <span><i class="bi bi-people"></i> {{ dept.studentCount || 0 }} Students</span>
+                    <!-- Computed from frontend mapping or backend fallback -->
+                    <span><i class="bi bi-people"></i> {{ getStudentCount(dept) }} Students</span>
                     <span><i class="bi bi-book"></i> {{ dept.courseCount || dept.courses?.length || 0 }} Courses</span>
                 </div>
             </div>
@@ -72,7 +72,6 @@
                 <thead>
                     <tr>
                         <th>Course Name</th>
-                        <th>Code</th>
                         <th>Doctor/Instructor</th>
                         <th>Enrolled Students</th>
                         <th>Actions</th>
@@ -94,13 +93,15 @@
                                 <span>{{ course.name }}</span>
                             </div>
                         </td>
-                        <td>{{ course.code || 'N/A' }}</td>
                         <td>{{ getDoctorName(course) }}</td>
-                        <td>{{ course.enrolledCount || 0 }}</td>
+                        <td>{{ course.enrolledStudentsCount || course.enrolledCount || 0 }}</td>
                         <td>
                             <div class="actions-group">
                                 <button class="btn-action edit" (click)="editCourse(course)" title="Edit Course">
                                     <i class="bi bi-pencil"></i>
+                                </button>
+                                <button class="btn-action stats" (click)="openCourseStats(course)" title="Course Statistics">
+                                    <i class="bi bi-bar-chart-fill"></i>
                                 </button>
                                 <button class="btn-action lectures" (click)="openManageLectures(course)" title="Manage Lectures">
                                     <i class="bi bi-collection-play"></i>
@@ -150,6 +151,14 @@
         [courseName]="selectedCourseForLectures()?.name"
         (close)="isManageLecturesModalOpen.set(false)">
     </app-manage-lectures-modal>
+    }
+
+    @if (isCourseStatsModalOpen()) {
+    <app-course-stats-modal
+        [courseId]="selectedCourseForStats()?.id || selectedCourseForStats()?.courseId"
+        [courseName]="selectedCourseForStats()?.name"
+        (close)="isCourseStatsModalOpen.set(false)">
+    </app-course-stats-modal>
     }
 
     <!-- Manage Schedule Modal -->

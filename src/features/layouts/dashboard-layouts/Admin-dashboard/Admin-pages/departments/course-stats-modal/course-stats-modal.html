@@ -1,0 +1,105 @@
+<div class="modal-overlay animate-in" (click)="closeModal()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <div class="header-title">
+        <div class="icon-wrapper">
+          <i class="bi bi-bar-chart-fill"></i>
+        </div>
+        <div>
+          <h3>Course Statistics</h3>
+          <p>{{ courseName || 'Loading...' }}</p>
+        </div>
+      </div>
+      <button class="btn-close" (click)="closeModal()">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+
+    <div class="modal-body">
+      @if (isLoading()) {
+        <div class="loading-state">
+          <i class="bi bi-arrow-repeat spinning"></i>
+          <p>Analyzing course data...</p>
+        </div>
+      } @else if (stats()) {
+        <div class="stats-grid">
+          
+          <!-- Summary Cards -->
+          <div class="stat-card primary">
+            <div class="stat-icon"><i class="bi bi-people-fill"></i></div>
+            <div class="stat-info">
+              <span class="label">Total Enrolled</span>
+              <span class="value">{{ stats()?.enrolledStudents ?? 0 }}</span>
+            </div>
+          </div>
+
+          <div class="stat-card success">
+            <div class="stat-icon"><i class="bi bi-check2-circle"></i></div>
+            <div class="stat-info">
+              <span class="label">Passed Students</span>
+              <span class="value">{{ stats()?.passedStudents ?? 0 }}</span>
+            </div>
+          </div>
+
+          <div class="stat-card warning">
+            <div class="stat-icon"><i class="bi bi-calendar2-check-fill"></i></div>
+            <div class="stat-info">
+              <span class="label">Avg. Attendance</span>
+              <span class="value">{{ stats()?.attendanceAverage ?? 0 }}%</span>
+            </div>
+          </div>
+
+          <div class="stat-card info">
+            <div class="stat-icon"><i class="bi bi-award-fill"></i></div>
+            <div class="stat-info">
+              <span class="label">Average Grade</span>
+              <span class="value">{{ stats()?.gradeAverage ?? 0 }}</span>
+            </div>
+          </div>
+
+          <!-- Extended Details -->
+          <div class="extended-details">
+            <h4>Performance Breakdown</h4>
+            <div class="progress-item">
+              <div class="progress-header">
+                <span>Passed Students</span>
+                <span>{{ stats()?.passedStudents ?? 0 }}</span>
+              </div>
+              <div class="progress-bar-bg">
+                <div class="progress-bar fill-success" [style.width.%]="stats()?.enrolledStudents ? (stats()?.passedStudents / stats()?.enrolledStudents * 100) : 0"></div>
+              </div>
+            </div>
+
+            <div class="progress-item">
+              <div class="progress-header">
+                <span>Failed Students</span>
+                <span>{{ stats()?.failedStudents ?? 0 }}</span>
+              </div>
+              <div class="progress-bar-bg">
+                <div class="progress-bar fill-danger" [style.width.%]="stats()?.enrolledStudents ? (stats()?.failedStudents / stats()?.enrolledStudents * 100) : 0"></div>
+              </div>
+            </div>
+
+            <div class="progress-item">
+              <div class="progress-header">
+                <span>Total Lectures</span>
+                <span>{{ stats()?.totalLectures ?? 0 }} Sessions</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      } @else {
+        <div class="empty-state">
+          <i class="bi bi-exclamation-circle text-muted"></i>
+          <p>No statistics available for this course yet.</p>
+        </div>
+      }
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn-cancel" (click)="closeModal()">Close</button>
+      <button class="btn-primary" (click)="printReport()"><i class="bi bi-printer"></i> Export PDF</button>
+    </div>
+  </div>
+</div>

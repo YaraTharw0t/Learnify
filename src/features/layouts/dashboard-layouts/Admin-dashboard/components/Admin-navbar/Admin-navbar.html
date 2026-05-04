@@ -11,10 +11,21 @@
             <input type="text" [placeholder]="t('search')">
         </div>
         <div class="navbar-actions">
+            <!-- Language Switcher -->
+            <div class="lang-toggle">
+                <button (click)="setLanguage('ar')" [class.active]="currentLang === 'ar'">AR</button>
+                <button (click)="setLanguage('en')" [class.active]="currentLang === 'en'">EN</button>
+            </div>
+
+            <!-- Dark Mode Toggle -->
+            <button class="theme-btn" (click)="toggleDarkMode()">
+                <i class="bi" [class.bi-moon-stars-fill]="!isDarkMode" [class.bi-sun-fill]="isDarkMode"></i>
+            </button>
+
             <div class="navbar-notification">
                 <i class="bi bi-bell"></i>
-                @if (unreadCount > 0) {
-                    <span class="notification-badge">{{ unreadCount }}</span>
+                @if (unreadCount() > 0) {
+                    <span class="notification-badge">{{ unreadCount() }}</span>
                 }
             </div>
             <div class="navbar-profile">

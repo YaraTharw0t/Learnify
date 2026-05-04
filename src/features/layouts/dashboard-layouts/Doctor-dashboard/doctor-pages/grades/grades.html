@@ -1,1 +1,182 @@
-<p>grades works!</p>
+<div class="grades-container" [class.loading]="isLoading()">
+    <div class="header-section">
+        <div class="title">
+            <h1><i class="bi bi-award"></i> Grade Management</h1>
+            <p>Enter and manage student midterm grades for your courses.</p>
+        </div>
+    </div>
+
+    <!-- Selection Card -->
+    <div class="selection-section">
+        <div class="selection-card">
+            <label>Select Course to Grade</label>
+            <div class="select-wrapper">
+                <i class="bi bi-book"></i>
+                <select [(ngModel)]="selectedCourseId" (change)="onCourseChange()">
+                    <option value="">Choose a course...</option>
+                    <option *ngFor="let course of courses()" [value]="course.courseId">
+                        {{ course.courseName }}
+                    </option>
+                </select>
+            </div>
+        </div>
+
+        <div class="tabs-group animate-in">
+            <button [class.active]="activeTab === 'general'" (click)="setTab('general')">
+                <i class="bi bi-table"></i> Course Grades
+            </button>
+            <button [class.active]="activeTab === 'essays'" (click)="setTab('essays')">
+                <i class="bi bi-pencil-square"></i> Quiz Essays
+                @if (pendingEssays().length > 0) { <span class="badge">{{ pendingEssays().length }}</span> }
+            </button>
+        </div>
+    </div>
+
+    @if (selectedCourseId) {
+        <div class="grading-section animate-in">
+            <div class="table-card">
+                <div class="card-header">
+                    <h3>
+                        <i class="bi" [class.bi-people]="activeTab === 'general'" [class.bi-pencil-square]="activeTab === 'essays'"></i>
+                        {{ activeTab === 'general' ? 'Students (' + students().length + ')' : 'Pending Essays (' + pendingEssays().length + ')' }}
+                    </h3>
+                    <div class="actions">
+                        <button class="btn-refresh" (click)="activeTab === 'general' ? fetchStudents() : null" [disabled]="isLoading()">
+                            <i class="bi bi-arrow-clockwise" [class.spin]="isLoading()"></i> Refresh
+                        </button>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    @if (isLoading()) {
+                        <div class="skeleton-loader">
+                            <div class="skeleton-row" *ngFor="let i of [1,2,3,4,5]">
+                                <div class="skeleton-cell avatar"></div>
+                                <div class="skeleton-cell text short"></div>
+                                <div class="skeleton-cell text long"></div>
+                                <div class="skeleton-cell text small"></div>
+                                <div class="skeleton-cell text small"></div>
+                            </div>
+                        </div>
+                    } @else if (activeTab === 'general') {
+                        @if (students().length > 0) {
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Student Name</th>
+                                        <th class="grade-col">Attendance</th>
+                                        <th class="grade-col">Quiz</th>
+                                        <th class="grade-col">Midterm</th>
+                                        <th class="grade-col">Final</th>
+                                        <th class="grade-col">Total</th>
+                                        <th class="status-col">Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr *ngFor="let student of students()" class="animate-in">
+                                        <td>
+                                            <div class="user-info">
+                                                <div class="avatar">{{ student.fullName?.charAt(0) }}</div>
+                                                <div class="info">
+                                                    <div class="name-row">
+                                                        <span class="name">{{ student.fullName }}</span>
+                                                        <button class="btn-quick-msg" (click)="messageStudent(student)" title="Message Student">
+                                                            <i class="bi bi-chat-dots"></i>
+                                                        </button>
+                                                    </div>
+                                                    <span class="id">ID: {{ student.id?.substring(0, 8) }}</span>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="grade-col">
+                                            <div class="grade-display">{{ student.attendanceGrade }}</div>
+                                        </td>
+                                        <td class="grade-col">
+                                            <div class="grade-display">{{ student.quizGrade }}</div>
+                                        </td>
+                                        <td class="grade-col">
+                                            <div class="grade-input-group" [class.success]="successStates[student.id + '_midterm']">
+                                                <input type="number" [(ngModel)]="student.midtermGrade" (change)="saveMidtermGrade(student.id, student.midtermGrade)" min="0" max="100">
+                                                <span class="max">/ 100</span>
+                                            </div>
+                                        </td>
+                                        <td class="grade-col">
+                                            <div class="grade-input-group final" [class.success]="successStates[student.id + '_final']">
+                                                <input type="number" [(ngModel)]="student.finalGrade" (change)="saveFinalGrade(student.id, student.finalGrade)" min="0" max="100">
+                                                <span class="max">/ 100</span>
+                                            </div>
+                                        </td>
+                                        <td class="grade-col">
+                                            <div class="grade-total">{{ student.totalGrade }}</div>
+                                        </td>
+                                        <td class="status-col">
+                                            <span class="badge" [class.graded]="getStudentStatus(student) !== 'Pending'" [class.pending]="getStudentStatus(student) === 'Pending'">
+                                                {{ getStudentStatus(student) }}
+                                            </span>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        } @else {
+                            <div class="empty-state">
+                                <i class="bi bi-person-x"></i>
+                                <p>No students enrolled in this course yet.</p>
+                            </div>
+                        }
+                    } @else {
+                        @if (pendingEssays().length > 0) {
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Student</th>
+                                        <th>Quiz</th>
+                                        <th>Question Preview</th>
+                                        <th class="grade-col">Manual Grade</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr *ngFor="let essay of pendingEssays()" class="animate-in">
+                                        <td>
+                                            <div class="user-info">
+                                                <div class="avatar">{{ essay.studentName?.charAt(0) }}</div>
+                                                <span>{{ essay.studentName }}</span>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div class="quiz-info">
+                                                <span class="quiz-name">{{ essay.quizName }}</span>
+                                            </div>
+                                        </td>
+                                        <td><span class="preview-text" [title]="essay.question">{{ essay.question }}</span></td>
+                                        <td class="grade-col">
+                                            <div class="grade-input-group">
+                                                <input type="number" #scoreInput placeholder="0" min="0" max="100">
+                                                <span class="max">/ Points</span>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <button class="btn-save-grade" (click)="gradeEssay(essay, +scoreInput.value)">
+                                                <i class="bi bi-check2-circle"></i> Submit
+                                            </button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        } @else {
+                            <div class="empty-state">
+                                <i class="bi bi-check-circle"></i>
+                                <p>All essays have been graded!</p>
+                            </div>
+                        }
+                    }
+                </div>
+            </div>
+        </div>
+    } @else {
+        <div class="empty-state-main animate-in">
+            <i class="bi bi-journal-plus"></i>
+            <p>Select a course to start entering grades.</p>
+        </div>
+    }
+</div>

@@ -21,6 +21,7 @@ export class ClassSchedule implements OnInit {
   // بنستعمل الـ Signals عشان ندير حالة الداتا
   schedules = signal<Schedule[]>([]);
   isLoading = signal(true);
+  selectedImage = signal<string | null>(null);
 
   ngOnInit(): void {
     forkJoin({
@@ -28,10 +29,9 @@ export class ClassSchedule implements OnInit {
       midterm: this.academicScheduleService.getMidtermSchedule().pipe(catchError(() => of([])))
     }).subscribe({
       next: (res) => {
-        console.log('Schedules API Response:', res); // بنطبع الداتا عشان نتأكد منها
         const allSchedules: Schedule[] = [];
-        if (res.general.length > 0) allSchedules.push(res.general[0]);
-        if (res.midterm.length > 0) allSchedules.push(res.midterm[0]);
+        if (res.general && res.general.length > 0) allSchedules.push(res.general[0]);
+        if (res.midterm && res.midterm.length > 0) allSchedules.push(res.midterm[0]);
         
         this.schedules.set(allSchedules);
         this.isLoading.set(false);
@@ -44,8 +44,17 @@ export class ClassSchedule implements OnInit {
   }
 
   getScheduleImage(imageUrl: string): string {
+    if (!imageUrl) return 'assets/images/schedule-placeholder.png';
     if (imageUrl.startsWith('http')) return imageUrl;
     return `${this.academicUrl}/api/v1/academic/${imageUrl.startsWith('/') ? imageUrl.slice(1) : imageUrl}`;
+  }
+
+  openFullscreen(imageUrl: string) {
+    this.selectedImage.set(this.getScheduleImage(imageUrl));
+  }
+
+  closeFullscreen() {
+    this.selectedImage.set(null);
   }
 
 }

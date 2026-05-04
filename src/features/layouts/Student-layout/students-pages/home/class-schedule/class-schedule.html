@@ -7,12 +7,26 @@
                     <span class="academic-year">{{ schedule.academicYear }}</span>
                 </div>
                 
-                <div class="schedule-card">
+                <div class="schedule-card" (click)="openFullscreen(schedule.imageUrl)">
                     <img [src]="getScheduleImage(schedule.imageUrl)" [alt]="schedule.type" class="schedule-img">
+                    <div class="zoom-overlay">
+                        <i class="bi bi-zoom-in"></i>
+                        <span>اضغط لتكبير الجدول</span>
+                    </div>
                 </div>
             </div>
         }
     </section>
+
+    <!-- Fullscreen Modal -->
+    <div class="fullscreen-overlay" *ngIf="selectedImage()" (click)="closeFullscreen()">
+        <button class="close-btn" (click)="closeFullscreen()">
+            <i class="bi bi-x-lg"></i>
+        </button>
+        <div class="image-wrapper" (click)="$event.stopPropagation()">
+            <img [src]="selectedImage()" alt="Schedule Fullscreen">
+        </div>
+    </div>
 } @else if (isLoading()) {
     <div class="loading-container">
         <p>جاري تحميل الجدول...</p>

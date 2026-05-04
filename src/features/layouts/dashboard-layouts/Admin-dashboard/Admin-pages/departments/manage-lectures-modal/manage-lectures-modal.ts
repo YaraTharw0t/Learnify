@@ -142,21 +142,8 @@ export class ManageLecturesModal implements OnInit {
   }
 
   getLectureImage(lecture: any): string {
-    // Try different possible field names for the image
-    const imgPath = lecture.thumbnail || lecture.image || lecture.coverImage || lecture.coverimage;
-    
-    if (imgPath) {
-      if (imgPath.startsWith('http')) return imgPath;
-      
-      // Remove leading slash if exists to avoid double slashes
-      const cleanPath = imgPath.startsWith('/') ? imgPath.slice(1) : imgPath;
-      
-      // Standard path for images on the academic server
-      return `${this.academicUrl}/api/v1/academic/${cleanPath}`;
-    }
-    
-    // Premium placeholder if no image is found
-    return `https://placehold.co/400x250/6366f1/ffffff?text=${encodeURIComponent(lecture.title || 'Lecture')}`;
+    const imgPath = lecture.thumbnail || lecture.image || lecture.coverImage || lecture.thumbnailUrl;
+    return this.adminService.getLectureImageUrl(imgPath);
   }
 
   closeModal() {

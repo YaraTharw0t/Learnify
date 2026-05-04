@@ -1,1 +1,226 @@
-<p>attendance works!</p>
+<div class="attendance-container" [class.loading]="isLoading()">
+    <div class="header-section">
+        <div class="title">
+            <h1><i class="bi bi-calendar-check"></i> Attendance Management</h1>
+            <p>Manage lecture attendance, generate codes, and track attendees.</p>
+        </div>
+    </div>
+
+    <!-- Selection Section -->
+    <div class="selection-grid">
+        <div class="selection-card">
+            <label>Select Course</label>
+            <div class="select-wrapper">
+                <i class="bi bi-book"></i>
+                <select [(ngModel)]="selectedCourseId" (change)="onCourseChange()">
+                    <option value="">Choose a course...</option>
+                    <option *ngFor="let course of courses()" [value]="course.courseId">
+                        {{ course.courseName }}
+                    </option>
+                </select>
+            </div>
+        </div>
+
+        <div class="selection-card" [class.disabled]="!selectedCourseId">
+            <label>Select Lecture</label>
+            <div class="select-wrapper">
+                <i class="bi bi-play-circle"></i>
+                <select [(ngModel)]="selectedLectureId" (change)="onLectureChange()" [disabled]="!selectedCourseId">
+                    <option value="">Choose a lecture...</option>
+                    <option *ngFor="let lecture of lectures()" [value]="lecture.id">
+                        {{ lecture.title }}
+                    </option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    @if (selectedLectureId) {
+        <div class="actions-section animate-in">
+            <!-- Generate Code Card -->
+            <div class="action-card generate-code">
+                <div class="card-header">
+                    <div class="header-text">
+                        <h3><i class="bi bi-qr-code"></i> Generate Attendance Code</h3>
+                        <p>Generate a temporary code for students to sign in.</p>
+                    </div>
+                </div>
+                
+                <div class="card-content">
+                    <div class="input-group">
+                        <label>Expires in (minutes)</label>
+                        <input type="number" [(ngModel)]="expiresIn" min="1" max="1440">
+                    </div>
+                    
+                    <button class="btn-primary" (click)="generateCode()" [disabled]="isGeneratingCode()">
+                        <span *ngIf="!isGeneratingCode()">Generate Code</span>
+                        <span *ngIf="isGeneratingCode()" class="spinner"></span>
+                    </button>
+
+                </div>
+            </div>
+
+            <!-- Attendees List -->
+            <div class="action-card attendees-list">
+                <div class="card-header">
+                    <div class="header-text">
+                        <h3><i class="bi bi-people"></i> Attendance Tracker</h3>
+                        <p>Manage and track students for this lecture.</p>
+                    </div>
+                    <button class="btn-refresh" (click)="fetchAttendees()" *ngIf="activeTab === 'attendees'">
+                        <i class="bi bi-arrow-clockwise"></i> Refresh
+                    </button>
+                </div>
+
+                <!-- Tabs -->
+                <div class="tabs-container">
+                    <button class="tab-btn" [class.active]="activeTab === 'attendees'" (click)="activeTab = 'attendees'">
+                        Present Students <span class="badge">{{ attendees().length }}</span>
+                    </button>
+                    <button class="tab-btn" [class.active]="activeTab === 'manual'" (click)="activeTab = 'manual'">
+                        Manual Attendance <span class="badge">{{ filteredManualStudents.length }}</span>
+                    </button>
+                </div>
+
+                <div class="table-container">
+                    <!-- Search Bar for Manual Tab -->
+                    <div class="search-section" *ngIf="activeTab === 'manual'">
+                        <div class="search-input">
+                            <i class="bi bi-search"></i>
+                            <input type="text" [(ngModel)]="searchQuery" placeholder="Search students by name or email...">
+                        </div>
+                    </div>
+
+                    @if (activeTab === 'attendees') {
+                        @if (attendees().length > 0) {
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Student Name</th>
+                                        <th>Email</th>
+                                        <th>Time</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr *ngFor="let student of attendees()" class="animate-in">
+                                        <td>
+                                            <div class="user-info">
+                                                <div class="avatar">{{ student.fullName?.charAt(0) }}</div>
+                                                <div class="name-container">
+                                                  <span>{{ student.fullName }}</span>
+                                                  <button class="btn-quick-msg" (click)="messageStudent(student)" title="Message Student">
+                                                    <i class="bi bi-chat-dots"></i>
+                                                  </button>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>{{ student.email }}</td>
+                                        <td>{{ student.attendedAt | date:'shortTime' }}</td>
+                                        <td><span class="badge present">Present</span></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        } @else {
+                            <div class="empty-state">
+                                <i class="bi bi-person-x"></i>
+                                <p>No attendees yet for this lecture.</p>
+                            </div>
+                        }
+                    } @else {
+                        <!-- Manual Attendance List -->
+                        @if (filteredManualStudents.length > 0) {
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Student Name</th>
+                                        <th>Email</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr *ngFor="let student of filteredManualStudents" class="animate-in">
+                                        <td>
+                                            <div class="user-info">
+                                                <div class="avatar">{{ student.fullName?.charAt(0) }}</div>
+                                                <div class="name-container">
+                                                  <span>{{ student.fullName }}</span>
+                                                  <button class="btn-quick-msg" (click)="messageStudent(student)" title="Message Student">
+                                                    <i class="bi bi-chat-dots"></i>
+                                                  </button>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>{{ student.email }}</td>
+                                        <td>
+                                            <button class="btn-attend" (click)="manualAttend(student.studentId)">
+                                                <i class="bi bi-check-circle"></i> Mark Present
+                                            </button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        } @else {
+                            <div class="empty-state">
+                                <i class="bi bi-search"></i>
+                                <p>{{ searchQuery ? 'No students match your search.' : 'All students have attended this lecture!' }}</p>
+                            </div>
+                        }
+                    }
+                </div>
+            </div>
+        </div>
+    } @else if (selectedCourseId) {
+        <div class="empty-state-main animate-in">
+            <i class="bi bi-arrow-up-circle"></i>
+            <p>Please select a lecture to manage attendance.</p>
+        </div>
+    } @else {
+        <div class="empty-state-main animate-in">
+            <i class="bi bi-journal-check"></i>
+            <p>Select a course to get started with attendance management.</p>
+        </div>
+    }
+    <!-- Attendance Code Modal -->
+    <div class="code-modal-overlay" *ngIf="showCodeModal()" (click)="showCodeModal.set(false)">
+        <div class="code-modal-content" (click)="$event.stopPropagation()">
+            <button class="btn-close-modal" (click)="showCodeModal.set(false)">
+                <i class="bi bi-x-lg"></i>
+            </button>
+
+            <div class="code-display-premium">
+                <div class="modal-header">
+                    <div class="icon-circle">
+                        <i class="bi bi-qr-code-scan"></i>
+                    </div>
+                    <span class="display-label">Lecture Attendance Code</span>
+                    <p>Students can use this code to sign in to the lecture.</p>
+                </div>
+
+                <div class="digits-container">
+                    <div class="digit-box" *ngFor="let digit of splitCode; let i = index" [style.animation-delay]="i * 0.1 + 's'">
+                        {{ digit }}
+                    </div>
+                </div>
+
+                <div class="code-actions">
+                    <button class="btn-copy" (click)="copyCode()">
+                        <i class="bi bi-clipboard"></i> Copy Code
+                    </button>
+                    <div class="status-tags">
+                        <span class="tag expiry"><i class="bi bi-clock-history"></i> Expires in {{ expiresIn }}m</span>
+                        <span class="tag active"><i class="bi bi-broadcast"></i> Broadcasting...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Global Loader -->
+<div class="global-loader" *ngIf="isLoading()">
+    <div class="loader-content">
+        <div class="spinner"></div>
+        <p>Loading data...</p>
+    </div>
+</div>

@@ -1,0 +1,122 @@
+<div class="messages-page-container container">
+  <div class="messages-card">
+    
+    <!-- Sidebar -->
+    <div class="conversations-sidebar">
+      <div class="sidebar-header">
+        <h2>Messages</h2>
+      </div>
+
+      <div class="conversation-list">
+        @if (isLoadingConv()) {
+          <div class="text-center p-5">
+            <i class="bi bi-arrow-repeat spin"></i>
+          </div>
+        } @else if (conversations().length === 0) {
+          <div class="text-center p-5 opacity-50">
+            <p>No conversations yet.</p>
+          </div>
+        } @else {
+          @for (conv of conversations(); track $index) {
+            <div class="conv-item" 
+                 [class.active]="activeConversation()?.id === conv.id"
+                 (click)="selectConversation(conv)">
+              <div class="avatar">
+                {{ (conv.participantName || '??').substring(0, 2).toUpperCase() }}
+              </div>
+              <div class="conv-info">
+                <h4 class="name">{{ conv.participantName }}</h4>
+                <p class="last-msg">{{ conv.lastMessage || 'Start a conversation' }}</p>
+              </div>
+              <div class="meta">
+                <span class="time">{{ conv.lastMessageDate | date:'shortTime' }}</span>
+                @if (conv.unreadCount) {
+                  <span class="badge">{{ conv.unreadCount }}</span>
+                }
+              </div>
+            </div>
+          }
+        }
+      </div>
+    </div>
+
+    <!-- Main Chat Area -->
+    <div class="chat-main-view">
+      @if (activeConversation()) {
+        <div class="chat-header">
+          <div class="user-info">
+            <h3>{{ activeConversation()?.participantName }}</h3>
+            <span class="status">Online</span>
+          </div>
+          <div class="header-actions">
+            <button class="btn btn-icon"><i class="bi bi-info-circle"></i></button>
+          </div>
+        </div>
+
+        <div class="messages-viewport" #scrollViewport>
+          @if (isLoadingMsgs()) {
+            <div class="text-center p-5">
+              <i class="bi bi-arrow-repeat spin"></i>
+            </div>
+          } @else {
+            @for (msg of messages(); track msg.id) {
+              <div class="message-row" [class.mine]="msg.isMine" [class.other]="!msg.isMine">
+                <div class="bubble">
+                  @if (msg.type === 'text') {
+                    <div class="text-content">{{ msg.content }}</div>
+                  } @else {
+                    <div class="file-content">
+                      @if (isImage(msg.fileUrl)) {
+                        <img [src]="getFileUrl(msg.fileUrl)" class="chat-image" alt="Uploaded image" (click)="openImage(msg.fileUrl)">
+                      } @else {
+                        <a [href]="getFileUrl(msg.fileUrl)" target="_blank" class="file-link">
+                          <i class="bi bi-file-earmark-arrow-down"></i>
+                          <span>{{ msg.fileName || 'Download File' }}</span>
+                        </a>
+                      }
+                    </div>
+                  }
+                </div>
+                <span class="timestamp">{{ msg.timestamp | date:'shortTime' }}</span>
+              </div>
+            }
+          }
+        </div>
+
+        <div class="chat-footer">
+          <div class="input-container">
+            <input type="file" #fileInput (change)="onFileSelected($event)" style="display: none">
+            <button class="action-btn" (click)="fileInput.click()" [disabled]="isSending() || isUploading()">
+              @if (isUploading()) {
+                <i class="bi bi-arrow-repeat spin"></i>
+              } @else {
+                <i class="bi bi-paperclip"></i>
+              }
+            </button>
+            <input type="text" 
+                   placeholder="Type your message here..." 
+                   [(ngModel)]="newMessage" 
+                   (keyup.enter)="sendMessage()"
+                   [disabled]="isSending() || isUploading()">
+            <div class="actions">
+              <button class="send-btn" (click)="sendMessage()" [disabled]="!newMessage().trim() || isSending() || isUploading()">
+                @if (isSending()) {
+                  <i class="bi bi-arrow-repeat spin"></i>
+                } @else {
+                  <i class="bi bi-send-fill"></i>
+                }
+              </button>
+            </div>
+          </div>
+        </div>
+      } @else {
+        <div class="empty-chat-state">
+          <i class="bi bi-chat-left-text"></i>
+          <h3>Your Conversations</h3>
+          <p>Select a doctor from the list to start messaging.</p>
+        </div>
+      }
+    </div>
+
+  </div>
+</div>

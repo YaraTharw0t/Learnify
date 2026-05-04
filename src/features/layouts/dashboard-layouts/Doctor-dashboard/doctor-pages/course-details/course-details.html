@@ -1,0 +1,85 @@
+<div class="course-details-container">
+    <p-toast></p-toast>
+
+    <div class="header-section">
+        <button class="back-btn" (click)="goBack()">
+            <i class="bi bi-arrow-left"></i> {{ t('back') || (service.currentLang() === 'ar' ? 'رجوع' : 'Back') }}
+        </button>
+        <h1 *ngIf="courseStats()">{{ courseStats().courseName || 'Course Details' }}</h1>
+    </div>
+
+    <!-- Stats Overview -->
+    <div class="stats-grid" *ngIf="courseStats()">
+        <div class="stat-card">
+            <div class="icon-box students"><i class="bi bi-people"></i></div>
+            <div class="stat-info">
+                <span class="label">{{ t('total_students') }}</span>
+                <span class="value">{{ courseStats().enrolledCount || 0 }}</span>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="icon-box attendance"><i class="bi bi-graph-up-arrow"></i></div>
+            <div class="stat-info">
+                <span class="label">{{ t('avg_attendance') }}</span>
+                <span class="value">{{ courseStats().attendanceAverage || 0 }}%</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Lectures List -->
+    <div class="lectures-section">
+        <div class="section-header">
+            <h2><i class="bi bi-journal-bookmark-fill"></i> {{ service.currentLang() === 'ar' ? 'المناهج والمحاضرات' : 'Curriculum & Lectures' }}</h2>
+            <p>{{ service.currentLang() === 'ar' ? 'إدارة الملفات والمواد التعليمية لكل محاضرة.' : 'Manage materials for each lecture in this course.' }}</p>
+        </div>
+
+        <div class="lectures-list" *ngIf="!isLoading()">
+            <div class="lecture-row animate-in" *ngFor="let lecture of lectures(); let i = index" [style.animation-delay]="i * 0.05 + 's'">
+                
+                <div class="lecture-thumb">
+                    <img [src]="service.getFullImageUrl(lecture.thumbnailUrl || lecture.imageUrl)" 
+                         (error)="service.handleImageError($event)"
+                         alt="Lecture Thumbnail">
+                    <span class="order-badge">#{{ lecture.orderIndex || (i + 1) }}</span>
+                </div>
+
+                <div class="lecture-info">
+                    <div class="details">
+                        <h3>{{ lecture.title }}</h3>
+                        <div class="badges">
+                            <span class="badge pdf" *ngIf="lecture.pdfUrl"><i class="bi bi-file-earmark-pdf"></i> PDF</span>
+                            <span class="badge video" *ngIf="lecture.videoUrl"><i class="bi bi-play-circle"></i> Video</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lecture-actions">
+                    <!-- PDF Upload -->
+                    <label class="btn-upload pdf" [class.disabled]="isUploading() === lecture.id">
+                        <i class="bi bi-file-earmark-plus"></i>
+                        {{ lecture.pdfUrl ? 'Update PDF' : 'Add PDF' }}
+                        <input type="file" (change)="onFileSelected($event, 'pdf', lecture.id)" accept=".pdf" [disabled]="isUploading() === lecture.id" />
+                    </label>
+
+                    <!-- Video Upload -->
+                    <label class="btn-upload video" [class.disabled]="isUploading() === lecture.id">
+                        <i class="bi bi-camera-video"></i>
+                        {{ lecture.videoUrl ? 'Update Video' : 'Add Video' }}
+                        <input type="file" (change)="onFileSelected($event, 'video', lecture.id)" accept="video/*" [disabled]="isUploading() === lecture.id" />
+                    </label>
+                </div>
+
+                <div class="upload-overlay" *ngIf="isUploading() === lecture.id">
+                    <p-progressBar mode="indeterminate" [style]="{'height': '4px'}"></p-progressBar>
+                    <span>Uploading...</span>
+                </div>
+            </div>
+
+            <!-- Empty State -->
+            <div class="empty-lectures" *ngIf="lectures().length === 0">
+                <i class="bi bi-journal-x"></i>
+                <p>No lectures added to this course yet.</p>
+            </div>
+        </div>
+    </div>
+</div>

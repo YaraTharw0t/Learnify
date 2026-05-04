@@ -1,0 +1,72 @@
+<div class="chatbot-container">
+  <!-- Chatbot FAB -->
+  <button class="chatbot-fab" (click)="toggleChat()" [class.active]="isOpen()">
+    @if (isOpen()) {
+      <i class="bi bi-x-lg"></i>
+    } @else {
+      <i class="bi bi-robot"></i>
+    }
+    <span class="tooltip">AI Assistant</span>
+  </button>
+
+  <!-- Chat Window -->
+  @if (isOpen()) {
+    <div class="chatbot-window">
+      <div class="chatbot-header">
+        <div class="ai-info">
+          <div class="ai-icon">
+            <i class="bi bi-robot"></i>
+          </div>
+          <div class="details">
+            <h4>Rashed AI Assistant</h4>
+            <span class="status">Learnify AI • Online</span>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button class="action-btn" (click)="clearHistory()" title="Clear History">
+            <i class="bi bi-trash3"></i>
+          </button>
+          <button class="close-btn" (click)="toggleChat()">
+            <i class="bi bi-dash-lg"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="chatbot-messages" #scrollContainer>
+        @for (msg of messages(); track $index) {
+          <div class="message-bubble" [class.user]="msg.sender === 'user'" [class.ai]="msg.sender === 'ai'">
+            <div class="text-content">{{ msg.content }}</div>
+            <span class="time">{{ msg.timestamp | date:'shortTime' }}</span>
+          </div>
+        }
+
+        @if (isTyping()) {
+          <div class="message-bubble ai typing">
+            <div class="typing-indicator">
+              <span></span><span></span><span></span>
+            </div>
+          </div>
+        }
+      </div>
+
+      <div class="chatbot-input-area">
+        <div class="input-container-premium">
+          <button class="attach-btn" (click)="fileInput.click()" [disabled]="isTyping() || isUploading()" title="Attach File">
+            <i class="bi bi-plus-lg"></i>
+          </button>
+          <input type="file" #fileInput hidden (change)="onFileSelected($event)">
+          
+          <input type="text" 
+                 placeholder="Ask Rashed AI..." 
+                 [(ngModel)]="newMessage" 
+                 (keyup.enter)="sendMessage()"
+                 [disabled]="isTyping() || isUploading()">
+          
+          <button class="send-btn" (click)="sendMessage()" [disabled]="!newMessage().trim() || isTyping() || isUploading()">
+            <i class="bi bi-stars"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</div>

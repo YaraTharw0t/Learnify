@@ -1,0 +1,141 @@
+<div class="landing-page">
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="hero-bg">
+            <div class="blob blob-1"></div>
+            <div class="blob blob-2"></div>
+        </div>
+        
+        <nav class="landing-nav animate-down" [class.sticky]="isSticky()">
+            <div class="container d-flex justify-content-between align-items-center py-4">
+                <div class="brand d-flex align-items-center">
+                    <img src="./Logo.png" alt="Learnify" width="45" class="me-2">
+                    <span class="fs-3 fw-bold text-white">Learnify</span>
+                </div>
+                <div class="nav-actions">
+                    @if (!isLoggedIn()) {
+                        <a (click)="navigateTo('/login')" class="btn btn-nav-outline me-3" style="cursor: pointer;">Sign In</a>
+                        <a (click)="navigateTo('/ActivateAccount')" class="btn btn-nav-primary" style="cursor: pointer;">Activate Account</a>
+                    } @else {
+                        <a (click)="navigateToDashboard()" class="btn btn-nav-primary" style="cursor: pointer;">{{ getDashboardLabel() }}</a>
+                    }
+                </div>
+            </div>
+        </nav>
+
+        <div class="container h-100 d-flex align-items-center position-relative z-index-1 pt-5">
+            <div class="row align-items-center g-5">
+                <div class="col-lg-6 animate-left">
+                    <span class="badge bg-primary-soft mb-3">#1 Digital Learning Platform</span>
+                    <h1 class="display-2 fw-bold text-white mb-4">Elevate Your <span class="text-gradient">Academic Journey</span></h1>
+                    <p class="lead text-white-50 mb-5 pe-lg-5">
+                        Experience a new era of education. Learnify provides students and educators with cutting-edge tools 
+                        to manage courses, track progress, and foster collaborative learning in one unified space.
+                    </p>
+                    <div class="d-flex gap-3">
+                        <a href="#features" class="btn btn-outline-light btn-lg px-5 py-3 fw-bold">Explore Features</a>
+                    </div>
+                </div>
+                <div class="col-lg-6 animate-right d-none d-lg-block">
+                    <div class="hero-visual">
+                        <img src="/Rectangle 23965.png" alt="Learning Visual" class="img-fluid floating-img">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Services / How it Works Section -->
+    <section id="features" class="services-section py-5">
+        <div class="container py-5">
+            <div class="text-center mb-5 animate-in">
+                <span class="text-primary fw-bold text-uppercase letter-spacing-2">Platform Capabilities</span>
+                <h2 class="display-4 fw-bold mt-2">What <span class="text-gradient">Learnify</span> Does?</h2>
+                <p class="text-muted mx-auto mt-3" style="max-width: 700px;">
+                    We provide a comprehensive ecosystem designed to make university life easier for both students and instructors.
+                </p>
+            </div>
+
+            <div class="row g-4 mt-4">
+                <div class="col-lg-3 col-md-6">
+                    <div class="service-card p-4 shadow-sm h-100">
+                        <div class="icon-circle bg-blue mb-4">
+                            <i class="bi bi-journal-text"></i>
+                        </div>
+                        <h4>Course Management</h4>
+                        <p class="text-muted">Access all your lectures, study materials, and assignments in one organized place.</p>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <div class="service-card p-4 shadow-sm h-100">
+                        <div class="icon-circle bg-purple mb-4">
+                            <i class="bi bi-patch-check"></i>
+                        </div>
+                        <h4>Interactive Quizzes</h4>
+                        <p class="text-muted">Take online exams and get instant feedback on your academic performance.</p>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <div class="service-card p-4 shadow-sm h-100">
+                        <div class="icon-circle bg-green mb-4">
+                            <i class="bi bi-graph-up-arrow"></i>
+                        </div>
+                        <h4>Grade Tracking</h4>
+                        <p class="text-muted">Monitor your GPA and individual course grades with detailed analytics and insights.</p>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <div class="service-card p-4 shadow-sm h-100">
+                        <div class="icon-circle bg-orange mb-4">
+                            <i class="bi bi-chat-dots"></i>
+                        </div>
+                        <h4>Direct Messaging</h4>
+                        <p class="text-muted">Communicate directly with your professors and classmates via a secure chat system.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stats Section -->
+    <section class="stats-section py-5">
+        <div class="container">
+            <div class="stats-grid shadow-lg rounded-5 p-5 bg-dark">
+                <div class="row text-center g-4">
+                    <div class="col-md-3">
+                        <h2 class="display-4 fw-bold text-white mb-0">500+</h2>
+                        <p class="text-white-50 mb-0">Courses Available</p>
+                    </div>
+                    <div class="col-md-3 border-start border-secondary">
+                        <h2 class="display-4 fw-bold text-white mb-0">200+</h2>
+                        <p class="text-white-50 mb-0">Expert Educators</p>
+                    </div>
+                    <div class="col-md-3 border-start border-secondary">
+                        <h2 class="display-4 fw-bold text-white mb-0">95%</h2>
+                        <p class="text-white-50 mb-0">Satisfaction Rate</p>
+                    </div>
+                    <div class="col-md-3 border-start border-secondary">
+                        <h2 class="display-4 fw-bold text-white mb-0">24/7</h2>
+                        <p class="text-white-50 mb-0">Support Access</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="cta-section py-5 mb-5">
+        <div class="container text-center py-5">
+            <h2 class="display-4 fw-bold mb-4">Ready to start your <span class="text-gradient">journey?</span></h2>
+            <p class="text-muted mb-5 lead mx-auto" style="max-width: 600px;">
+                Join thousands of students who are already shaping their future with Learnify. 
+            </p>
+            <div class="d-flex justify-content-center gap-3">
+                <a (click)="navigateTo('/ActivateAccount')" class="btn btn-primary btn-lg px-5 py-3 fw-bold shadow" style="cursor: pointer;">Activate Account</a>
+            </div>
+        </div>
+    </section>
+
+    <footer class="py-4 border-top text-center text-muted">
+        <p class="mb-0">&copy; 2026 Learnify Academy. All rights reserved.</p>
+    </footer>
+</div>

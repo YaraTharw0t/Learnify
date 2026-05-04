@@ -90,9 +90,74 @@
       </div>
       <div class="card-content">
         <div class="email-form">
-          <input type="text" [(ngModel)]="targetUserId" [placeholder]="t('user_id_placeholder')">
-          <input type="email" [(ngModel)]="newEmail" [placeholder]="t('new_email_placeholder')">
+          <div class="form-field">
+            <label>{{ t('recipient_user') }}</label>
+            <p-select 
+              [options]="users()" 
+              [(ngModel)]="targetUserId" 
+              [filter]="true" 
+              filterBy="label" 
+              [showClear]="true" 
+              [placeholder]="t('select_recipient')"
+              [loading]="isLoadingUsers()"
+              optionValue="value"
+              optionLabel="label"
+              appendTo="body"
+              styleClass="w-full">
+            </p-select>
+          </div>
+          <div class="form-field">
+            <label>{{ t('new_email_placeholder') }}</label>
+            <input type="email" [(ngModel)]="newEmail" [placeholder]="t('new_email_placeholder')">
+          </div>
           <button (click)="updateEmail()" [disabled]="!newEmail() || !targetUserId()">{{ t('update_btn') }}</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Role Change Card -->
+    <div class="settings-card role-card">
+      <div class="card-header">
+        <div class="icon-wrapper theme-icon" style="background: rgba(99, 102, 241, 0.1); color: #6366f1;">
+          <i class="bi bi-shield-lock-fill"></i>
+        </div>
+        <div class="card-info">
+          <h3>{{ t('change_role') || 'Change User Role' }}</h3>
+          <p>{{ t('change_role_desc') || 'Promote or demote users across the system' }}</p>
+        </div>
+      </div>
+      <div class="card-content">
+        <div class="email-form">
+          <div class="form-field">
+            <label>{{ t('recipient_user') }}</label>
+            <p-select 
+              [options]="users()" 
+              [(ngModel)]="roleTargetUserId" 
+              [filter]="true" 
+              filterBy="label" 
+              [showClear]="true" 
+              [placeholder]="t('select_recipient')"
+              [loading]="isLoadingUsers()"
+              optionValue="value"
+              optionLabel="label"
+              appendTo="body"
+              styleClass="w-full">
+            </p-select>
+          </div>
+          <div class="form-field">
+            <label>New Role</label>
+            <p-select 
+              [options]="availableRoles" 
+              [(ngModel)]="selectedNewRole" 
+              placeholder="Select new role"
+              appendTo="body"
+              styleClass="w-full">
+            </p-select>
+          </div>
+          <button class="role-btn" (click)="updateUserRole()" [disabled]="!roleTargetUserId() || !selectedNewRole() || isUpdatingRole()">
+            <i class="bi" [class.bi-check2]="!isUpdatingRole()" [class.bi-arrow-repeat]="isUpdatingRole()" [class.spinning]="isUpdatingRole()"></i>
+            {{ isUpdatingRole() ? 'Updating...' : t('update_btn') }}
+          </button>
         </div>
       </div>
     </div>

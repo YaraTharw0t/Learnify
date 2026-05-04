@@ -1,48 +1,65 @@
-.btn {
-  transition:
-    background-color 0.3s ease,
-    color 0.3s ease,
-    transform 0.2s ease;
-  background-color: var(--main-color);
+/* Navbar Structure Refactoring for Perfect Centering */
+.navbar-content-wrapper {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr; // Left, Center, Right
+  align-items: center;
+  width: 100%;
+  
+  @media (max-width: 991px) {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
 }
 
-.navbar-nav {
-  position: relative;
-  padding: 0;
+.settings-side {
+  justify-self: start;
+}
+
+.nav-links-centered {
+  justify-self: center;
   display: flex;
   align-items: center;
-
+  margin: 0 !important;
+  padding: 0;
+  list-style: none;
+  position: relative;
+  
   .nav-item {
-    position: static;
+    position: static; // Required for offsetLeft calculation in TS
     z-index: 2;
 
     .nav-link {
-      padding: 10px 20px !important;
-      transition: color 0.4s ease;
-      cursor: pointer;
-      color: var(--color); // استخدام المتغير ليدعم الوضعين
-
-      &:hover {
-        color: #fff !important; // يرجع أبيض لما المؤشر يجي عليه
-      }
-
-      &.active-router {
-        color: #fff !important;
-        font-weight: 600;
-        transition: color 0.4s ease;
+      padding: 10px 25px !important;
+      color: var(--color);
+      font-weight: 500;
+      position: relative;
+      z-index: 2;
+      transition: color 0.3s ease;
+      
+      &:hover, &.active-router {
+        color: #ffffff !important;
+        font-weight: 700;
       }
     }
   }
 
-  // إذا كنا بنعمل hover على القائمة، نرجع عنصر الـ active للون الأساسي (إلا لو كنا واقفين عليه بالماوس)
+  /* Handle inactive links when others are hovered */
   &.is-hovering {
     .nav-item .nav-link.active-router:not(:hover) {
       color: var(--color) !important;
       font-weight: 500;
     }
   }
+}
 
-  // المؤشر الذكي (Codeforces Style / Sleek Pill)
+.auth-side {
+  justify-self: end;
+}
+
+.navbar-nav {
+  position: relative;
+  
   .nav-indicator {
     position: absolute;
     top: 50%;
@@ -58,43 +75,58 @@
   }
 }
 
-:host {
-  position: relative;
-  z-index: 1000;
+.navbar-brand {
+  font-weight: 800;
+  color: #0f172a;
+  transition: color 0.3s ease;
+  display: flex;
+  align-items: center;
+
+  :host-context(.dark-mode) & {
+    color: white !important;
+  }
 }
 
+/* Rest of standard navbar styles */
 .navbar {
-  transition: all 0.3s ease-in-out;
-
-  // الخلفية في الوضع العادي (لما يكون فوق) للوضع المظلم
-  :host-context(.dark-mode) & {
-    background-color: var(--card-bg) !important;
-  }
-
+  padding: 0.75rem 0;
+  transition: all 0.3s ease;
+  
   &.sticky {
     position: fixed;
     top: 0;
     left: 0;
     right: 0;
-    z-index: 1000;
-    background-color: rgba(255, 255, 255, 0.95) !important;
+    z-index: 1050;
+    background: rgba(255, 255, 255, 0.9);
     backdrop-filter: blur(10px);
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
-    animation: slideDown 0.4s ease-out;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
 
     :host-context(.dark-mode) & {
-      background-color: rgba(30, 41, 59, 0.95) !important;
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+      background: rgba(15, 23, 42, 0.9); // Dark background for dark mode
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
     }
   }
 }
 
-@keyframes slideDown {
-  from {
-    transform: translateY(-100%);
-  }
-
-  to {
-    transform: translateY(0);
+.settings-actions {
+  .btn-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: rgba(99, 102, 241, 0.05);
+    border: 1px solid rgba(99, 102, 241, 0.1);
+    color: #6366f1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+    
+    &:hover {
+      background: #6366f1;
+      color: white;
+      transform: translateY(-2px);
+    }
   }
 }

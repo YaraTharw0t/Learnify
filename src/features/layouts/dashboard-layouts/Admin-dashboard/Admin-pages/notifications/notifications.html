@@ -48,7 +48,7 @@
                             class="w-full">
                             <ng-template #item let-user>
                                 <div class="flex items-center gap-2">
-                                    <div class="user-avatar-mini">{{ user.fullName?.charAt(0) }}</div>
+                                    <div class="user-avatar-mini">{{ user.fullName?.trim().charAt(0) }}</div>
                                     <div class="user-info-mini">
                                         <span class="user-name">{{ user.fullName }}</span>
                                         <span class="user-role">{{ user.roles[0] || 'User' }}</span>

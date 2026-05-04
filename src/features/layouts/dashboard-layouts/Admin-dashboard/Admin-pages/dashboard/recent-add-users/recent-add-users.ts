@@ -40,7 +40,12 @@ export class RecentAddUsers implements OnInit {
           return dateB - dateA;
         });
 
-        this.users.set(sortedItems.slice(0, 5));
+        const cleanedItems = sortedItems.map(user => ({
+          ...user,
+          fullName: user.fullName ? user.fullName.trim() : ''
+        }));
+
+        this.users.set(cleanedItems.slice(0, 5));
         this.isLoading.set(false);
       },
       error: (err: any) => {

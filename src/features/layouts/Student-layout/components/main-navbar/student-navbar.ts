@@ -2,10 +2,13 @@ import { Component, inject, PLATFORM_ID, OnInit, signal, ElementRef, AfterViewIn
 import { Router, RouterLink, RouterLinkActive, NavigationEnd } from '@angular/router';
 import { isPlatformBrowser, CommonModule } from '@angular/common';
 import { AuthService } from 'auth';
+import { DoctorDashboardService } from '../../../../Services/doctor-dashboard.service';
+import { MessageService } from '../../../../Services/message.service';
 import { filter } from 'rxjs';
 
 @Component({
   selector: 'app-student-nav-bar',
+  standalone: true,
   imports: [RouterLink, RouterLinkActive, CommonModule],
   templateUrl: './student-navbar.html',
   styleUrl: './student-navbar.scss',
@@ -13,13 +16,21 @@ import { filter } from 'rxjs';
 export class StudentNavbar implements OnInit, AfterViewInit, OnDestroy {
 
   private router = inject(Router);
-  private authService = inject(AuthService);
+  public authService = inject(AuthService);
+  public dashboardService = inject(DoctorDashboardService); // Reusing logic for theme/lang
+  private messageService = inject(MessageService);
   private platformId = inject(PLATFORM_ID);
   private el = inject(ElementRef);
 
   isLoggedIn = signal(false);
   isHovering = signal(false);
   isSticky = signal(false);
+  unreadCount = signal(0);
+  private unreadInterval: any;
+
+  // Appearance and Language from Service
+  isDarkMode = this.dashboardService.isDarkMode;
+  currentLang = this.dashboardService.currentLang;
 
   // ستايل المؤشر (العرض ومكانه)
   indicatorStyle = {
@@ -31,6 +42,12 @@ export class StudentNavbar implements OnInit, AfterViewInit, OnDestroy {
   ngOnInit() {
     this.authService.isLoggedIn$.subscribe((status: boolean) => {
       this.isLoggedIn.set(status);
+      if (status) {
+        this.fetchUnreadCount();
+        this.startUnreadPolling();
+      } else {
+        this.stopUnreadPolling();
+      }
     });
 
     // تحديث مكان المؤشر عند تغيير الصفحة
@@ -41,6 +58,14 @@ export class StudentNavbar implements OnInit, AfterViewInit, OnDestroy {
         setTimeout(() => this.resetIndicator(), 100);
       });
     }
+  }
+
+  toggleDarkMode() {
+    this.dashboardService.toggleDarkMode();
+  }
+
+  changeLanguage(lang: string) {
+    this.dashboardService.setLanguage(lang);
   }
 
   ngAfterViewInit() {
@@ -64,7 +89,28 @@ export class StudentNavbar implements OnInit, AfterViewInit, OnDestroy {
   }
 
   ngOnDestroy() {
-    // التنظيف لو احتاجنا
+    this.stopUnreadPolling();
+  }
+
+  private fetchUnreadCount() {
+    if (!this.isLoggedIn()) return;
+    this.messageService.getConversations().subscribe({
+      next: (res: any) => {
+        const data = res.data || res || [];
+        const total = data.reduce((sum: number, conv: any) => sum + (conv.unreadCount || 0), 0);
+        this.unreadCount.set(total);
+      },
+      error: () => console.warn('Could not fetch unread count')
+    });
+  }
+
+  private startUnreadPolling() {
+    this.stopUnreadPolling();
+    this.unreadInterval = setInterval(() => this.fetchUnreadCount(), 30000);
+  }
+
+  private stopUnreadPolling() {
+    if (this.unreadInterval) clearInterval(this.unreadInterval);
   }
 
   // تحريك المؤشر للعنصر الذي يقف عليه الماوس

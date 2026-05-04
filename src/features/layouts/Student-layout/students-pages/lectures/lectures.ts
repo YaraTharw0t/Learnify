@@ -12,8 +12,8 @@ import { Lecture } from '../../../../interfaces/lecture';
   styleUrl: './lectures.scss',
 })
 export class Lectures implements OnInit {
+  public courseService = inject(CourseService);
   private route = inject(ActivatedRoute);
-  private courseService = inject(CourseService);
 
   courseId = signal<string | null>(null);
   lectures = signal<Lecture[]>([]);
@@ -32,10 +32,12 @@ export class Lectures implements OnInit {
 
   fetchLectures(): void {
     const id = this.courseId();
+    console.log('Fetching lectures for courseId:', id);
     if (!id) return;
 
     this.courseService.getLecturesByCourseId(id).subscribe({
       next: (res) => {
+        console.log('Lectures API Response:', res);
         this.lectures.set(res);
         this.isLoading.set(false);
       },

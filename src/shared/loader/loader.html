@@ -1,31 +1,29 @@
-<div [ngClass]="isGlobal ? 'global-api-loader-container' : 'inline-loader-container'">
-  <div class="loader">
-    <div class="box box0">
-      <div></div>
+<div [class.loader-overlay]="isGlobal" [class.inline-loader]="!isGlobal">
+  @if (isGlobal) {
+    <div class="logo-loader-container">
+      <div class="logo-wrapper">
+        <img src="./Logo.png" alt="Learnify Logo" class="main-logo">
+        <div class="logo-ring"></div>
+        <div class="logo-pulse"></div>
+      </div>
+      <div class="loading-bar-container">
+        <div class="loading-bar"></div>
+      </div>
+      <div class="loading-text-premium">Learnify</div>
     </div>
-    <div class="box box1">
-      <div></div>
+  } @else {
+    <div class="loader">
+      <div class="ground">
+        <div></div>
+      </div>
+      <div class="box box0"><div></div></div>
+      <div class="box box1"><div></div></div>
+      <div class="box box2"><div></div></div>
+      <div class="box box3"><div></div></div>
+      <div class="box box4"><div></div></div>
+      <div class="box box5"><div></div></div>
+      <div class="box box6"><div></div></div>
+      <div class="box box7"><div></div></div>
     </div>
-    <div class="box box2">
-      <div></div>
-    </div>
-    <div class="box box3">
-      <div></div>
-    </div>
-    <div class="box box4">
-      <div></div>
-    </div>
-    <div class="box box5">
-      <div></div>
-    </div>
-    <div class="box box6">
-      <div></div>
-    </div>
-    <div class="box box7">
-      <div></div>
-    </div>
-    <div class="ground">
-      <div></div>
-    </div>
-  </div>
+  }
 </div>

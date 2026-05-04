@@ -3,6 +3,8 @@ import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { BaseChartDirective } from 'ng2-charts';
 import { ChartConfiguration, ChartData, ChartType } from 'chart.js';
 import { AdminDashboardService } from '../../../../../../Services/admin-dashboard.service';
+import { forkJoin, of } from 'rxjs';
+import { catchError } from 'rxjs/operators';
 
 @Component({
   selector: 'app-enrollment-chart',
@@ -44,7 +46,9 @@ export class EnrollmentChart implements OnInit {
         border: { display: true, color: 'rgba(255, 255, 255, 0.1)' },
         ticks: { 
           color: typeof window !== 'undefined' && localStorage.getItem('theme') === 'dark' ? '#f8fafc' : '#64748b', 
-          font: { size: 12 } 
+          font: { size: 12 },
+          maxRotation: 45,
+          minRotation: 45
         }
       },
       y: {
@@ -64,22 +68,20 @@ export class EnrollmentChart implements OnInit {
     }
   };
 
-  public barChartType: ChartType = 'line'; // تحويل لنوع "خطي" بناءً على طلب المستخدم
-  public barChartData: ChartData<'line'> = {
+  public barChartType: ChartType = 'bar'; // غيرته لـ bar عشان لو الكورسات كتير يبقى شكلها أحسن
+  public barChartData: ChartData<'bar'> = {
     labels: [],
     datasets: [{
       data: [],
       borderColor: '#4f46e5',
-      backgroundColor: 'rgba(79, 70, 229, 0.1)',
-      fill: true,
-      tension: 0.4,
-      pointRadius: 6,
-      pointHoverRadius: 8,
-      pointBackgroundColor: '#4f46e5',
+      backgroundColor: 'rgba(79, 70, 229, 0.8)',
+      borderWidth: 1,
+      borderRadius: 4
     }]
   };
 
   private rawData: any = null;
+  private allCourses: any[] = [];
 
   ngOnInit() {
     this.isBrowser.set(isPlatformBrowser(this.platformId));
@@ -90,11 +92,28 @@ export class EnrollmentChart implements OnInit {
 
   loadData() {
     this.isLoading.set(true);
-    this.adminService.getAdminReporting().subscribe({
-      next: (res: any) => {
-        // بنحاول نجيب الداتا سواء كانت في .data أو في الـ response نفسه
-        this.rawData = res?.data || res;
-        console.log('EnrollmentChart Data:', this.rawData); // للـ Debugging
+    
+    // Fetch both reporting and all courses to ensure accurate data
+    forkJoin({
+      reporting: this.adminService.getAdminReporting(true).pipe(catchError(() => of(null))),
+      courses: this.adminService.getAllCourses().pipe(catchError(() => of([])))
+    }).subscribe({
+      next: (results) => {
+        const reportingRes: any = results.reporting;
+        this.rawData = reportingRes?.data || reportingRes || {};
+        
+        const coursesRes: any = results.courses;
+        const coursesData = coursesRes?.data || coursesRes;
+        
+        if (coursesData && Array.isArray(coursesData.courses)) {
+          this.allCourses = coursesData.courses;
+        } else if (Array.isArray(coursesData)) {
+          this.allCourses = coursesData;
+        } else if (coursesData && Array.isArray(coursesData.items)) {
+          this.allCourses = coursesData.items;
+        } else {
+          this.allCourses = [];
+        }
         
         this.updateChart();
         this.isLoading.set(false);
@@ -112,32 +131,30 @@ export class EnrollmentChart implements OnInit {
   }
 
   private updateChart() {
-    if (!this.rawData) return;
-
     let labels: string[] = [];
     let dataValues: number[] = [];
     let labelText = '';
     let color = '#4f46e5';
 
     if (this.activeTab() === 'SEMESTER') {
-      const topCourses = (this.rawData.topCoursesByEnrollment || []).slice(0, 10);
+      const courses = this.allCourses || [];
 
-      labels = topCourses.length > 0 
-        ? topCourses.map((c: any) => c.courseName || 'كورس غير معروف')
-        : ['لا يوجد بيانات'];
+      labels = courses.length > 0 
+        ? courses.map((c: any) => c.name || this.t('unknown_course'))
+        : [this.t('no_data_available')];
       
-      dataValues = topCourses.length > 0 
-        ? topCourses.map((c: any) => c.enrolledStudents || 0)
+      dataValues = courses.length > 0 
+        ? courses.map((c: any) => c.enrolledStudentsCount || c.enrolledCount || 0)
         : [0];
       
       labelText = this.t('enrolled_students');
       color = '#4f46e5';
     } else {
-      const lowAttendance = (this.rawData.lowestAttendanceCourses || []).slice(0, 10);
+      const lowAttendance = (this.rawData?.lowestAttendanceCourses || []).slice(0, 10);
 
       labels = lowAttendance.length > 0
         ? lowAttendance.map((c: any) => c.courseName || this.t('unknown_course'))
-        : [this.t('no_data')];
+        : [this.t('no_absences')];
       
       dataValues = lowAttendance.length > 0
         ? lowAttendance.map((c: any) => c.attendancePercentage || 0)
@@ -153,13 +170,9 @@ export class EnrollmentChart implements OnInit {
         label: labelText,
         data: dataValues,
         borderColor: color,
-        backgroundColor: color + '22',
-        fill: true,
-        tension: 0.4,
-        pointRadius: 6,
-        pointHoverRadius: 8,
-        pointBackgroundColor: color,
-        borderWidth: 3
+        backgroundColor: color + '80', // Hex + alpha for 50% opacity
+        borderWidth: 1,
+        borderRadius: 4
       }]
     };
   }

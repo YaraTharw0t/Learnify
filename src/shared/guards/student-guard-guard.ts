@@ -16,20 +16,29 @@ export const studentGuardGuard: CanActivateFn = (route, state) => {
     }
 
     const token = localStorage.getItem('usertoken') || sessionStorage.getItem('usertoken');
-    const role = localStorage.getItem('roles') || sessionStorage.getItem('roles');
+    let rolesStr = localStorage.getItem('roles') || sessionStorage.getItem('roles');
+    let role = '';
+    
+    if (rolesStr) {
+      try {
+        const parsed = JSON.parse(rolesStr);
+        role = Array.isArray(parsed) ? parsed[0] : parsed;
+      } catch {
+        role = rolesStr;
+      }
+    }
 
-    if (token && role === 'Student') { // أو غير 'Student' دي للكلمة اللي الباك إند بيبعتها
+    if (token && role === 'Student') { 
       return true;
     } else if (token) {
-      // لو مسجل دخول بس طلع مش طالب (زي دكتور أو أدمن مثلاً دخل بالغلط على رابط الطالب)
+      // لو مسجل دخول بس طلع مش طالب
       if (role === 'SuperAdmin' || role === 'Admin') router.navigate(['/Admin-dashboard']);
       else if (role === 'Doctor') router.navigate(['/Doctor-dashboard']);
-      else router.navigate(['/login']);
+      else router.navigate(['/']); // ارجع للرئيسية لو مش معروف
 
       return false;
     } else {
-      // لو مش مسجل دخول خالص
-      router.navigate(['/login']);
+      router.navigate(['/']);
       return false;
     }
   }

@@ -1,5 +1,7 @@
 import { Component, inject, OnInit, signal, effect, input, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { SelectModule } from 'primeng/select';
 import { AdminDashboardService } from '../../../../../../Services/admin-dashboard.service';
 import { User } from '../../../../../../interfaces/admin-dashboard';
 import { MessageService } from 'primeng/api';
@@ -7,13 +9,24 @@ import { MessageService } from 'primeng/api';
 @Component({
   selector: 'app-user-table',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, FormsModule, SelectModule],
   templateUrl: './user-table.html',
   styleUrl: './user-table.scss',
 })
 export class UserTable implements OnInit {
   private adminService = inject(AdminDashboardService);
   private messageService = inject(MessageService);
+
+  // --- Change Role State ---
+  showRoleModal = signal<boolean>(false);
+  selectedUserForRole = signal<User | null>(null);
+  newRole = signal<string>('');
+  isUpdatingRole = signal<boolean>(false);
+  availableRoles = [
+    { label: 'Student', value: 'Student' },
+    { label: 'Doctor', value: 'Doctor' },
+    { label: 'Admin', value: 'Admin' }
+  ];
 
   // Inputs for filtering
   searchTerm = input<string>('');
@@ -202,8 +215,61 @@ export class UserTable implements OnInit {
     this.selectedStudentReport.set(null);
   }
 
+  printReport() {
+    window.print();
+  }
+
   onPageChange(page: number) {
     this.currentPage.set(page);
     this.fetchUsers();
+  }
+
+  // --- Role Change Methods ---
+  openChangeRoleModal(user: User) {
+    this.selectedUserForRole.set(user);
+    this.newRole.set(user.roles[0]); // Default to current role
+    this.showRoleModal.set(true);
+    this.activeActionMenu.set(null);
+  }
+
+  closeRoleModal() {
+    this.showRoleModal.set(false);
+    this.selectedUserForRole.set(null);
+    this.newRole.set('');
+  }
+
+  confirmRoleChange() {
+    const user = this.selectedUserForRole();
+    const role = this.newRole();
+
+    if (user && role) {
+      this.isUpdatingRole.set(true);
+      this.adminService.changeUserRole(user.userId, role).subscribe({
+        next: () => {
+          // تحديث الداتا محلياً
+          this.allLoadedUsers.update(users => 
+            users.map(u => u.userId === user.userId ? { ...u, roles: [role] } : u)
+          );
+          
+          this.messageService.add({
+            severity: 'success',
+            summary: 'Role Updated',
+            detail: `User ${user.fullName} is now a ${role}`
+          });
+          
+          this.isUpdatingRole.set(false);
+          this.closeRoleModal();
+        },
+        error: (err) => {
+          console.error('Error changing role:', err);
+          this.messageService.add({
+            severity: 'error',
+            summary: 'Update Failed',
+            detail: 'Could not change user role. Make sure you have SuperAdmin permissions.'
+          });
+          this.isUpdatingRole.set(false);
+        }
+      });
+    }
   }
 }

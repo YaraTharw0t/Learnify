@@ -1,1 +1,62 @@
-<p>notifications works!</p>
+<div class="notifications-page">
+    <div class="header-section">
+        <div class="title-area">
+            <h1><i class="bi bi-bell-fill"></i> Notifications Centre</h1>
+            <p>Stay updated with the latest alerts and announcements.</p>
+        </div>
+        <div class="actions-area">
+            <button class="btn-secondary" (click)="markAllAsRead()" *ngIf="notifications().length > 0">
+                <i class="bi bi-check2-all"></i> Mark All as Read
+            </button>
+            <button class="btn-refresh" (click)="fetchNotifications()">
+                <i class="bi bi-arrow-clockwise"></i> Refresh
+            </button>
+        </div>
+    </div>
+
+    <div class="notifications-container">
+        @if (isLoading()) {
+            <div class="loading-state">
+                <div class="spinner"></div>
+                <p>Retrieving your notifications...</p>
+            </div>
+        } @else if (notifications().length > 0) {
+            <div class="notifications-list animate-in">
+                @for (n of notifications(); track n.id) {
+                    <div class="notification-card" [class.unread]="!n.isRead" [class.priority]="n.type === 'urgent'">
+                        <div class="card-icon" [ngClass]="getSeverityClass(n.type)">
+                            <i class="bi" [ngClass]="getIcon(n.type)"></i>
+                        </div>
+                        <div class="card-content">
+                            <div class="card-header">
+                                <h3>{{ n.title }}</h3>
+                                <span class="time">{{ n.createdAt | date:'medium' }}</span>
+                            </div>
+                            <p class="message">{{ n.body || n.message }}</p>
+                            <div class="card-footer">
+                                <div class="badge" [ngClass]="getSeverityClass(n.type || 'system')">{{ n.type || 'Notification' }}</div>
+                                <div class="spacer"></div>
+                                <div class="btn-group">
+                                    <button class="btn-action read" *ngIf="!n.isRead" (click)="markAsRead(n.id)" title="Mark as Read">
+                                        <i class="bi bi-check-lg"></i>
+                                    </button>
+                                    <button class="btn-action delete" (click)="deleteNotification(n.id)" title="Delete">
+                                        <i class="bi bi-trash3"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        } @else {
+            <div class="empty-state animate-in">
+                <div class="empty-icon">
+                    <i class="bi bi-envelope-open"></i>
+                </div>
+                <h2>All caught up!</h2>
+                <p>You have no new notifications at the moment.</p>
+            </div>
+        }
+    </div>
+</div>

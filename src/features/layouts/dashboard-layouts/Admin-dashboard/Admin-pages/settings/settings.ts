@@ -1,17 +1,18 @@
-import { Component, signal, inject, effect } from '@angular/core';
+import { Component, signal, inject, effect, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MessageService } from 'primeng/api';
+import { SelectModule } from 'primeng/select';
 import { AdminDashboardService } from '../../../../../Services/admin-dashboard.service';
 
 @Component({
   selector: 'app-settings',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, SelectModule],
   templateUrl: './settings.html',
   styleUrl: './settings.scss',
 })
-export class Settings {
+export class Settings implements OnInit {
   private messageService = inject(MessageService);
   private adminDashboardService = inject(AdminDashboardService);
 
@@ -33,6 +34,33 @@ export class Settings {
   newEmail = signal('');
   targetUserId = signal('');
   showProfileDetails = signal(false);
+
+  users = signal<any[]>([]);
+  isLoadingUsers = signal(false);
+
+  ngOnInit() {
+    this.loadUsers();
+  }
+
+  loadUsers() {
+    this.isLoadingUsers.set(true);
+    // Fetch all users using the existing service method.
+    // Assuming page 1, pageSize 1000 to get a large enough list.
+    this.adminDashboardService.getAllUsers(1, 1000, undefined, true).subscribe({
+      next: (res: any) => {
+        const data = res.data?.items || res.data || [];
+        this.users.set(data.map((u: any) => ({
+          label: `${u.fullName || u.firstName + ' ' + u.lastName} (${u.roles?.join(', ') || 'User'})`,
+          value: u.id || u.userId
+        })));
+        this.isLoadingUsers.set(false);
+      },
+      error: (err: any) => {
+        console.error('Failed to load users:', err);
+        this.isLoadingUsers.set(false);
+      }
+    });
+  }
 
   toggleDarkMode() {
     this.adminDashboardService.toggleDarkMode();
@@ -63,7 +91,6 @@ export class Settings {
             detail: 'User email has been updated successfully'
           });
           
-          // لو الأدمن غير إيميله هو شخصياً، نحدث البروفايل محلياً
           if (this.targetUserId() === this.adminProfile().userId) {
             this.adminProfile.update(p => ({ ...p, email: this.newEmail() }));
           }
@@ -76,8 +103,46 @@ export class Settings {
           this.messageService.add({
             severity: 'error',
             summary: 'Update Failed',
-            detail: 'Could not update user email. Please verify the User ID.'
+            detail: 'Could not update user email.'
           });
+        }
+      });
+    }
+  }
+
+  // --- Change Role Logic ---
+  roleTargetUserId = signal('');
+  selectedNewRole = signal('');
+  isUpdatingRole = signal(false);
+  availableRoles = [
+    { label: 'Student', value: 'Student' },
+    { label: 'Doctor', value: 'Doctor' },
+    { label: 'Admin', value: 'Admin' }
+  ];
+
+  updateUserRole() {
+    if (this.roleTargetUserId() && this.selectedNewRole()) {
+      this.isUpdatingRole.set(true);
+      this.adminDashboardService.changeUserRole(this.roleTargetUserId(), this.selectedNewRole()).subscribe({
+        next: () => {
+          this.messageService.add({
+            severity: 'success',
+            summary: 'Role Updated',
+            detail: 'User role has been updated successfully'
+          });
+          this.roleTargetUserId.set('');
+          this.selectedNewRole.set('');
+          this.isUpdatingRole.set(false);
+          this.loadUsers(); // Refresh list to show new roles
+        },
+        error: (err) => {
+          console.error('Error updating role:', err);
+          this.messageService.add({
+            severity: 'error',
+            summary: 'Update Failed',
+            detail: 'Only SuperAdmins can change user roles.'
+          });
+          this.isUpdatingRole.set(false);
         }
       });
     }

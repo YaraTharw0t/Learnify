@@ -1,8 +1,8 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable, map } from 'rxjs';
-import { AcademicEndpoints } from '../enums/academic-endpoints';
-import { ACADEMIC_URL } from '../../Tokens/API-Token';
+import { AcademicEndpoints, ExamEndpoints, GradeEndpoints } from '../enums/academic-endpoints';
+import { ACADEMIC_URL, AUTH_URL, EXAM_URL, GRADE_URL, ATTENDANCE_URL, PROGRESS_URL } from '../../Tokens/API-Token';
 import { BaseResponse, Course } from '../interfaces/course';
 import { Lecture } from '../interfaces/lecture';
 
@@ -10,79 +10,202 @@ import { Lecture } from '../interfaces/lecture';
   providedIn: 'root'
 })
 export class CourseService {
-
   private http = inject(HttpClient);
   private baseUrl = inject(ACADEMIC_URL);
+  private authUrl = inject(AUTH_URL);
+  private examUrl = inject(EXAM_URL);
+  private gradeUrl = inject(GRADE_URL);
+  private attendanceUrl = inject(ATTENDANCE_URL);
+  private progressUrl = inject(PROGRESS_URL);
 
   /**
-   * هات كل الكورسات من الـ API.
-   * بنستنى الرد يكون ملفوف في BaseResponse.
+   * هات بيانات الدكتور بالـ ID بتاعه من خدمة الـ Auth
    */
+  getDoctorDetails(doctorId: string): Observable<any> {
+    let params = new HttpParams()
+      .set('search', doctorId)
+      .set('page', '1')
+      .set('pageSize', '1')
+      .set('skipLoader', 'true');
+
+    return this.http.get<any>(`${this.authUrl}/api/v1/auth/admin/users`, { params }).pipe(
+      map(res => {
+        const data = res?.data || res;
+        const users = data?.items || data || [];
+        return Array.isArray(users) ? users[0] : (users.items ? users.items[0] : users);
+      })
+    );
+  }
+
+  /**
+   * بناء الرابط الكامل للصورة
+   */
+  getFullImageUrl(path: string | undefined): string {
+    if (!path) return '';
+    if (path.startsWith('http')) return path;
+    
+    // بنشيل أي علامة / في البداية عشان إحنا هنضيفها
+    let cleanPath = path.startsWith('/') ? path.substring(1) : path;
+    
+    // لو المسار أصلاً بيبدأ بـ Uploads، مش بنضيفها تاني
+    if (cleanPath.toLowerCase().startsWith('uploads/')) {
+      return `${this.baseUrl}/${cleanPath}`;
+    }
+    
+    return `${this.baseUrl}/Uploads/${cleanPath}`;
+  }
+
+  handleImageError(event: any) {
+    event.target.src = 'https://placehold.co/600x400/7c4dff/ffffff?text=Learnify+Course';
+  }
+
   getAllCourses(): Observable<Course[]> {
-    return this.http.get<BaseResponse<Course[]>>(`${this.baseUrl}${AcademicEndpoints.COURSES}`).pipe(
-      map(res => res.data || [])
+    return this.http.get<any>(`${this.baseUrl}${AcademicEndpoints.COURSES}`).pipe(
+      map(res => res?.data || res?.items || res || [])
     );
   }
 
-  /**
-   * هات كورس واحد بس بالـ ID بتاعه.
-   */
   getCourseById(id: string): Observable<Course> {
-    return this.http.get<BaseResponse<Course>>(`${this.baseUrl}${AcademicEndpoints.COURSES}/${id}`).pipe(
-      map(res => res.data)
+    return this.http.get<any>(`${this.baseUrl}${AcademicEndpoints.COURSES}/${id}`).pipe(
+      map(res => res?.data || res)
     );
   }
 
-  /**
-   * هات كل المحاضرات لكورس معين.
-   */
+  getCourseInstructor(courseId: string): Observable<any> {
+    const url = `${this.baseUrl}/api/v1/academic/courses/${courseId}/instructor`;
+    return this.http.get<any>(url).pipe(
+      map(res => res?.data || res)
+    );
+  }
+
   getLecturesByCourseId(courseId: string): Observable<Lecture[]> {
     const url = `${this.baseUrl}${AcademicEndpoints.LECTURES.replace('{courseId}', courseId)}`;
-    return this.http.get<BaseResponse<Lecture[]>>(url).pipe(
-      map(res => res.data || [])
+    return this.http.get<any>(url).pipe(
+      map(res => {
+        const data = res?.data || res?.items || res;
+        return Array.isArray(data) ? data : (data?.items || []);
+      })
     );
   }
 
-  /**
-   * هات تفاصيل محاضرة معينة.
-   */
   getLectureDetails(courseId: string, lectureId: string): Observable<Lecture> {
     const url = `${this.baseUrl}${AcademicEndpoints.LECTURE_DETAILS
       .replace('{courseId}', courseId)
       .replace('{lectureId}', lectureId)}`;
-    return this.http.get<BaseResponse<Lecture>>(url).pipe(
-      map(res => res.data)
+    return this.http.get<any>(url).pipe(
+      map(res => res?.data || res)
     );
   }
 
-  /**
-   * هات اللينك أو الداتا بتاعة فيديو المحاضرة.
-   */
+  // --- Lecture Materials ---
+
   getLectureVideo(lectureId: string): Observable<any> {
     const url = `${this.baseUrl}${AcademicEndpoints.LECTURE_VIDEO.replace('{lectureId}', lectureId)}`;
-    return this.http.get<BaseResponse<any>>(url).pipe(
-      map(res => res.data)
-    );
+    return this.http.get<any>(url).pipe(map(res => res?.data || res));
   }
 
-  /**
-   * هات اللينك أو الداتا بتاعة الـ PDF بتاع المحاضرة.
-   */
   getLecturePdf(lectureId: string): Observable<any> {
     const url = `${this.baseUrl}${AcademicEndpoints.LECTURE_PDF.replace('{lectureId}', lectureId)}`;
-    return this.http.get<BaseResponse<any>>(url).pipe(
-      map(res => res.data)
-    );
+    return this.http.get<any>(url).pipe(map(res => res?.data || res));
   }
 
-  /**
-   * علّم على فيديو المحاضرة إنه اتشاف.
-   */
   markAsViewed(lectureId: string): Observable<any> {
     const url = `${this.baseUrl}${AcademicEndpoints.LECTURE_VIEWED.replace('{lectureId}', lectureId)}`;
-    return this.http.put<BaseResponse<any>>(url, {}).pipe(
-      map(res => res.data)
-    );
+    return this.http.put<any>(url, {}).pipe(map(res => res?.data || res));
   }
 
+  markPdfAsViewed(lectureId: string): Observable<any> {
+    const url = `${this.progressUrl}${AcademicEndpoints.MARK_PDF_VIEWED.replace('{lectureId}', lectureId)}`;
+    return this.http.put<any>(url, {}).pipe(map(res => res?.data || res));
+  }
+
+  getCourseProgress(courseId: string): Observable<any> {
+    const url = `${this.progressUrl}${AcademicEndpoints.COURSE_PROGRESS.replace('{courseId}', courseId)}`;
+    return this.http.get<any>(url).pipe(map(res => res?.data || res));
+  }
+
+  getLectureProgress(lectureId: string): Observable<any> {
+    const url = `${this.progressUrl}${AcademicEndpoints.LECTURE_PROGRESS.replace('{lectureId}', lectureId)}`;
+    return this.http.get<any>(url).pipe(map(res => res?.data || res));
+  }
+
+  // --- Assignments ---
+
+  getLectureAssignment(lectureId: string): Observable<any> {
+    const url = `${this.baseUrl}${AcademicEndpoints.LECTURE_ASSIGNMENT.replace('{lectureId}', lectureId)}`;
+    return this.http.get<any>(url).pipe(map(res => res?.data || res));
+  }
+
+  submitAssignmentFile(lectureId: string, file: File): Observable<any> {
+    const url = `${this.baseUrl}${AcademicEndpoints.ASSIGNMENT_SUBMIT.replace('{lectureId}', lectureId)}`;
+    const formData = new FormData();
+    formData.append('file', file);
+    return this.http.post<any>(url, formData).pipe(map(res => res?.data || res));
+  }
+
+  submitAssignmentUrl(lectureId: string, projectUrl: string): Observable<any> {
+    const url = `${this.baseUrl}${AcademicEndpoints.ASSIGNMENT_SUBMIT_URL.replace('{lectureId}', lectureId)}`;
+    return this.http.post<any>(url, { url: projectUrl }).pipe(map(res => res?.data || res));
+  }
+
+  getAssignmentStatus(lectureId: string): Observable<any> {
+    const url = `${this.baseUrl}${AcademicEndpoints.ASSIGNMENT_STATUS.replace('{lectureId}', lectureId)}`;
+    return this.http.get<any>(url).pipe(map(res => res?.data || res));
+  }
+
+  downloadFile(fileUrl: string): Observable<Blob> {
+    // بنستخدم HttpClient عشان نبعت الـ Header (الـ Interceptor هيضيفه لوحده)
+    return this.http.get(fileUrl, { responseType: 'blob' });
+  }
+
+  // --- Attendance ---
+
+  getLectureAttendanceStatus(lectureId: string): Observable<any> {
+    const url = `${this.attendanceUrl}${AcademicEndpoints.LECTURE_ATTENDANCE_STATUS.replace('{lectureId}', lectureId)}`;
+    return this.http.get<any>(url).pipe(map(res => res?.data || res));
+  }
+
+  registerAttendance(lectureId: string, code: string): Observable<any> {
+    const url = `${this.attendanceUrl}${AcademicEndpoints.LECTURE_ATTENDANCE_REGISTER.replace('{lectureId}', lectureId)}`;
+    return this.http.post<any>(url, { code }).pipe(map(res => res?.data || res));
+  }
+
+  getCourseAttendancePercentage(courseId: string): Observable<any> {
+    const url = `${this.attendanceUrl}${AcademicEndpoints.COURSE_ATTENDANCE_PERCENT.replace('{courseId}', courseId)}`;
+    return this.http.get<any>(url).pipe(map(res => res?.data || res));
+  }
+
+  // --- Quizzes (Exam Service) ---
+
+  getLectureQuiz(lectureId: string): Observable<any> {
+    const url = `${this.examUrl}${ExamEndpoints.LECTURE_QUIZ.replace('{lectureId}', lectureId)}`;
+    return this.http.get<any>(url).pipe(map(res => res?.data || res));
+  }
+
+  getQuizStatus(lectureId: string): Observable<any> {
+    const url = `${this.examUrl}${ExamEndpoints.QUIZ_STATUS.replace('{lectureId}', lectureId)}`;
+    return this.http.get<any>(url).pipe(map(res => res?.data || res));
+  }
+
+  submitQuiz(lectureId: string, payload: any): Observable<any> {
+    const url = `${this.examUrl}${ExamEndpoints.QUIZ_SUBMIT.replace('{lectureId}', lectureId)}`;
+    return this.http.post<any>(url, payload).pipe(map(res => res?.data || res));
+  }
+
+  getQuizResult(lectureId: string): Observable<any> {
+    const url = `${this.examUrl}${ExamEndpoints.QUIZ_RESULT.replace('{lectureId}', lectureId)}`;
+    return this.http.get<any>(url).pipe(map(res => res?.data || res));
+  }
+
+  getQuizReview(lectureId: string): Observable<any> {
+    const url = `${this.examUrl}${ExamEndpoints.QUIZ_REVIEW.replace('{lectureId}', lectureId)}`;
+    return this.http.get<any>(url).pipe(map(res => res?.data || res));
+  }
+
+  // --- Grades (Grade Service) ---
+
+  getMidtermGrade(courseId: string): Observable<any> {
+    const url = `${this.gradeUrl}${GradeEndpoints.COURSE_MIDTERM.replace('{courseId}', courseId)}`;
+    return this.http.get<any>(url).pipe(map(res => res?.data || res));
+  }
 }

@@ -3,6 +3,7 @@ export class AdminEndpoints {
     static CREATE_STUDENT = `/api/v1/auth/admin/students`;
     static CREATE_DOCTOR = `/api/v1/auth/admin/doctors`;
     static CREATE_ADMIN = `/api/v1/auth/admin/create`;
+    static CHANGE_ROLE = `/api/v1/auth/admin/change-role`;
     static CREATE_COURSE = `/api/v1/academic/admin/courses`;
     static COURSES = `/api/v1/academic/admin/courses`;
     static DEPARTMENTS = `/api/v1/academic/admin/departments`;

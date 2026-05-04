@@ -22,7 +22,7 @@ export class WelcomeBanner implements OnInit {
     if (isPlatformBrowser(this.platformId)) {
       setTimeout(() => {
         this.state.set('default');
-      }, 2000);
+      }, 100);
     }
   }
 

@@ -1,0 +1,101 @@
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+
+    .stat-card {
+        background: var(--surface-card, #ffffff);
+        border-radius: 1.25rem;
+        padding: 1.5rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+        border: 1px solid rgba(226, 232, 240, 0.5);
+
+        &:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        &.pending {
+            border-left: 4px solid #ef4444;
+        }
+
+        .stat-info {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+
+            .label {
+                font-size: 0.875rem;
+                font-weight: 600;
+                color: #64748b;
+                text-transform: uppercase;
+                letter-spacing: 0.025em;
+            }
+
+            .value {
+                font-size: 1.875rem;
+                font-weight: 700;
+                color: #1e293b;
+
+                &.danger {
+                    color: #ef4444;
+                }
+            }
+
+            .progress-mini {
+                width: 100px;
+                height: 6px;
+                background: #e2e8f0;
+                border-radius: 3px;
+                overflow: hidden;
+                margin-top: 4px;
+
+                .progress-bar {
+                    height: 100%;
+                    background: #3b82f6;
+                    border-radius: 3px;
+                }
+            }
+        }
+
+        .stat-icon {
+            width: 3.5rem;
+            height: 3.5rem;
+            border-radius: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+
+            &.courses { background: #eff6ff; color: #3b82f6; }
+            &.students { background: #f0fdf4; color: #22c55e; }
+            &.attendance { background: #fffbeb; color: #f59e0b; }
+            &.essays { background: #fef2f2; color: #ef4444; }
+        }
+    }
+}
+
+:host-context(.dark-mode) {
+    .stat-card {
+        background: #1e293b;
+        border-color: rgba(51, 65, 85, 0.5);
+
+        .stat-info {
+            .label { color: #94a3b8; }
+            .value { color: #f1f5f9; }
+            .progress-mini { background: #334155; }
+        }
+
+        .stat-icon {
+            &.courses { background: rgba(59, 130, 246, 0.1); }
+            &.students { background: rgba(34, 197, 94, 0.1); }
+            &.attendance { background: rgba(245, 158, 11, 0.1); }
+            &.essays { background: rgba(239, 68, 68, 0.1); }
+        }
+    }
+}

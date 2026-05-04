@@ -7,6 +7,7 @@ export interface Course {
     price?: number;
     thumbnail?: string;
     image?: string; // Matching Apidog 'image'
+    coverImageUrl?: string; // Matching actual API response
     category?: string;
     rating?: number;
     progress?: number;

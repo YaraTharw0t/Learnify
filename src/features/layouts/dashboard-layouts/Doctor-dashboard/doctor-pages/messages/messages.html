@@ -1,1 +1,161 @@
-<p>messages works!</p>
+<div class="messaging-page">
+    <div class="messaging-container">
+        <!-- Sidebar: Conversations List -->
+        <aside class="conversations-sidebar">
+            <div class="sidebar-header">
+                <div class="header-top">
+                    <h2>{{ t('messages') }}</h2>
+                    <button class="btn-new-chat" (click)="openNewChat()" [title]="t('new_chat') || 'New Conversation'">
+                        <i class="bi bi-plus-lg"></i>
+                    </button>
+                </div>
+                <div class="search-bar">
+                    <i class="bi bi-search"></i>
+                    <input type="text" [placeholder]="t('search_conv') || 'Search conversations...'">
+                </div>
+            </div>
+
+            <div class="conversations-list">
+                @if (isLoadingConversations()) {
+                    <div class="loading-sidebar">
+                        <div class="shimmer-item" *ngFor="let i of [1,2,3,4]"></div>
+                    </div>
+                } @else if (conversations().length > 0) {
+                    @for (conv of conversations(); track conv.id) {
+                        <div class="conversation-item" 
+                             [class.active]="selectedConversation()?.id === conv.id"
+                             (click)="selectConversation(conv)">
+                            <div class="avatar">
+                                <img [src]="conv.otherParticipant?.avatar || 'https://ui-avatars.com/api/?name=' + (conv.otherParticipant?.name || 'U') + '&background=6366f1&color=fff'" alt="Avatar">
+                                <span class="status-dot" [class.online]="conv.otherParticipant?.isOnline"></span>
+                            </div>
+                            <div class="conv-info">
+                                <div class="conv-header">
+                                    <span class="name">{{ conv.otherParticipant?.name || 'User' }}</span>
+                                    <span class="time">{{ conv.lastMessage?.createdAt | date:'shortTime' }}</span>
+                                </div>
+                                <p class="last-msg">{{ conv.lastMessage?.content || 'No messages yet' }}</p>
+                            </div>
+                            <span class="unread-badge" *ngIf="conv.unreadCount > 0">{{ conv.unreadCount }}</span>
+                        </div>
+                    }
+                } @else {
+                    <div class="empty-conversations">
+                        <i class="bi bi-chat-left-dots"></i>
+                        <p>{{ t('no_conv_found') || 'No conversations found' }}</p>
+                    </div>
+                }
+            </div>
+        </aside>
+
+        <!-- Main Chat Area -->
+        <main class="chat-area">
+            @if (selectedConversation()) {
+                <header class="chat-header">
+                    <div class="user-info">
+                        <div class="avatar small">
+                            <img [src]="selectedConversation().otherParticipant?.avatar || 'https://ui-avatars.com/api/?name=' + (selectedConversation().otherParticipant?.name || 'U') + '&background=6366f1&color=fff'" alt="Avatar">
+                        </div>
+                        <div>
+                            <h3>{{ selectedConversation().otherParticipant?.name }}</h3>
+                            <span class="status-text">{{ selectedConversation().otherParticipant?.isOnline ? 'Online' : 'Offline' }}</span>
+                        </div>
+                    </div>
+                    <div class="header-actions">
+                        <button class="btn-icon"><i class="bi bi-telephone"></i></button>
+                        <button class="btn-icon"><i class="bi bi-three-dots-vertical"></i></button>
+                    </div>
+                </header>
+
+                <div class="messages-viewport" #scrollContainer>
+                    @if (isLoadingMessages()) {
+                        <div class="chat-placeholder">
+                             <div class="spinner"></div>
+                        </div>
+                    } @else {
+                        <div class="messages-list">
+                            @for (msg of activeMessages(); track msg.id) {
+                                <div class="message-row" [class.sent]="msg.isMe" [class.received]="!msg.isMe">
+                                    <div class="message-bubble">
+                                        <p>{{ msg.content }}</p>
+                                        <span class="msg-time">{{ msg.createdAt | date:'shortTime' }}</span>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+
+                <footer class="chat-footer">
+                    <div class="input-wrapper">
+                        <button class="btn-icon" (click)="fileInput.click()">
+                            <i class="bi bi-paperclip"></i>
+                            <input type="file" #fileInput hidden (change)="onFileSelected($event)">
+                        </button>
+                        <input type="text" 
+                               [(ngModel)]="newMessageContent" 
+                               [placeholder]="t('type_msg') || 'Type your message...'" 
+                               (keyup.enter)="sendMessage()">
+                        <button class="btn-send" (click)="sendMessage()" [disabled]="!newMessageContent.trim() || isSending()">
+                            <i class="bi bi-send-fill" *ngIf="!isSending()"></i>
+                            <span class="spinner-small" *ngIf="isSending()"></span>
+                        </button>
+                    </div>
+                </footer>
+            } @else {
+                <div class="chat-placeholder">
+                    <div class="placeholder-content">
+                        <div class="icon-circle">
+                            <i class="bi bi-chat-quote-fill"></i>
+                        </div>
+                        <h2>{{ t('messages') }}</h2>
+                        <p>{{ t('select_conv_desc') || 'Select a conversation from the sidebar to start messaging.' }}</p>
+                    </div>
+                </div>
+            }
+        </main>
+    </div>
+
+    <!-- New Chat Modal -->
+    <div class="modal-overlay" *ngIf="showNewChatModal()" (click)="showNewChatModal.set(false)">
+        <div class="modal-content animate-in" (click)="$event.stopPropagation()">
+            <div class="modal-header">
+                <h3><i class="bi bi-people-fill"></i> {{ t('new_chat_title') || 'Start New Conversation' }}</h3>
+                <button class="close-btn" (click)="showNewChatModal.set(false)"><i class="bi bi-x-lg"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="search-box">
+                    <i class="bi bi-search"></i>
+                    <input type="text" [ngModel]="searchStudentQuery()" (ngModelChange)="searchStudentQuery.set($event)" [placeholder]="t('search_students') || 'Search students...'">
+                </div>
+                
+                <div class="students-list">
+                    @if (isLoadingStudents()) {
+                        <div class="modal-loading">
+                            <span class="spinner"></span>
+                            <p>{{ t('loading_students') || 'Loading students...' }}</p>
+                        </div>
+                    } @else if (filteredStudents.length > 0) {
+                        @for (student of filteredStudents; track student.id) {
+                            <div class="student-item" (click)="startNewChat(student)">
+                                <div class="avatar small">
+                                    <div class="placeholder-avatar">{{ student.fullName?.charAt(0) }}</div>
+                                </div>
+                                <div class="student-info">
+                                    <span class="name">{{ student.fullName }}</span>
+                                    <span class="id">ID: {{ student.id?.substring(0, 8) }}</span>
+                                </div>
+                                <i class="bi bi-chevron-right"></i>
+                            </div>
+                        }
+                    } @else {
+                        <div class="empty-results">
+                            <i class="bi bi-search"></i>
+                            <p>{{ t('no_students_found') || 'No students found' }}</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

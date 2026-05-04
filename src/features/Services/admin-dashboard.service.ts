@@ -101,6 +101,14 @@ export class AdminDashboardService {
       'semester': 'Semester',
       'attendance_percentage': 'Attendance Percentage (%)',
       'unknown_course': 'Unknown Course',
+      'enrollments_tab': 'Enrollments',
+      'attendance_tab': 'Attendance',
+      'course_enrollments': 'Course Enrollments',
+      'attendance_tracking': 'Attendance Tracking',
+      'enrollments_tab_desc': 'Track the number of students enrolled in each course.',
+      'attendance_tab_desc': 'Monitor courses with the lowest student attendance rates.',
+      'no_absences': 'No Absences Recorded',
+      'no_data_available': 'No Data Available',
       'recent_users': 'Recently Added Users',
       'manage_access': 'Manage latest system access and account status',
       'refresh_list': 'Refresh List',
@@ -220,6 +228,14 @@ export class AdminDashboardService {
       'semester': 'فصلي',
       'attendance_percentage': 'نسبة الحضور (%)',
       'unknown_course': 'كورس غير معروف',
+      'enrollments_tab': 'التسجيل',
+      'attendance_tab': 'الغياب',
+      'course_enrollments': 'التسجيل في الكورسات',
+      'attendance_tracking': 'متابعة الغياب',
+      'enrollments_tab_desc': 'تابع عدد الطلبة المسجلين في كل كورس من كورسات الجامعة.',
+      'attendance_tab_desc': 'راقب الكورسات اللي بتعاني من أعلى نسب غياب للطلبة.',
+      'no_absences': 'لا يوجد كورسات بها غياب',
+      'no_data_available': 'لا يوجد بيانات',
       'recent_users': 'أحدث المستخدمين المضافين',
       'manage_access': 'إدارة الوصول إلى النظام وحالة الحساب',
       'refresh_list': 'تحديث القائمة',
@@ -323,8 +339,21 @@ export class AdminDashboardService {
   }
 
   /**
+   * معالجة صور المحاضرات لضمان ظهورها
+   */
+  getLectureImageUrl(url: string | undefined): string {
+    if (!url) return 'https://placehold.co/600x400/4f46e5/ffffff?text=Lecture';
+    
+    if (url.startsWith('http://academic.learnefy.tech')) {
+      url = url.replace('http://', 'https://');
+    }
+
+    if (url.startsWith('http')) return url;
+    return `${this.academicUrl}/api/v1/academic/uploads/${url}`;
+  }
+
+  /**
    * هات كل اليوزرات من الـ API.
-   * بنستنى الرد يكون ملفوف في BaseResponse.
    */
   getAllUsers(page: number, pageSize: number, search?: string, skipLoader: boolean = false): Observable<UsersResponse> {
     let params = new HttpParams()
@@ -364,6 +393,7 @@ export class AdminDashboardService {
     const params = new HttpParams().set('enable', enable.toString());
     return this.http.put(`${this.baseUrl}${AdminEndpoints.TOGGLE_STATUS}/${userId}/toggle-status`, {}, { params });
   }
+
   /**
    * إضافة طالب جديد للنظام.
    */
@@ -386,12 +416,23 @@ export class AdminDashboardService {
   }
 
   /**
+   * تغيير صلاحية المستخدم (SuperAdmin فقط).
+   */
+  changeUserRole(userId: string, newRole: string): Observable<GenericApiResponse> {
+    const payload = { userId, newRole };
+    return this.http.put<GenericApiResponse>(`${this.baseUrl}${AdminEndpoints.CHANGE_ROLE}`, payload);
+  }
+
+  /**
    * إرسال تنبيه لمستخدم معين.
    */
   sendNotification(payload: SendNotificationPayload): Observable<GenericApiResponse> {
     return this.http.post<GenericApiResponse>(`${this.notificationUrl}${AdminEndpoints.SEND_NOTIFICATION}`, payload);
   }
 
+  /**
+   * حذف مستخدم من النظام.
+   */
   deleteUser(userId: string): Observable<GenericApiResponse> {
     return this.http.delete<GenericApiResponse>(`${this.baseUrl}${AdminEndpoints.DELETE_USER}/${userId}`);
   }
@@ -418,7 +459,6 @@ export class AdminDashboardService {
 
     return this.http.get<any>(`${this.notificationUrl}${AdminEndpoints.NOTIFICATIONS}`, { params }).pipe(
       map(res => {
-        // تحديث العداد العالمي بناءً على التنبيهات غير المقروءة في الصفحة الأولى
         if (page === 1) {
           const unread = res.data?.items?.filter((n: any) => !n.isRead).length || 0;
           this.unreadCount.set(unread);
@@ -463,14 +503,14 @@ export class AdminDashboardService {
    * هات تقرير مفصل عن طالب معين.
    */
   getStudentReport(studentId: string): Observable<any> {
-    return this.http.get<any>(`${this.reportingUrl}${AdminEndpoints.STUDENT_REPORT}/${studentId}`);
+    return this.http.get<any>(`${this.reportingUrl}${AdminEndpoints.STUDENT_REPORT}/${studentId}?skipLoader=true`);
   }
 
   /**
    * هات إحصائيات مفصلة عن كورس معين.
    */
   getCourseStats(courseId: string): Observable<any> {
-    return this.http.get<any>(`${this.reportingUrl}${AdminEndpoints.COURSE_STATS}/${courseId}/stats`);
+    return this.http.get<any>(`${this.reportingUrl}${AdminEndpoints.COURSE_STATS}/${courseId}/stats?skipLoader=true`);
   }
 
   /**

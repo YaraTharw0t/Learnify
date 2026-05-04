@@ -11,11 +11,13 @@ import { MessageService } from 'primeng/api';
 import { ACADEMIC_URL } from '../../../../../../Tokens/API-Token';
 import { ManageLecturesModal } from './manage-lectures-modal/manage-lectures-modal';
 import { ManageScheduleModal } from './manage-schedule-modal/manage-schedule-modal';
+import { CourseStatsModal } from './course-stats-modal/course-stats-modal'; // Course stats component
+
 
 @Component({
   selector: 'app-departments',
   standalone: true,
-  imports: [CreateCourseModal, CreateDepartmentModal, EnrollStudentModal, ManageLecturesModal, ManageScheduleModal, CommonModule],
+  imports: [CreateCourseModal, CreateDepartmentModal, EnrollStudentModal, ManageLecturesModal, ManageScheduleModal, CourseStatsModal, CommonModule],
   templateUrl: './departments.html',
   styleUrl: './departments.scss',
 })
@@ -52,15 +54,18 @@ export class Departments implements OnInit {
                 const detailData = detailRes.data || detailRes;
                 return {
                   ...dept,
-                  studentCount: detailData.studentCount ?? detailData.enrolledStudents ?? 0,
+                  studentsCount: detailData.studentsCount ?? detailData.studentCount ?? detailData.enrolledStudents ?? 0,
                   courseCount: detailData.courseCount ?? detailData.courses?.length ?? 0
                 };
               }),
-              catchError(() => of({ ...dept, studentCount: 0, courseCount: 0 }))
+              catchError(() => of({ ...dept, studentsCount: 0, courseCount: 0 }))
             )
           );
 
-          return forkJoin(detailRequests);
+          // Return forkJoin but emit original depts immediately so UI doesn't block
+          return forkJoin(detailRequests).pipe(
+            startWith(depts)
+          );
         }),
         tap(() => {
           this.isLoading.set(false);
@@ -95,13 +100,49 @@ export class Departments implements OnInit {
   // Manage Schedule Modal
   isManageScheduleModalOpen = signal(false);
   selectedDeptForSchedule = signal<any>(null);
+
+  // Course Stats Modal
+  isCourseStatsModalOpen = signal(false);
+  selectedCourseForStats = signal<any>(null);
   
+  // Doctor lookup map
+  doctorsMap = new Map<string, string>();
+  
+  // Student count per department map
+  studentCountMap = new Map<string, number>();
+
   ngOnInit(): void {
     // Initial fetch is triggered automatically by toSignal's startWith
+    this.fetchAllUsersList();
   }
 
   t(key: string): string {
     return this.adminService.translate(key);
+  }
+
+  fetchAllUsersList() {
+    this.adminService.getAllUsers(1, 1000, undefined, true).subscribe({
+      next: (res) => {
+        const users = res.data?.items || [];
+        
+        // 1. Map doctors for courses
+        const doctors = users.filter((u: any) => u.roles?.includes('Doctor') || u.roles?.includes('doctor'));
+        doctors.forEach((doc: any) => {
+          const fullName = doc.fullName || `${doc.firstName} ${doc.lastName}`;
+          this.doctorsMap.set(doc.id || doc.userId, fullName);
+        });
+
+        // 2. Count students per department
+        const students = users.filter((u: any) => u.roles?.includes('Student') || u.roles?.includes('student'));
+        students.forEach((student: any) => {
+          if (student.departmentId) {
+            const currentCount = this.studentCountMap.get(student.departmentId) || 0;
+            this.studentCountMap.set(student.departmentId, currentCount + 1);
+          }
+        });
+      },
+      error: (err) => console.error('Failed to fetch users list for mapping', err)
+    });
   }
 
   fetchDepartments() {
@@ -169,6 +210,11 @@ export class Departments implements OnInit {
     this.isEnrollModalOpen.set(true);
   }
 
+  openCourseStats(course: any) {
+    this.selectedCourseForStats.set(course);
+    this.isCourseStatsModalOpen.set(true);
+  }
+
   onEnrollSuccess() {
     this.fetchDepartmentDetails(this.selectedDepartmentId()!);
   }
@@ -220,6 +266,24 @@ export class Departments implements OnInit {
     if (course.doctor) {
         return course.doctor.fullName || (course.doctor.firstName + ' ' + course.doctor.lastName);
     }
-    return course.instructorName || course.doctorName || 'N/A';
+    if (course.instructorName || course.doctorName) {
+        return course.instructorName || course.doctorName;
+    }
+    
+    // Fallback: look up by doctorId
+    const docId = course.doctorId || course.instructorId;
+    if (docId && this.doctorsMap.has(docId)) {
+        return this.doctorsMap.get(docId)!;
+    }
+    
+    return 'N/A';
+  }
+
+  getStudentCount(dept: any): number {
+    // If backend provided it directly (studentsCount from Swagger)
+    if (dept.studentsCount !== undefined) return dept.studentsCount;
+    if (dept.studentCount !== undefined) return dept.studentCount;
+    // Otherwise fallback to our local frontend calculation
+    return this.studentCountMap.get(dept.id) || 0;
   }
 }

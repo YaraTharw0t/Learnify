@@ -1,1 +1,21 @@
-<app-welcome-banner></app-welcome-banner>
+<div class="dashboard-container">
+    <app-welcome-banner [stats]="dashboardStats()"></app-welcome-banner>
+    
+    <div class="dashboard-content">
+        <!-- Stats Section -->
+        <app-stats-card [stats]="dashboardStats()"></app-stats-card>
+
+        <div class="dashboard-grid">
+            <!-- Left Column: Active Curriculum -->
+            <div class="left-col">
+                <app-active-curriculum [courses]="dashboardStats()?.courses || []"></app-active-curriculum>
+            </div>
+
+            <!-- Right Column: Grading & Messages -->
+            <div class="right-col">
+                <app-grading-queue [pendingCount]="dashboardStats()?.pendingEssaysToGrade || 0"></app-grading-queue>
+                <app-recent-messages></app-recent-messages>
+            </div>
+        </div>
+    </div>
+</div>

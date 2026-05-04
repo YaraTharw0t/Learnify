@@ -1,0 +1,37 @@
+<div class="form-design d-flex justify-content-between">
+  <div class="form-box login-update mx-auto my-auto w-40 p-4">
+    <form class="w-100 mx-auto">
+      <div class="mb-3 format animation">
+        <input type="text" class="form-control" id="exampleInputid" placeholder=" " />
+        <label for="exampleInputid" class="form-label">university id </label>
+      </div>
+      <div class="mb-3 password-field format animation">
+        <input
+          [type]="showpass ? 'text' : 'password'"
+          class="form-control"
+          id="exampleInputPassword1"
+          placeholder=" "
+        />
+        <i
+          class="fa-solid toggle-pass"
+          [ngClass]="showpass ? 'fa-eye' : 'fa-eye-slash'"
+          (click)="showpass = !showpass"
+        >
+        </i>
+        <label for="exampleInputPassword1" class="form-label">Password </label>
+      </div>
+      <a class="d-flex justify-content-end animation" routerLink="/forgetpass">forget password?</a>
+
+      <button type="submit" class="btn btn-primary w-100 my-4 animation">sign in</button>
+      <div class="d-flex justify-content-between animation">
+        <p>don't you have an account?</p>
+        <a routerLink="/register">sign up</a>
+      </div>
+    </form>
+  </div>
+
+  <div class="text-format login-update w-80 text-white">
+    <h2 class="animation">welcome back</h2>
+    <p class="animation">login and start your learning journey now!</p>
+  </div>
+</div>

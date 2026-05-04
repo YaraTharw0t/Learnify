@@ -4,10 +4,14 @@
  */
 export interface Lecture {
     id: string;
-    title: string;
+    title?: string;
+    name?: string; // Fallback for APIs that use 'name'
+    thumbnail?: string; 
+    thumbnailUrl?: string;
+    imageUrl?: string;
+    image?: string;
     courseId: string;
     courseName?: string;
-    image?: string;
     lectureNumber?: number;
     description?: string; // Fallback
     attendance?: {
@@ -21,12 +25,14 @@ export interface Lecture {
     video?: {
         url: string;
         isWatched: boolean;
-        duration: number;
+        duration?: number;
     };
     assignment?: {
         id: string;
         title: string;
         isSubmitted: boolean;
+        url?: string;
+        fileUrl?: string;
     };
     quiz?: {
         id: string;

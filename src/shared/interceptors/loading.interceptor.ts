@@ -18,19 +18,13 @@ export const loadingInterceptor: HttpInterceptorFn = (req: HttpRequest<unknown>,
         req.url.includes('/refresh') ||
         req.urlWithParams.includes('skipLoader=true');
 
-    // 1. نشغل اللودر قبل حتى ما نبعت الـ request
-    if (!skipGlobalLoader) {
-        // بنستعمل هنا الـ full-screen عشان دي طلبات الـ API العامة زي ما اليوزر طلب
-        loadingService.show('full-screen');
-    }
-
+    // 1. ملاحظة: شلنا اللودر من هنا عشان ميبقاش مزعج في كل نداء API
+    // اللودر الكبير دلوقتى شغال بس مع الـ Router وقت التنقل بين الصفحات الأساسية
+    
     // 2. نبعت الـ request للباك إند
     return next(req).pipe(
-        // 3. الـ finalize ده جزء في RxJS بيشتغل ديما لما الـ request يخلص بالنجاح أو حتى لو فشل. إحنا بنستعمله هنا عشان نتأكد إن اللودر يختفي في كل الحالات.
         finalize(() => {
-            if (!skipGlobalLoader) {
-                loadingService.hide();
-            }
+            // اللودر هيختفي لو كان شغال من الـ Router أو لو فيه حاجة تانية شغلته
         })
     );
 };

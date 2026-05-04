@@ -53,6 +53,66 @@
     align-items: center;
     gap: 15px;
 
+    /* Language Toggle */
+    .lang-toggle {
+        display: flex;
+        background: var(--subtle-bg);
+        padding: 4px;
+        border-radius: 12px;
+        border: 1px solid var(--border-color);
+
+        button {
+            border: none;
+            background: transparent;
+            color: var(--color);
+            padding: 4px 10px;
+            font-size: 0.8rem !important;
+            font-weight: 700;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            opacity: 0.5;
+            width: auto !important;
+            height: auto !important;
+
+            &.active {
+                background: var(--main-color) !important;
+                color: #ffffff !important;
+                opacity: 1;
+                box-shadow: 0 4px 10px rgba(var(--main-color-rgb), 0.3);
+            }
+
+            &:hover:not(.active) {
+                opacity: 1;
+                background: rgba(var(--main-color-rgb), 0.1) !important;
+            }
+        }
+    }
+
+    /* Theme Button */
+    .theme-btn {
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+        border: 1px solid var(--border-color) !important;
+        background: var(--subtle-bg);
+        color: var(--color);
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        font-size: 1.2rem;
+
+        &:hover {
+            transform: rotate(15deg) scale(1.1);
+            background: var(--main-color) !important;
+            color: #ffffff !important;
+            border-color: var(--main-color) !important;
+            box-shadow: 0 8px 20px rgba(var(--main-color-rgb), 0.3);
+        }
+    }
+
     button {
         position: relative;
         display: flex;
@@ -60,10 +120,10 @@
         justify-content: center;
         width: 42px;
         height: 42px;
-        border-radius: 10px;
+        border-radius: 12px !important;
         background-color: var(--subtle-bg);
         color: var(--color);
-        border: none;
+        border: 1px solid var(--border-color);
         cursor: pointer;
         transition: all 0.3s ease;
 
@@ -72,27 +132,37 @@
         }
 
         &:hover {
-            background-color: #2f71ff;
+            background-color: var(--main-color);
             color: #ffffff;
             transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(47, 113, 255, 0.2);
+            box-shadow: 0 4px 12px rgba(var(--main-color-rgb), 0.2);
         }
 
-        // .notification-badge
-        // {
-        //     position: absolute;
-        //     top: -5px;
-        //     right: -5px;
-        //     background-color: #f1416c;
-        //     color: white;
-        //     font-size: 0.7rem;
-        //     font-weight: 700;
-        //     padding: 2px 6px;
-        //     border-radius: 50%;
-        //     border: 2px solid #ffffff;
-        // }
+        .notification-badge, .message-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background-color: #f1416c;
+            color: white;
+            font-size: 0.75rem;
+            font-weight: 700;
+            min-width: 18px;
+            height: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2px;
+            border-radius: 50%;
+            border: 2px solid var(--card-bg);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+            animation: pulse-badge 2s infinite;
+        }
+    }
 
-
+    @keyframes pulse-badge {
+        0% { transform: scale(1); }
+        50% { transform: scale(1.1); }
+        100% { transform: scale(1); }
     }
 
     .user-profile {
@@ -125,7 +195,7 @@
         .user-info {
             display: flex;
             flex-direction: column;
-
+            
             h4 {
                 margin: 0;
                 font-size: 0.95rem;

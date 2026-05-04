@@ -1,0 +1,146 @@
+.contact-page {
+    min-height: 85vh;
+    background: radial-gradient(circle at top right, rgba(99, 102, 241, 0.05) 0%, transparent 40%),
+                radial-gradient(circle at bottom left, rgba(168, 85, 247, 0.05) 0%, transparent 40%);
+    display: flex;
+    align-items: center;
+}
+
+.info-card {
+    background: white;
+    border-radius: 40px;
+    border: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.bg-primary-soft {
+    background: rgba(99, 102, 241, 0.1);
+    padding: 0.6rem 1.2rem;
+    border-radius: 50px;
+    font-weight: 800;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.text-gradient {
+    background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.icon-box {
+    width: 48px;
+    height: 48px;
+    background: #f8fafc;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+    color: #6366f1;
+    transition: all 0.3s;
+    &:hover { background: #6366f1; color: white; transform: translateY(-5px); }
+}
+
+.social-icon {
+    width: 42px;
+    height: 42px;
+    background: #f1f5f9;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #475569;
+    transition: all 0.3s;
+    font-size: 1.1rem;
+    text-decoration: none;
+    &:hover { background: #6366f1; color: white; transform: scale(1.1); }
+}
+
+/* Form Styling */
+.form-container {
+    background: white;
+    border-radius: 40px;
+    box-shadow: 0 30px 60px -15px rgba(0, 0, 0, 0.1);
+    position: relative;
+    overflow: hidden;
+}
+
+.input-group-text {
+    background: #f8fafc;
+    border: 2px solid #f1f5f9;
+    border-right: none;
+    color: #94a3b8;
+    border-radius: 16px 0 0 16px;
+}
+
+.form-control {
+    border: 2px solid #f1f5f9;
+    padding: 0.8rem 1.2rem;
+    border-radius: 0 16px 16px 0;
+    font-weight: 500;
+    transition: all 0.3s;
+    
+    &:focus {
+        border-color: #6366f1;
+        box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+    }
+}
+
+textarea.form-control {
+    border-radius: 16px;
+}
+
+.btn-submit {
+    border-radius: 18px;
+    background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+    border: none;
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    box-shadow: 0 10px 20px -5px rgba(99, 102, 241, 0.4);
+    
+    &:hover:not(:disabled) {
+        transform: translateY(-3px);
+        box-shadow: 0 15px 25px -5px rgba(99, 102, 241, 0.5);
+    }
+}
+
+/* Success Overlay */
+.success-overlay {
+    position: absolute;
+    inset: 0;
+    background: white;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    
+    .success-icon {
+        font-size: 5rem;
+        color: #10b981;
+        animation: scaleIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+}
+
+/* Animations */
+.animate-left { animation: slideLeft 0.8s ease-out; }
+.animate-right { animation: slideRight 0.8s ease-out; }
+.animate-in { animation: fadeIn 0.5s ease-out; }
+
+@keyframes slideLeft { from { opacity: 0; transform: translateX(-50px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes slideRight { from { opacity: 0; transform: translateX(50px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes scaleIn { from { transform: scale(0); } to { transform: scale(1); } }
+
+/* Dark Mode support */
+:host-context(.dark-mode) {
+    .info-card, .form-container, .success-overlay {
+        background: #1e293b;
+        border-color: rgba(255, 255, 255, 0.05);
+    }
+    .text-muted { color: #94a3b8 !important; }
+    .form-control { background: #0f172a; border-color: rgba(255, 255, 255, 0.05); color: white; }
+    .input-group-text { background: #0f172a; border-color: rgba(255, 255, 255, 0.05); }
+    .social-icon { background: #0f172a; color: #94a3b8; }
+    .icon-box { background: #0f172a; }
+}
