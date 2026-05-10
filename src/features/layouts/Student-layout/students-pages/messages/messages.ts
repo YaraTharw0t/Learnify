@@ -49,14 +49,22 @@ export class Messages implements OnInit, AfterViewChecked, OnDestroy {
       next: (res: any) => {
         console.log('Messages API - Conversations Response:', res);
         const rawData = (res.data || res || []).filter((c: any) => c.otherUserId !== '00000000-0000-0000-0000-000000000000');
-        const data = Array.isArray(rawData) ? rawData.map((c: any) => ({
-          id: c.conversationId || c.id,
-          participantId: c.otherUserId || c.participantId,
-          participantName: (c.otherUserName && c.otherUserName !== 'User') ? c.otherUserName : `Instructor (${(c.otherUserId || '').substring(0, 5)})`,
-          lastMessage: c.lastMessage || 'Click to view messages',
-          lastMessageDate: c.lastMessageAt || c.timestamp,
-          unreadCount: c.unreadCount || 0
-        })) : [];
+        const data = Array.isArray(rawData) ? rawData.map((c: any) => {
+          let rawDate = c.lastMessageAt || c.timestamp;
+          // Normalize UTC strings if missing indicator
+          if (rawDate && typeof rawDate === 'string' && !rawDate.endsWith('Z') && !rawDate.includes('+')) {
+            rawDate = rawDate.replace(' ', 'T') + 'Z';
+          }
+          
+          return {
+            id: c.conversationId || c.id,
+            participantId: c.otherUserId || c.participantId,
+            participantName: (c.otherUserName && c.otherUserName !== 'User') ? c.otherUserName : `Instructor (${(c.otherUserId || '').substring(0, 5)})`,
+            lastMessage: c.lastMessage || 'Click to view messages',
+            lastMessageDate: rawDate || new Date().toISOString(),
+            unreadCount: c.unreadCount || c.unread_count || c.unReadCount || c.unread || 0
+          };
+        }) : [];
         
         this.conversations.set(data);
         if (showLoader) this.isLoadingConv.set(false);
@@ -102,18 +110,26 @@ export class Messages implements OnInit, AfterViewChecked, OnDestroy {
       next: (res: any) => {
         console.log('Messages API - Messages Response:', res);
         const rawMessages = res.data || res || [];
-        const newMessages = Array.isArray(rawMessages) ? rawMessages.map((m: any) => ({
-          id: m.id,
-          conversationId: m.conversationId || convId,
-          content: m.content || '',
-          senderId: m.senderId,
-          senderName: m.senderName,
-          timestamp: m.sentAt || m.timestamp,
-          isMine: m.isMine === true || m.senderId === 'me',
-          type: (m.fileUrl || m.attachmentUrl ? 'file' : 'text') as 'file' | 'text',
-          fileUrl: m.fileUrl || m.attachmentUrl,
-          fileName: m.fileName || 'Attached File'
-        })) : [];
+        const newMessages = Array.isArray(rawMessages) ? rawMessages.map((m: any) => {
+          let rawDate = m.sentAt || m.timestamp;
+          // Normalize UTC strings if missing indicator
+          if (rawDate && typeof rawDate === 'string' && !rawDate.endsWith('Z') && !rawDate.includes('+')) {
+            rawDate = rawDate.replace(' ', 'T') + 'Z';
+          }
+          
+          return {
+            id: m.id,
+            conversationId: m.conversationId || convId,
+            content: m.content || '',
+            senderId: m.senderId,
+            senderName: m.senderName,
+            timestamp: rawDate || new Date().toISOString(),
+            isMine: m.isMine === true || m.senderId === 'me',
+            type: (m.fileUrl || m.attachmentUrl ? 'file' : 'text') as 'file' | 'text',
+            fileUrl: m.fileUrl || m.attachmentUrl,
+            fileName: m.fileName || 'Attached File'
+          };
+        }).sort((a: any, b: any) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime()) : [];
 
         if (newMessages.length !== this.messages().length || showLoader) {
           this.messages.set(newMessages);

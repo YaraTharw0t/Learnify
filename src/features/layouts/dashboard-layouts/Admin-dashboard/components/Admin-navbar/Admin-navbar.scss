@@ -232,13 +232,31 @@
         border-radius: 10px;
         object-fit: cover;
         box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        border: 2px solid var(--main-color);
     }
 
-    p {
-        margin: 0;
-        font-size: 0.95rem;
-        font-weight: 600;
-        color: var(--color);
+    .user-meta {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+
+        p { margin: 0; }
+        
+        .name {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--color);
+            line-height: 1.2;
+        }
+
+        .role {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--main-color);
+            opacity: 0.8;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
     }
 
     i.bi-chevron-down {

@@ -2,6 +2,7 @@ import { Component, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { CourseService } from '../../../../Services/course.service';
+import { DoctorDashboardService } from '../../../../Services/doctor-dashboard.service';
 import { Lecture } from '../../../../interfaces/lecture';
 
 @Component({
@@ -13,6 +14,7 @@ import { Lecture } from '../../../../interfaces/lecture';
 })
 export class Lectures implements OnInit {
   public courseService = inject(CourseService);
+  public dashboardService = inject(DoctorDashboardService);
   private route = inject(ActivatedRoute);
 
   courseId = signal<string | null>(null);

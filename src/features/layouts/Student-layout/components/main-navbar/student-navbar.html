@@ -39,6 +39,7 @@
                 </span>
               }
             </button>
+            <app-notification-dropdown class="me-2"></app-notification-dropdown>
             <button class="btn btn-icon" (click)="toggleDarkMode()" 
                     [title]="isDarkMode() ? 'Switch to Light Mode' : 'Switch to Dark Mode'">
               <i class="bi" [class.bi-moon-stars-fill]="!isDarkMode()" [class.bi-sun-fill]="isDarkMode()"></i>
@@ -56,6 +57,10 @@
           <li class="nav-item">
             <a class="nav-link" routerLink="/courses" routerLinkActive="active-router"
               (mouseenter)="moveIndicator($event.target)">Courses</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/grades" routerLinkActive="active-router"
+              (mouseenter)="moveIndicator($event.target)">Grades</a>
           </li>
           <li class="nav-item">
             <a class="nav-link" routerLink="/contact-us" routerLinkActive="active-router"

@@ -5,7 +5,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { CourseService } from '../../../../Services/course.service';
 import { Lecture } from '../../../../interfaces/lecture';
 import { SafeUrlPipe } from '../../../../../shared/pipes/safe-url.pipe';
-import { catchError, of } from 'rxjs';
+import { catchError, map, of, switchMap } from 'rxjs';
 import { MessageService } from 'primeng/api';
 import { ToastModule } from 'primeng/toast';
 
@@ -130,8 +130,25 @@ export class LectureDetails implements OnInit {
       }
     });
 
-    // Fetch Instructor Details
-    this.courseService.getCourseInstructor(cId).pipe(catchError(() => of(null))).subscribe(res => {
+    // Fetch Instructor Details with Auth Service Sync
+    this.courseService.getCourseInstructor(cId).pipe(
+      switchMap(res => {
+        if (res && res.doctorId && (!res.fullName || !res.profileImage)) {
+          // If Academic data is incomplete, fetch full details from Auth service
+          return this.courseService.getDoctorDetails(res.doctorId).pipe(
+            map(doctorAuthData => ({
+              ...res,
+              fullName: doctorAuthData?.fullName || doctorAuthData?.userName || res.fullName,
+              profileImage: doctorAuthData?.profileImageUrl || doctorAuthData?.image || res.profileImage,
+              department: doctorAuthData?.department || res.department
+            })),
+            catchError(() => of(res)) // Fallback to academic data if auth fails
+          );
+        }
+        return of(res);
+      }),
+      catchError(() => of(null))
+    ).subscribe(res => {
       this.instructor.set(res);
     });
   }

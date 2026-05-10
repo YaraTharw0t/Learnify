@@ -17,7 +17,7 @@ export class ManageLecturesModal implements OnInit {
   @Input() courseName!: string;
   @Output() close = new EventEmitter<void>();
 
-  private adminService = inject(AdminDashboardService);
+  public adminService = inject(AdminDashboardService);
   private messageService = inject(MessageService);
   private academicUrl = inject(ACADEMIC_URL);
 
@@ -38,6 +38,7 @@ export class ManageLecturesModal implements OnInit {
   lectureForm = new FormGroup({
     title: new FormControl('', [Validators.required]),
     orderIndex: new FormControl(0, [Validators.required, Validators.min(0)]),
+    isPublished: new FormControl(true)
   });
 
   selectedFile = signal<File | null>(null);
@@ -84,10 +85,11 @@ export class ManageLecturesModal implements OnInit {
     const formData = new FormData();
     formData.append('title', this.lectureForm.get('title')?.value || '');
     formData.append('orderIndex', this.lectureForm.get('orderIndex')?.value?.toString() || '0');
+    formData.append('isPublished', this.lectureForm.get('isPublished')?.value ? 'true' : 'false');
     
     if (this.selectedFile()) {
-      // Using 'thumbnail' as seen in Swagger
-      formData.append('thumbnail', this.selectedFile()!, this.selectedFile()!.name);
+      // Using 'image' as per Swagger documentation
+      formData.append('image', this.selectedFile()!, this.selectedFile()!.name);
     }
 
     const request = this.isEditMode() 
@@ -114,7 +116,8 @@ export class ManageLecturesModal implements OnInit {
     this.editingLectureId.set(lecture.id);
     this.lectureForm.patchValue({
       title: lecture.title,
-      orderIndex: lecture.orderIndex
+      orderIndex: lecture.orderIndex,
+      isPublished: lecture.isPublished !== false
     });
     // For editing, we don't necessarily need to change the thumbnail
     this.selectedFilePreview.set(this.getLectureImage(lecture));
@@ -143,7 +146,11 @@ export class ManageLecturesModal implements OnInit {
 
   getLectureImage(lecture: any): string {
     const imgPath = lecture.thumbnail || lecture.image || lecture.coverImage || lecture.thumbnailUrl;
-    return this.adminService.getLectureImageUrl(imgPath);
+    return this.adminService.getFullImageUrl(imgPath);
+  }
+
+  onImageError(event: any) {
+    this.adminService.handleImageError(event);
   }
 
   closeModal() {

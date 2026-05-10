@@ -1,22 +1,23 @@
-<div class="grading-card">
+<div class="grading-queue-card">
     <div class="card-header">
-        <div class="title-group">
-            <h3>{{ service.translate('grading_queue') }}</h3>
-            @if (pendingCount > 0) {
-                <span class="count-badge">{{ pendingCount }}</span>
-            }
-        </div>
-        <a routerLink="/Doctor-dashboard/grades" class="view-all">View All</a>
+        <h3>Grading Queue</h3>
+        <button class="view-all" routerLink="/Doctor-dashboard/grades">View All</button>
     </div>
 
     <div class="queue-list">
-        @for (item of gradingItems; track item.name) {
+        @for (item of studentsQueue(); track item.id) {
             <div class="queue-item">
-                <div class="item-info">
+                <div class="student-info">
                     <span class="student-name">{{ item.name }}</span>
-                    <span class="assignment-details">{{ item.course }} - {{ item.type }}</span>
+                    <span class="student-status" [class]="item.status.toLowerCase()">
+                        Score: <strong>{{ item.total }}</strong> / 200 — {{ item.status }}
+                    </span>
                 </div>
-                <button class="btn-grade">Grade Now</button>
+                <button class="btn-grade" routerLink="/Doctor-dashboard/grades">Grade</button>
+            </div>
+        } @empty {
+            <div class="empty-state">
+                <p>No students in the grading queue.</p>
             </div>
         }
     </div>

@@ -18,11 +18,22 @@
         <i class="bi" [class.bi-chevron-down]="!showProfileDetails()" [class.bi-chevron-up]="showProfileDetails()"></i>
       </div>
       
-      <div class="card-content" *ngIf="showProfileDetails()">
+      <div class="card-content" *ngIf="showProfileDetails()" (click)="$event.stopPropagation()">
         <div class="profile-details">
+          <div class="profile-image-upload" *ngIf="isEditing()">
+            <div class="image-preview">
+              <img [src]="selectedFilePreview() || adminDashboardService.getProfileImageUrl(adminProfile().image)" alt="Profile">
+              <label for="adminProfileImg" class="upload-btn">
+                <i class="bi bi-camera"></i>
+              </label>
+            </div>
+            <input type="file" id="adminProfileImg" (change)="onFileSelected($event)" accept="image/*" hidden>
+          </div>
+
           <div class="detail-item">
             <span class="label">{{ t('full_name') }}</span>
-            <span class="value">{{ adminProfile().fullName }}</span>
+            <input type="text" class="edit-input" [(ngModel)]="adminProfile().fullName" *ngIf="isEditing()">
+            <span class="value" *ngIf="!isEditing()">{{ adminProfile().fullName }}</span>
           </div>
           <div class="detail-item">
             <span class="label">{{ t('email') }}</span>
@@ -36,9 +47,19 @@
             <span class="label">{{ t('user_id') }}</span>
             <span class="value">#{{ adminProfile().userId }}</span>
           </div>
-          <div class="detail-item">
-            <span class="label">{{ t('joined_date') }}</span>
-            <span class="value">{{ adminProfile().joinedDate | date:'MMM dd, yyyy' }}</span>
+
+          <div class="profile-actions">
+            <button class="btn-edit" (click)="$event.stopPropagation(); toggleEdit()" *ngIf="!isEditing()">
+              <i class="bi bi-pencil"></i> {{ t('edit') || 'Edit' }}
+            </button>
+            <div class="edit-buttons" *ngIf="isEditing()">
+              <button class="btn-cancel" (click)="$event.stopPropagation(); toggleEdit()">{{ t('cancel') || 'Cancel' }}</button>
+              <button class="btn-save" (click)="$event.stopPropagation(); updateProfile()" [disabled]="isSubmitting()">
+                <i class="bi bi-check-lg" *ngIf="!isSubmitting()"></i>
+                <i class="bi bi-arrow-repeat spinning" *ngIf="isSubmitting()"></i>
+                {{ t('save') || 'Save' }}
+              </button>
+            </div>
           </div>
         </div>
       </div>

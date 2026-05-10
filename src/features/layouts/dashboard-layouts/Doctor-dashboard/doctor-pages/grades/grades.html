@@ -22,12 +22,8 @@
         </div>
 
         <div class="tabs-group animate-in">
-            <button [class.active]="activeTab === 'general'" (click)="setTab('general')">
+            <button class="active">
                 <i class="bi bi-table"></i> Course Grades
-            </button>
-            <button [class.active]="activeTab === 'essays'" (click)="setTab('essays')">
-                <i class="bi bi-pencil-square"></i> Quiz Essays
-                @if (pendingEssays().length > 0) { <span class="badge">{{ pendingEssays().length }}</span> }
             </button>
         </div>
     </div>
@@ -37,11 +33,15 @@
             <div class="table-card">
                 <div class="card-header">
                     <h3>
-                        <i class="bi" [class.bi-people]="activeTab === 'general'" [class.bi-pencil-square]="activeTab === 'essays'"></i>
-                        {{ activeTab === 'general' ? 'Students (' + students().length + ')' : 'Pending Essays (' + pendingEssays().length + ')' }}
+                        <i class="bi bi-people"></i>
+                        Students ({{ students().length }})
                     </h3>
                     <div class="actions">
-                        <button class="btn-refresh" (click)="activeTab === 'general' ? fetchStudents() : null" [disabled]="isLoading()">
+                        <button class="btn-submit-all" (click)="saveAllGrades()" [disabled]="isLoading() || students().length === 0" [class.submitting]="isLoading()">
+                            <i class="bi" [class.bi-cloud-upload]="!isLoading()" [class.bi-arrow-clockwise]="isLoading()" [class.spin]="isLoading()"></i>
+                            {{ isLoading() ? 'Uploading Grades...' : 'Submit All Grades' }}
+                        </button>
+                        <button class="btn-refresh" (click)="fetchStudents()" [disabled]="isLoading()">
                             <i class="bi bi-arrow-clockwise" [class.spin]="isLoading()"></i> Refresh
                         </button>
                     </div>
@@ -58,7 +58,7 @@
                                 <div class="skeleton-cell text small"></div>
                             </div>
                         </div>
-                    } @else if (activeTab === 'general') {
+                    } @else {
                         @if (students().length > 0) {
                             <table>
                                 <thead>
@@ -123,52 +123,6 @@
                                 <p>No students enrolled in this course yet.</p>
                             </div>
                         }
-                    } @else {
-                        @if (pendingEssays().length > 0) {
-                            <table>
-                                <thead>
-                                    <tr>
-                                        <th>Student</th>
-                                        <th>Quiz</th>
-                                        <th>Question Preview</th>
-                                        <th class="grade-col">Manual Grade</th>
-                                        <th>Actions</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr *ngFor="let essay of pendingEssays()" class="animate-in">
-                                        <td>
-                                            <div class="user-info">
-                                                <div class="avatar">{{ essay.studentName?.charAt(0) }}</div>
-                                                <span>{{ essay.studentName }}</span>
-                                            </div>
-                                        </td>
-                                        <td>
-                                            <div class="quiz-info">
-                                                <span class="quiz-name">{{ essay.quizName }}</span>
-                                            </div>
-                                        </td>
-                                        <td><span class="preview-text" [title]="essay.question">{{ essay.question }}</span></td>
-                                        <td class="grade-col">
-                                            <div class="grade-input-group">
-                                                <input type="number" #scoreInput placeholder="0" min="0" max="100">
-                                                <span class="max">/ Points</span>
-                                            </div>
-                                        </td>
-                                        <td>
-                                            <button class="btn-save-grade" (click)="gradeEssay(essay, +scoreInput.value)">
-                                                <i class="bi bi-check2-circle"></i> Submit
-                                            </button>
-                                        </td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        } @else {
-                            <div class="empty-state">
-                                <i class="bi bi-check-circle"></i>
-                                <p>All essays have been graded!</p>
-                            </div>
-                        }
                     }
                 </div>
             </div>
@@ -179,4 +133,18 @@
             <p>Select a course to start entering grades.</p>
         </div>
     }
+
+    <!-- Success Toast -->
+    <div class="success-toast" [class.show]="showSuccessToast()">
+        <div class="toast-content">
+            <div class="icon-circle">
+                <i class="bi bi-check-lg"></i>
+            </div>
+            <div class="text-group">
+                <h4>Success!</h4>
+                <p>All grades have been uploaded successfully.</p>
+            </div>
+        </div>
+        <div class="progress-bar"></div>
+    </div>
 </div>

@@ -13,11 +13,15 @@ export interface Lecture {
     courseId: string;
     courseName?: string;
     lectureNumber?: number;
-    description?: string; // Fallback
+    description: string;
+    isPublished?: boolean;
+    orderIndex?: number;
+    hasPdf?: boolean;
+    hasVideo?: boolean;
+    hasAssignment?: boolean;
     attendance?: {
         isAttended: boolean;
     };
-    duration?: string | number; // For backward compatibility / list view
     pdf?: {
         url: string;
         title: string;

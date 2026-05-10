@@ -5,11 +5,13 @@ import { AuthService } from 'auth';
 import { DoctorDashboardService } from '../../../../Services/doctor-dashboard.service';
 import { MessageService } from '../../../../Services/message.service';
 import { filter } from 'rxjs';
+import { NotificationService } from '../../../../Services/notification.service';
+import { NotificationDropdownComponent } from '../../../../shared/components/notification-dropdown/notification-dropdown.component';
 
 @Component({
   selector: 'app-student-nav-bar',
   standalone: true,
-  imports: [RouterLink, RouterLinkActive, CommonModule],
+  imports: [RouterLink, RouterLinkActive, CommonModule, NotificationDropdownComponent],
   templateUrl: './student-navbar.html',
   styleUrl: './student-navbar.scss',
 })
@@ -18,6 +20,7 @@ export class StudentNavbar implements OnInit, AfterViewInit, OnDestroy {
   private router = inject(Router);
   public authService = inject(AuthService);
   public dashboardService = inject(DoctorDashboardService); // Reusing logic for theme/lang
+  public notificationService = inject(NotificationService);
   private messageService = inject(MessageService);
   private platformId = inject(PLATFORM_ID);
   private el = inject(ElementRef);
@@ -27,6 +30,7 @@ export class StudentNavbar implements OnInit, AfterViewInit, OnDestroy {
   isSticky = signal(false);
   unreadCount = signal(0);
   private unreadInterval: any;
+  private notificationInterval: any;
 
   // Appearance and Language from Service
   isDarkMode = this.dashboardService.isDarkMode;
@@ -44,9 +48,12 @@ export class StudentNavbar implements OnInit, AfterViewInit, OnDestroy {
       this.isLoggedIn.set(status);
       if (status) {
         this.fetchUnreadCount();
+        this.fetchNotifications();
         this.startUnreadPolling();
+        this.startNotificationPolling();
       } else {
         this.stopUnreadPolling();
+        this.stopNotificationPolling();
       }
     });
 
@@ -90,14 +97,22 @@ export class StudentNavbar implements OnInit, AfterViewInit, OnDestroy {
 
   ngOnDestroy() {
     this.stopUnreadPolling();
+    this.stopNotificationPolling();
   }
 
   private fetchUnreadCount() {
     if (!this.isLoggedIn()) return;
     this.messageService.getConversations().subscribe({
       next: (res: any) => {
-        const data = res.data || res || [];
-        const total = data.reduce((sum: number, conv: any) => sum + (conv.unreadCount || 0), 0);
+        const rawData = res.data || res || [];
+        const items = Array.isArray(rawData) ? rawData : (rawData.items || []);
+        
+        // Summing up unread count using all possible field names from API
+        const total = items.reduce((sum: number, conv: any) => {
+          const count = conv.unreadCount || conv.unread_count || conv.unReadCount || conv.unread || 0;
+          return sum + count;
+        }, 0);
+        
         this.unreadCount.set(total);
       },
       error: () => console.warn('Could not fetch unread count')
@@ -106,11 +121,25 @@ export class StudentNavbar implements OnInit, AfterViewInit, OnDestroy {
 
   private startUnreadPolling() {
     this.stopUnreadPolling();
-    this.unreadInterval = setInterval(() => this.fetchUnreadCount(), 30000);
+    this.unreadInterval = setInterval(() => this.fetchUnreadCount(), 5000); // 5 seconds for more "real-time" feel
   }
 
   private stopUnreadPolling() {
     if (this.unreadInterval) clearInterval(this.unreadInterval);
+  }
+
+  private fetchNotifications() {
+    if (!this.isLoggedIn()) return;
+    this.notificationService.getNotifications().subscribe();
+  }
+
+  private startNotificationPolling() {
+    this.stopNotificationPolling();
+    this.notificationInterval = setInterval(() => this.fetchNotifications(), 30000);
+  }
+
+  private stopNotificationPolling() {
+    if (this.notificationInterval) clearInterval(this.notificationInterval);
   }
 
   // تحريك المؤشر للعنصر الذي يقف عليه الماوس

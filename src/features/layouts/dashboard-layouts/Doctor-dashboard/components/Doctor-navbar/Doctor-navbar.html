@@ -29,10 +29,10 @@
                 <span class="message-badge" *ngIf="unreadMessagesCount() > 0">{{ unreadMessagesCount() }}</span>
             </button>
             <div class="user-profile">
-                <img src="https://ui-avatars.com/api/?name=Ehab+Gamal&background=6366f1&color=fff" alt="Profile">
+                <img [src]="getUserImage()" alt="Profile">
                 <div class="user-info">
-                    <h4>Ehab Gamal</h4>
-                    <p>{{ t('role') || 'Doctor' }}</p>
+                    <h4>{{ getUserName() }}</h4>
+                    <p>{{ getUserRole() }}</p>
                 </div>
             </div>
         </div>

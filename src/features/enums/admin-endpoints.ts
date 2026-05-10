@@ -19,4 +19,5 @@ export class AdminEndpoints {
     static COURSE_STATS = `/api/v1/report/admin/courses`;
     static LECTURES = `/api/v1/academic/admin/lectures`;
     static COURSE_LECTURES = `/api/v1/academic/admin/courses`; // /{id}/lectures
+    static STUDENTS_DETAILS = `/api/v1/academic/admin/courses`; // /{id}/students-details
 }

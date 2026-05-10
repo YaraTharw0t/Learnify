@@ -18,14 +18,14 @@ import { env } from '../../enviroment/env';
 })
 export class DoctorDashboardService {
   private http = inject(HttpClient);
-  private reportingUrl = inject(REPORTING_URL, { optional: true }) || env.apiUrlReporting;
-  private academicUrl = inject(ACADEMIC_URL, { optional: true }) || env.apiUrlAcademic;
-  private messageUrl = inject(MESSAGE_URL, { optional: true }) || env.apiUrlMessage;
-  private attendanceUrl = inject(ATTENDANCE_URL, { optional: true }) || env.apiUrlAttendance;
-  private gradeUrl = inject(GRADE_URL, { optional: true }) || env.apiUrlGrade;
-  private examUrl = inject(EXAM_URL, { optional: true }) || env.apiUrlExam;
-  private notificationUrl = inject(NOTIFICATION_URL, { optional: true }) || env.apiUrlNotification;
-  private authUrl = inject(AUTH_URL, { optional: true }) || env.apiUrlAuth;
+  private reportingUrl = env.apiUrlReporting;
+  private academicUrl = env.apiUrlAcademic;
+  private messageUrl = env.apiUrlMessage;
+  private attendanceUrl = env.apiUrlAttendance;
+  private gradeUrl = env.apiUrlGrade;
+  private examUrl = env.apiUrlExam;
+  private notificationUrl = env.apiUrlNotification;
+  private authUrl = env.apiUrlAuth;
 
   public unreadCount = signal<number>(0);
   public unreadMessagesCount = signal<number>(0);
@@ -37,6 +37,10 @@ export class DoctorDashboardService {
   );
   public currentLang = signal<string>(
     isPlatformBrowser(this.platformId) ? localStorage.getItem('lang') || 'en' : 'en'
+  );
+
+  public currentUser = signal<any>(
+    isPlatformBrowser(this.platformId) ? JSON.parse(localStorage.getItem('userData') || '{}') : {}
   );
 
   toggleDarkMode() {
@@ -71,49 +75,75 @@ export class DoctorDashboardService {
     return `${url}${separator}skipLoader=true`;
   }
 
-  // Helper to ensure full image URL
-  getFullImageUrl(url: string | undefined): string {
-    if (!url || url === 'default-course.png' || url === 'string') {
-      return 'https://placehold.co/600x400/5047E4/ffffff?text=Learnify+Course';
-    }
+  getFullImageUrl(path: string | undefined | null): string {
+    if (!path || path === 'string') return '';
     
-    // اكتشاف الروابط الداخلية المكسورة من السيرفر واستبدالها بالرابط العام
-    // الـ backend بيرجع أحياناً http://academicservice/ وده عنوان داخلي مش شغال عند المستخدم
-    if (url.includes('academicservice')) {
-       url = url.replace(/http:\/\/academicservice/i, this.academicUrl);
-       url = url.replace(/https:\/\/academicservice/i, this.academicUrl);
+    let cleanPath = path.trim();
+    
+    // Sanitize internal hostnames
+    if (cleanPath.includes('academicservice')) {
+      const parts = cleanPath.split(/uploads/i);
+      if (parts.length > 1) {
+        cleanPath = 'uploads' + parts[1];
+      }
     }
 
-    // تأمين الروابط وتحويلها لـ https
-    if (url.startsWith('http://academic.learnefy.tech')) {
-      url = url.replace('http://', 'https://');
-    }
-
-    if (url.startsWith('http')) {
-      return url;
+    if (cleanPath.startsWith('http')) {
+      if (cleanPath.includes('academicservice')) {
+         cleanPath = cleanPath.replace(/http:\/\/academicservice/i, 'https://academic.learnefy.tech');
+      }
+      return cleanPath;
     }
     
-    // تنظيف الـ URL المبدئي لو مكنش رابط كامل
-    let cleanPath = url.trim();
+    cleanPath = cleanPath.startsWith('/') ? cleanPath.substring(1) : cleanPath;
+    const academicBase = 'https://academic.learnefy.tech';
+
+    // If the path is just a placeholder name or too short, return the default right away
+    if (cleanPath === 'default-lecture.png' || cleanPath.length < 5) {
+      return 'https://placehold.co/400x225/4f46e5/ffffff?text=Lecture';
+    }
+
+    // We'll try the API path first as it's more reliable for internal images
+    if (cleanPath.toLowerCase().startsWith('uploads/')) {
+      return `${academicBase}/api/v1/academic/${cleanPath}`;
+    }
+    
+    return `${academicBase}/api/v1/academic/Uploads/${cleanPath}`;
+  }
+
+  /**
+   * Helper for user profile images
+   */
+  getProfileImageUrl(url: string | undefined): string {
+    if (!url || url === 'default-user.png' || url === 'string') {
+      return 'https://placehold.co/400x400/6366f1/ffffff?text=User';
+    }
+
+    if (url.startsWith('http')) return url;
+    
+    let cleanPath = url.trim().replace(/\\/g, '/');
     if (cleanPath.startsWith('./')) cleanPath = cleanPath.substring(2);
+    if (cleanPath.startsWith('/')) cleanPath = cleanPath.substring(1);
+
+    const cleanAuth = this.authUrl.endsWith('/') ? this.authUrl.slice(0, -1) : this.authUrl;
     
-    // تحديد المسار الصحيح (لو مش بيبدأ بـ Uploads بنضيفه)
-    if (!cleanPath.toLowerCase().startsWith('uploads') && !cleanPath.toLowerCase().startsWith('api')) {
-       cleanPath = `Uploads/${cleanPath.startsWith('/') ? cleanPath.substring(1) : cleanPath}`;
+    if (cleanPath.toLowerCase().startsWith('uploads/')) {
+      return `${cleanAuth}/${cleanPath}`;
     }
+    return `${cleanAuth}/Uploads/${cleanPath}`;
+  }
 
-    const cleanBase = this.academicUrl.endsWith('/') ? this.academicUrl.slice(0, -1) : this.academicUrl;
-    const finalPath = cleanPath.startsWith('/') ? cleanPath : `/${cleanPath}`;
-
-    return `${cleanBase}${finalPath}`;
+  // Common assets fallback
+  getCoursePlaceholder(): string {
+    return 'https://placehold.co/600x400/6366f1/ffffff?text=Course';
   }
 
   // Handle image loading errors
-  handleImageError(event: any) {
-    // محاولة تانية بمسار مختلف قبل اليأس
+  handleImageError(event: any, type: 'course' | 'lecture' = 'course') {
     const currentSrc = event.target.src;
+    
+    // 1. Try academic uploads path first if Uploads failed
     if (currentSrc.includes('/Uploads/')) {
-        // نجرب المسار البديل api/v1/academic/uploads
         const newSrc = currentSrc.replace('/Uploads/', '/api/v1/academic/uploads/');
         if (newSrc !== currentSrc) {
             event.target.src = newSrc;
@@ -121,8 +151,23 @@ export class DoctorDashboardService {
         }
     }
 
-    // لو فشل تماماً، نستخدم الـ placeholder المعتمد
-    event.target.src = 'https://placehold.co/600x400/5047E4/ffffff?text=Learnify+Course';
+    // 2. Final Fallback to high-quality generated assets
+    const alt = event.target.alt || '';
+    if (type === 'lecture') {
+      event.target.src = 'assets/images/lecture-default.png'; // We'll map this or use a public high-quality URL
+    } else {
+      // Logic for thematic course covers
+      if (alt.toLowerCase().includes('business') || alt.toLowerCase().includes('e-business')) {
+        event.target.src = 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?q=80&w=2426&auto=format&fit=crop';
+      } else if (alt.toLowerCase().includes('tech') || alt.toLowerCase().includes('software') || alt.toLowerCase().includes('programming')) {
+        event.target.src = 'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?q=80&w=2670&auto=format&fit=crop';
+      } else if (alt.toLowerCase().includes('math') || alt.toLowerCase().includes('science')) {
+        event.target.src = 'https://images.unsplash.com/photo-1635070041078-e363dbe005cb?q=80&w=2670&auto=format&fit=crop';
+      } else {
+        event.target.src = 'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?q=80&w=2671&auto=format&fit=crop';
+      }
+    }
+    
     event.target.style.objectFit = 'cover';
   }
 
@@ -148,7 +193,7 @@ export class DoctorDashboardService {
     const formData = new FormData();
     formData.append('file', file);
     
-    const targetUrl = this.academicUrl.replace('https://', 'http://');
+    const targetUrl = this.academicUrl;
     // بنسيب الـ HttpClient هو اللي يحدد الـ Content-Type لـ FormData
     return this.http.post<any>(`${targetUrl}${url}`, formData);
   }
@@ -159,7 +204,7 @@ export class DoctorDashboardService {
     const formData = new FormData();
     formData.append('video', file);
     
-    const targetUrl = this.academicUrl.replace('https://', 'http://');
+    const targetUrl = this.academicUrl;
     // بنسيب الـ HttpClient هو اللي يحدد الـ Content-Type لـ FormData
     return this.http.post<any>(`${targetUrl}${url}`, formData);
   }
@@ -171,7 +216,7 @@ export class DoctorDashboardService {
     const formData = new FormData();
     formData.append('image', file);
     
-    const targetUrl = this.academicUrl.replace('https://', 'http://');
+    const targetUrl = this.academicUrl;
     return this.http.put<any>(`${targetUrl}${url}`, formData);
   }
 
@@ -214,7 +259,17 @@ export class DoctorDashboardService {
   }
 
   getCourseLectures(courseId: string): Observable<any> {
-    const url = AcademicEndpoints.LECTURES.replace('{courseId}', courseId);
+    const url = `/api/v1/academic/admin/courses/${courseId}/lectures`;
+    return this.http.get<any>(`${this.academicUrl}${this.addSkipLoader(url)}`);
+  }
+
+  getCourseGrades(courseId: string): Observable<any> {
+    const url = GradeEndpoints.COURSE_STUDENTS.replace('{courseId}', courseId);
+    return this.http.get<any>(`${this.gradeUrl}${url}`).pipe(map(res => res?.data || res));
+  }
+
+  getCourseStudentsDetails(courseId: string): Observable<any> {
+    const url = `/api/v1/academic/admin/courses/${courseId}/students-details`;
     return this.http.get<any>(`${this.academicUrl}${this.addSkipLoader(url)}`);
   }
 
@@ -323,8 +378,12 @@ export class DoctorDashboardService {
       .set('skipLoader', 'true');
     return this.http.get<any>(`${targetUrl}${url}`, { params }).pipe(
       map(res => {
-        const data = res.data || res || [];
-        const total = data.reduce((sum: number, conv: any) => sum + (conv.unreadCount || 0), 0);
+        const rawData = res.data || res || [];
+        const items = Array.isArray(rawData) ? rawData : (rawData.items || []);
+        const total = items.reduce((sum: number, conv: any) => {
+          const count = conv.unreadCount || conv.unread_count || conv.unReadCount || conv.unread || 0;
+          return sum + count;
+        }, 0);
         this.unreadMessagesCount.set(total);
         return res;
       })
@@ -402,8 +461,45 @@ export class DoctorDashboardService {
       'new_chat_title': isArabic ? 'بدء محادثة جديدة' : 'Start New Conversation',
       'search_students': isArabic ? 'البحث عن الطلاب...' : 'Search students...',
       'loading_students': isArabic ? 'جاري تحميل الطلاب...' : 'Loading students...',
-      'no_students_found': isArabic ? 'لم يتم العثور على طلاب' : 'No students found'
+      'no_students_found': isArabic ? 'لم يتم العثور على طلاب' : 'No students found',
+      'no_notifications': isArabic ? 'لا توجد إشعارات' : 'No notifications',
+      'mark_all_read': isArabic ? 'تحديد الكل كمقروء' : 'Mark all as read',
+      'view_all_notifications': isArabic ? 'عرض كل الإشعارات' : 'View All Notifications',
+      'completed': isArabic ? 'مكتمل' : 'Completed'
     };
     return translations[key] || key;
+  }
+
+  /**
+   * هات بيانات الملف الشخصي للدكتور الحالي.
+   */
+  getDoctorProfile(): Observable<any> {
+    return this.http.get<any>(`${this.authUrl}/api/v1/auth/doctor/profile?skipLoader=true`);
+  }
+
+  /**
+   * تحديث بيانات الدكتور (الاسم، الصورة).
+   */
+  updateDoctorProfile(formData: FormData): Observable<any> {
+    return this.http.put<any>(`${this.authUrl}/api/v1/auth/doctor/profile`, formData);
+  }
+
+  /**
+   * هات بيانات الطالب بالـ ID بتاعه من خدمة الـ Auth
+   */
+  getStudentDetails(studentId: string): Observable<any> {
+    let params = new HttpParams()
+      .set('search', studentId)
+      .set('page', '1')
+      .set('pageSize', '1')
+      .set('skipLoader', 'true');
+
+    return this.http.get<any>(`${this.authUrl}/api/v1/auth/admin/users`, { params }).pipe(
+      map(res => {
+        const data = res?.data || res;
+        const users = data?.items || data || [];
+        return Array.isArray(users) ? users[0] : (users.items ? users.items[0] : users);
+      })
+    );
   }
 }

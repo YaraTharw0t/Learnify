@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { CourseService } from '../../../../Services/course.service';
 import { Course } from '../../../../interfaces/course';
 import { RouterLink } from '@angular/router';
-import { catchError, forkJoin, of } from 'rxjs';
+import { catchError, forkJoin, map, of, switchMap } from 'rxjs';
 
 @Component({
   selector: 'app-courses',
@@ -28,6 +28,15 @@ export class Courses implements OnInit {
         const courses = res;
         const instructorRequests = courses.map(course => {
           return this.courseService.getCourseInstructor(course.id).pipe(
+            switchMap(instr => {
+              if (instr && instr.doctorId && (!instr.fullName || instr.fullName === "")) {
+                return this.courseService.getDoctorDetails(instr.doctorId).pipe(
+                  map(doc => ({ ...instr, fullName: doc?.fullName || doc?.userName || 'Doctor' })),
+                  catchError(() => of(instr))
+                );
+              }
+              return of(instr);
+            }),
             catchError(() => of({ fullName: 'Doctor', name: 'Doctor' }))
           );
         });
@@ -37,9 +46,9 @@ export class Courses implements OnInit {
             courses.forEach((course, index) => {
               const instr = instructorsResult[index];
               // تصحيح: الخانة اسمها name مش title
-              course.title = course.name; 
+              course.title = course.name;
               course.instructor = instr?.fullName || instr?.name || 'Academic Expert';
-              
+
               // تصحيح مسار الصورة
               if (course.coverImageUrl && !course.coverImageUrl.startsWith('http')) {
                 course.coverImageUrl = this.courseService.getFullImageUrl(course.coverImageUrl);
@@ -59,6 +68,7 @@ export class Courses implements OnInit {
       },
       error: (err) => {
         console.error('Error fetching all courses:', err);
+        this.allCourses.set([]);
         this.isLoading.set(false);
       }
     });

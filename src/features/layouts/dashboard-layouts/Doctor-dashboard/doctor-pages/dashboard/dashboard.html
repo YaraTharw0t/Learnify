@@ -13,7 +13,7 @@
 
             <!-- Right Column: Grading & Messages -->
             <div class="right-col">
-                <app-grading-queue [pendingCount]="dashboardStats()?.pendingEssaysToGrade || 0"></app-grading-queue>
+                <app-grading-queue [courses]="dashboardStats()?.courses || []"></app-grading-queue>
                 <app-recent-messages></app-recent-messages>
             </div>
         </div>

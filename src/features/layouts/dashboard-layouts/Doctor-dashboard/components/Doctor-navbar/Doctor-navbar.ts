@@ -18,6 +18,7 @@ export class DoctorNavbar implements OnInit {
   private platformId = inject(PLATFORM_ID);
   unreadCount = this.service.unreadCount;
   unreadMessagesCount = this.service.unreadMessagesCount;
+  currentUser = this.service.currentUser;
   private interval: any;
 
   ngOnInit() {
@@ -28,7 +29,7 @@ export class DoctorNavbar implements OnInit {
       this.interval = setInterval(() => {
         this.service.getNotifications(1, 1).subscribe();
         this.service.getConversations(1, 1).subscribe();
-      }, 30000);
+      }, 5000); // 5 seconds for "real-time" responsiveness
     }
   }
 
@@ -70,6 +71,24 @@ export class DoctorNavbar implements OnInit {
     if (url.includes('/notifications')) return 'notifications';
     if (url.includes('/settings')) return 'settings';
     return 'dashboard';
+  }
+
+  getUserName(): string {
+    const user = this.currentUser();
+    if (user?.fullName) return user.fullName;
+    if (user?.firstName) return `${user.firstName} ${user.lastName || ''}`;
+    return 'Doctor';
+  }
+
+  getUserRole(): string {
+    const user = this.currentUser();
+    return user?.role || this.t('role') || 'Doctor';
+  }
+
+  getUserImage(): string {
+    const user = this.currentUser();
+    const img = user?.profileImageUrl || user?.image || user?.thumbnail;
+    return this.service.getProfileImageUrl(img);
   }
 
   t(key: string): string {

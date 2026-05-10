@@ -27,18 +27,35 @@ export class RecentMessages implements OnInit {
     this.isLoading.set(true);
     this.service.getConversations().subscribe({
       next: (res: any) => {
-        const items = res.data?.items || res.data || [];
-        // Map the API data to our message format
-        const formattedMessages = items.slice(0, 3).map((conv: any) => ({
-          sender: conv.otherParticipantName || conv.fullName || 'User',
-          subject: conv.lastMessageContent || 'No message content',
-          time: this.formatTime(conv.lastMessageTime || conv.createdAt)
-        }));
+        const rawData = res.data || res || [];
+        const items = (Array.isArray(rawData) ? rawData : (rawData.items || []))
+          .filter((c: any) => {
+            const otherId = c.otherUserId || c.participantId || '';
+            // Filter out system IDs as done in main Messages component
+            return otherId && !otherId.startsWith('00000000');
+          });
+        
+        const formattedMessages = items.slice(0, 4).map((c: any) => {
+          // Exactly matching Messages component naming logic
+          const studentName = (c.otherUserName && c.otherUserName !== 'User') 
+            ? c.otherUserName 
+            : `Student (${(c.otherUserId || c.participantId || '').substring(0, 5)})`;
+          
+          const content = c.lastMessage || c.lastMessageContent || 'New message received...';
+          
+          return {
+            id: c.conversationId || c.id,
+            sender: studentName,
+            subject: content,
+            time: this.formatTime(c.lastMessageAt || c.lastMessageTime || c.timestamp || c.updatedAt)
+          };
+        });
+        
         this.messages.set(formattedMessages);
         this.isLoading.set(false);
       },
       error: (err: any) => {
-        console.error('Error fetching conversations:', err);
+        console.error('Error in recent messages fetch:', err);
         this.isLoading.set(false);
       }
     });

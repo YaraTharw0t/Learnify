@@ -61,6 +61,12 @@ export const routes: Routes = [
             },
             {
                 path: 'messages', loadComponent: () => import('../features/layouts/Student-layout/students-pages/messages/messages').then(c => c.Messages), title: 'Messages'
+            },
+            {
+                path: 'notifications', loadComponent: () => import('../features/layouts/Student-layout/students-pages/notifications/notifications.component').then(c => c.NotificationsComponent), title: 'Notifications'
+            },
+            {
+                path: 'grades', loadComponent: () => import('../features/layouts/Student-layout/students-pages/grades/grades').then(c => c.StudentGrades), title: 'My Results'
             }
         ]
     },

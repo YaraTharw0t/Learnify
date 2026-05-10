@@ -12,12 +12,22 @@ import { ACADEMIC_URL } from '../../../../../../Tokens/API-Token';
 import { ManageLecturesModal } from './manage-lectures-modal/manage-lectures-modal';
 import { ManageScheduleModal } from './manage-schedule-modal/manage-schedule-modal';
 import { CourseStatsModal } from './course-stats-modal/course-stats-modal'; // Course stats component
+import { CourseStudentsModal } from './course-students-modal/course-students-modal';
 
 
 @Component({
   selector: 'app-departments',
   standalone: true,
-  imports: [CreateCourseModal, CreateDepartmentModal, EnrollStudentModal, ManageLecturesModal, ManageScheduleModal, CourseStatsModal, CommonModule],
+  imports: [
+    CommonModule,
+    CreateCourseModal,
+    CreateDepartmentModal,
+    EnrollStudentModal,
+    ManageLecturesModal,
+    ManageScheduleModal,
+    CourseStatsModal,
+    CourseStudentsModal
+  ],
   templateUrl: './departments.html',
   styleUrl: './departments.scss',
 })
@@ -104,6 +114,10 @@ export class Departments implements OnInit {
   // Course Stats Modal
   isCourseStatsModalOpen = signal(false);
   selectedCourseForStats = signal<any>(null);
+
+  // Course Students Modal
+  isCourseStudentsModalOpen = signal(false);
+  selectedCourseForStudents = signal<any>(null);
   
   // Doctor lookup map
   doctorsMap = new Map<string, string>();
@@ -213,6 +227,11 @@ export class Departments implements OnInit {
   openCourseStats(course: any) {
     this.selectedCourseForStats.set(course);
     this.isCourseStatsModalOpen.set(true);
+  }
+
+  openCourseStudents(course: any) {
+    this.selectedCourseForStudents.set(course);
+    this.isCourseStudentsModalOpen.set(true);
   }
 
   onEnrollSuccess() {

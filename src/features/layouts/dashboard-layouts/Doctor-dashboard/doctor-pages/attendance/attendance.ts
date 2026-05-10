@@ -77,10 +77,14 @@ export class Attendance implements OnInit {
   }
 
   fetchCourseStudents() {
-    this.service.getCourseStudents(this.selectedCourseId).subscribe({
+    this.service.getCourseStudentsDetails(this.selectedCourseId).subscribe({
       next: (res: any) => {
         const data = res.data || res;
-        this.courseStudents.set(data || []);
+        const studentList = (Array.isArray(data) ? data : (data.items || [])).map((s: any) => ({
+          ...s,
+          fullName: s.fullName || `Student (${(s.studentId || s.id || '').substring(0, 8)})`
+        }));
+        this.courseStudents.set(studentList);
         this.isLoading.set(false);
       },
       error: () => this.isLoading.set(false)

@@ -14,18 +14,23 @@ import { AdminDashboardService } from '../../../../../Services/admin-dashboard.s
 })
 export class Settings implements OnInit {
   private messageService = inject(MessageService);
-  private adminDashboardService = inject(AdminDashboardService);
+  public adminDashboardService = inject(AdminDashboardService);
 
   constructor() {}
 
-  // Profile Data (Mock for now)
-  adminProfile = signal({
-    fullName: 'Omar Alfarouk',
-    email: 'superadmin@university.com',
-    role: 'Super Admin',
-    joinedDate: '2026-04-14',
-    userId: '6155E96C'
+  // Profile Data
+  adminProfile = signal<any>({
+    fullName: '',
+    email: '',
+    role: '',
+    userId: '',
+    image: ''
   });
+
+  isEditing = signal(false);
+  isSubmitting = signal(false);
+  selectedFile = signal<File | null>(null);
+  selectedFilePreview = signal<string | null>(null);
 
   // التحقق من الثيم المحفوظ في المتصفح عند البداية
   isDarkMode = this.adminDashboardService.isDarkMode;
@@ -39,13 +44,103 @@ export class Settings implements OnInit {
   isLoadingUsers = signal(false);
 
   ngOnInit() {
+    this.fetchProfile();
     this.loadUsers();
+  }
+
+  fetchProfile() {
+    // 1. Fallback initial load from localStorage
+    const userData = JSON.parse(localStorage.getItem('userData') || '{}');
+    if (userData.userId) {
+      this.adminProfile.set({
+        fullName: userData.fullName || 'Admin',
+        email: userData.email || '',
+        role: userData.role || 'Admin',
+        userId: userData.userId,
+        image: userData.image || ''
+      });
+    }
+
+    // 2. Fetch fresh data from API
+    this.adminDashboardService.getAdminProfile().subscribe({
+      next: (res: any) => {
+        // Handle API response structure (direct object as seen in swagger)
+        this.adminProfile.set({
+          fullName: res.fullName || res.data?.fullName || 'Admin',
+          email: res.email || res.data?.email || '',
+          role: res.role || res.data?.role || 'Admin',
+          userId: res.id || res.data?.id || userData.userId,
+          image: res.profileImageUrl || res.data?.profileImageUrl || res.image || userData.image || ''
+        });
+        
+        // Sync back to localStorage for other components
+        const updatedData = { ...userData, ...this.adminProfile() };
+        localStorage.setItem('userData', JSON.stringify(updatedData));
+        this.adminDashboardService.currentUser.set(updatedData);
+      },
+      error: (err) => console.error('Failed to fetch admin profile from API', err)
+    });
+  }
+
+  onFileSelected(event: any) {
+    const file = event.target.files[0];
+    if (file) {
+      this.selectedFile.set(file);
+      const reader = new FileReader();
+      reader.onload = (e: any) => this.selectedFilePreview.set(e.target.result);
+      reader.readAsDataURL(file);
+    }
+  }
+
+  toggleEdit() {
+    this.isEditing.update(v => !v);
+    if (!this.isEditing()) {
+      this.selectedFile.set(null);
+      this.selectedFilePreview.set(null);
+    }
+  }
+
+  updateProfile() {
+    this.isSubmitting.set(true);
+    const formData = new FormData();
+    formData.append('FullName', this.adminProfile().fullName);
+    
+    if (this.selectedFile()) {
+      formData.append('Image', this.selectedFile()!, this.selectedFile()!.name);
+    }
+
+    this.adminDashboardService.updateAdminProfile(formData).subscribe({
+      next: (res: any) => {
+        this.messageService.add({ severity: 'success', summary: 'Success', detail: 'Profile updated successfully' });
+        this.isEditing.set(false);
+        this.isSubmitting.set(false);
+        
+        // Update local storage and signal for Navbar sync
+        const userData = JSON.parse(localStorage.getItem('userData') || '{}');
+        userData.fullName = this.adminProfile().fullName;
+        
+        // Handle image update from response
+        const newImage = res.profileImageUrl || res.data?.profileImageUrl || res.image || res.data?.image;
+        if (newImage) userData.image = newImage;
+        
+        localStorage.setItem('userData', JSON.stringify(userData));
+        this.adminDashboardService.currentUser.set(userData);
+      },
+      error: (err: any) => {
+        console.error('Update failed', err);
+        this.messageService.add({ 
+          severity: 'error', 
+          summary: 'Error', 
+          detail: err.status === 500 ? 'Server Error (500) - Backend pending fix' : 'Update failed' 
+        });
+        this.isSubmitting.set(false);
+      }
+    });
   }
 
   loadUsers() {
     this.isLoadingUsers.set(true);
     // Fetch all users using the existing service method.
-    // Assuming page 1, pageSize 1000 to get a large enough list.
     this.adminDashboardService.getAllUsers(1, 1000, undefined, true).subscribe({
       next: (res: any) => {
         const data = res.data?.items || res.data || [];

@@ -15,6 +15,13 @@ export class AdminNavbar {
     return this.adminDashboardService.translate(key);
   }
   unreadCount = this.adminDashboardService.unreadCount;
+  currentUser = this.adminDashboardService.currentUser;
+
+  getProfileImage(): string {
+    const user = this.currentUser();
+    const img = user?.profileImageUrl || user?.image;
+    return this.adminDashboardService.getProfileImageUrl(img);
+  }
 
   get isDarkMode() {
     return this.adminDashboardService.isDarkMode();

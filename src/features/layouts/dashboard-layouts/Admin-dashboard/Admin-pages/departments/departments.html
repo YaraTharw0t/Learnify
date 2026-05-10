@@ -103,6 +103,9 @@
                                 <button class="btn-action stats" (click)="openCourseStats(course)" title="Course Statistics">
                                     <i class="bi bi-bar-chart-fill"></i>
                                 </button>
+                                <button class="btn-action students" (click)="openCourseStudents(course)" title="Course Students">
+                                    <i class="bi bi-people-fill"></i>
+                                </button>
                                 <button class="btn-action lectures" (click)="openManageLectures(course)" title="Manage Lectures">
                                     <i class="bi bi-collection-play"></i>
                                 </button>
@@ -159,6 +162,14 @@
         [courseName]="selectedCourseForStats()?.name"
         (close)="isCourseStatsModalOpen.set(false)">
     </app-course-stats-modal>
+    }
+
+    @if (isCourseStudentsModalOpen()) {
+    <app-course-students-modal
+        [courseId]="selectedCourseForStudents()?.id || selectedCourseForStudents()?.courseId"
+        [courseName]="selectedCourseForStudents()?.name"
+        (close)="isCourseStudentsModalOpen.set(false)">
+    </app-course-students-modal>
     }
 
     <!-- Manage Schedule Modal -->

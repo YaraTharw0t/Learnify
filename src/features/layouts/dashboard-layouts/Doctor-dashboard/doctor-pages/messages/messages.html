@@ -21,7 +21,7 @@
                         <div class="shimmer-item" *ngFor="let i of [1,2,3,4]"></div>
                     </div>
                 } @else if (conversations().length > 0) {
-                    @for (conv of conversations(); track conv.id) {
+                    @for (conv of conversations(); track (conv.id || conv.otherParticipant?.id)) {
                         <div class="conversation-item" 
                              [class.active]="selectedConversation()?.id === conv.id"
                              (click)="selectConversation(conv)">
@@ -78,7 +78,7 @@
                                 <div class="message-row" [class.sent]="msg.isMe" [class.received]="!msg.isMe">
                                     <div class="message-bubble">
                                         <p>{{ msg.content }}</p>
-                                        <span class="msg-time">{{ msg.createdAt | date:'shortTime' }}</span>
+                                        <span class="timestamp">{{ msg.createdAt | date:'MMM d, h:mm a' }}</span>
                                     </div>
                                 </div>
                             }
@@ -139,7 +139,9 @@
                         @for (student of filteredStudents; track student.id) {
                             <div class="student-item" (click)="startNewChat(student)">
                                 <div class="avatar small">
-                                    <div class="placeholder-avatar">{{ student.fullName?.charAt(0) }}</div>
+                                    <div class="placeholder-avatar">
+                                        {{ student.fullName?.charAt(0)?.toUpperCase() || 'S' }}
+                                    </div>
                                 </div>
                                 <div class="student-info">
                                     <span class="name">{{ student.fullName }}</span>

@@ -3,6 +3,7 @@ import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { DoctorDashboardService } from '../../../../../Services/doctor-dashboard.service';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
+import { catchError, forkJoin, of } from 'rxjs';
 
 @Component({
   selector: 'app-messages',
@@ -52,11 +53,17 @@ export class Messages implements OnInit {
   }
 
   private getCurrentUserId(): string {
+    const serviceUser = this.service.currentUser();
+    // Check all possible ID fields
+    const id = serviceUser?.id || serviceUser?.userId || serviceUser?._id;
+    if (id) return id;
+
     if (isPlatformBrowser(this.platformId)) {
-      const user = localStorage.getItem('user');
-      if (user) {
+      const userData = localStorage.getItem('userData');
+      if (userData) {
         try {
-          return JSON.parse(user).id || '';
+          const parsed = JSON.parse(userData);
+          return parsed.id || parsed.userId || parsed._id || '';
         } catch (e) { return ''; }
       }
     }
@@ -67,11 +74,37 @@ export class Messages implements OnInit {
     this.isLoadingConversations.set(true);
     this.service.getConversations().subscribe({
       next: (res: any) => {
-        const items = res.data?.items || res.items || [];
-        const mapped = items.map((c: any) => ({
-          ...c,
-          otherParticipant: c.participants?.find((p: any) => p.id !== this.currentUserId) || c.otherParticipant || {}
-        }));
+        // Match student logic for raw data extraction
+        const rawData = res.data || res || [];
+        const items = (Array.isArray(rawData) ? rawData : (rawData.items || []))
+          .filter((c: any) => {
+            const otherId = c.otherUserId || c.participantId || '';
+            // Filter out system IDs like 00000000-0000-0000-0000-000000000000
+            return otherId && !otherId.startsWith('00000000');
+          });
+        
+        const mapped = items.map((c: any) => {
+          let rawDate = c.lastMessageAt || c.timestamp;
+          // Normalize UTC strings if missing indicator
+          if (rawDate && typeof rawDate === 'string' && !rawDate.endsWith('Z') && !rawDate.includes('+')) {
+            rawDate = rawDate.replace(' ', 'T') + 'Z';
+          }
+
+          return {
+            id: c.conversationId || c.id,
+            otherParticipant: {
+              id: c.otherUserId || c.participantId,
+              name: (c.otherUserName && c.otherUserName !== 'User') ? c.otherUserName : `Student (${(c.otherUserId || '').substring(0, 5)})`,
+              avatar: c.otherUserAvatar || null
+            },
+            lastMessage: {
+              content: c.lastMessage || 'Click to view messages',
+              createdAt: rawDate || new Date().toISOString()
+            },
+            unreadCount: c.unreadCount || c.unread_count || c.unReadCount || c.unread || 0
+          };
+        });
+        
         this.conversations.set(mapped);
         this.isLoadingConversations.set(false);
       },
@@ -84,21 +117,40 @@ export class Messages implements OnInit {
 
   selectConversation(conv: any) {
     this.selectedConversation.set(conv);
-    this.fetchMessages(conv.id);
+    if (conv.id && !conv.isTemp) {
+      this.fetchMessages(conv.id);
+    } else {
+      this.activeMessages.set([]);
+    }
   }
 
   fetchMessages(conversationId: string) {
     this.isLoadingMessages.set(true);
     this.service.getConversationMessages(conversationId).subscribe({
       next: (res: any) => {
-        const items = res.data?.items || res.items || [];
-        const mapped = items.map((m: any) => ({
-          ...m,
-          isMe: m.senderId === this.currentUserId || m.isMe
-        }));
+        const rawMessages = res.data || res || [];
+        const items = Array.isArray(rawMessages) ? rawMessages : [];
+        
+        const mapped = items.map((m: any) => {
+          let rawDate = m.sentAt || m.timestamp || m.createdAt;
+          // If date doesn't have a timezone indicator, assume it's UTC and append Z
+          if (rawDate && typeof rawDate === 'string' && !rawDate.endsWith('Z') && !rawDate.includes('+')) {
+            rawDate = rawDate.replace(' ', 'T') + 'Z';
+          }
+          
+          return {
+            id: m.id,
+            content: m.content || '',
+            senderId: m.senderId,
+            isMe: m.isMe === true || m.senderId === 'me' || m.senderId === this.currentUserId,
+            createdAt: rawDate || new Date().toISOString()
+          };
+        });
+        
         const sorted = mapped.sort((a: any, b: any) => 
           new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
         );
+        
         this.activeMessages.set(sorted);
         this.isLoadingMessages.set(false);
         this.scrollToBottom();
@@ -111,27 +163,48 @@ export class Messages implements OnInit {
   }
 
   sendMessage() {
-    if (!this.newMessageContent.trim() || !this.selectedConversation()) return;
+    const content = this.newMessageContent.trim();
+    const conv = this.selectedConversation();
+    if (!content || !conv || this.isSending()) return;
 
     this.isSending.set(true);
-    const conv = this.selectedConversation();
     const receiverId = conv.otherParticipant?.id;
     
-    this.service.sendMessage(receiverId, this.newMessageContent).subscribe({
+    this.service.sendMessage(receiverId, content).subscribe({
       next: (res: any) => {
-        console.log('✅ Message sent successfully to student:', res);
-        const msg = res.data || res;
-        msg.isMe = true;
-        this.activeMessages.update(msgs => [...msgs, msg]);
+        const resData = res.data || res;
+        const newMsg = {
+          id: resData.id || Math.random().toString(),
+          content: content,
+          senderId: 'me',
+          isMe: true,
+          createdAt: new Date().toISOString()
+        };
+
+        this.activeMessages.update(msgs => [...msgs, newMsg]);
         this.newMessageContent = '';
         this.isSending.set(false);
-        
-        // Update last message in sidebar
-        this.conversations.update(convs => convs.map(c => 
-          c.id === conv.id ? { ...c, lastMessage: msg } : c
-        ));
-        
         this.scrollToBottom();
+
+        if (!conv.id || conv.isTemp) {
+          // Manually add to list immediately for better UX
+          const newConvEntry = {
+            id: resData.conversationId || '',
+            otherParticipant: conv.otherParticipant,
+            lastMessage: { content, createdAt: new Date().toISOString() },
+            unreadCount: 0
+          };
+          
+          this.conversations.update(prev => [newConvEntry, ...prev.filter(c => c.otherParticipant?.id !== receiverId)]);
+          
+          // Then fetch real data after a short delay to ensure backend has processed it
+          setTimeout(() => this.fetchConversations(), 2000);
+        } else {
+          // Update last message in sidebar
+          this.conversations.update(convs => convs.map(c => 
+            c.id === conv.id ? { ...c, lastMessage: { content, createdAt: new Date().toISOString() } } : c
+          ));
+        }
       },
       error: (err) => {
         console.error('Error sending message:', err);
@@ -168,21 +241,51 @@ export class Messages implements OnInit {
 
   fetchAllStudents() {
     this.isLoadingStudents.set(true);
-    console.log('Fetching all courses to get students...');
     
-    this.service.getAllStudents().subscribe({
-      next: (res: any) => {
-        const data = res.data || res;
-        const students = data.items || data || [];
+    // First get all courses, then fetch students for each course
+    this.service.getDoctorCourses(1, 100).subscribe({
+      next: (coursesRes: any) => {
+        const data = coursesRes.data || coursesRes;
+        const courses = data.courses || [];
         
-        const mapped = students.map((s: any) => ({
-          ...s,
-          id: s.id || s.userId,
-          fullName: s.name || s.fullName || s.fullNameEn || `Student ${s.id?.substring(0,5)}`
-        }));
+        if (courses.length === 0) {
+          this.isLoadingStudents.set(false);
+          return;
+        }
 
-        this.availableStudents.set(mapped);
-        this.isLoadingStudents.set(false);
+        // Map each course to a student details request
+        const studentRequests = courses.map((c: any) => 
+          this.service.getCourseStudentsDetails(c.courseId).pipe(catchError(() => of([])))
+        );
+
+        forkJoin(studentRequests).subscribe({
+          next: (results: any) => {
+            const allStudents: any[] = [];
+            const seenIds = new Set<string>();
+
+            results.forEach((res: any) => {
+              const students = Array.isArray(res) ? res : (res.data?.items || res.items || []);
+              students.forEach((s: any) => {
+                const sId = s.studentId || s.id || s.userId;
+                if (sId && !seenIds.has(sId)) {
+                  seenIds.add(sId);
+                  allStudents.push({
+                    ...s,
+                    id: sId,
+                    fullName: s.fullName || s.name || `Student (${sId.substring(0, 8)})`
+                  });
+                }
+              });
+            });
+
+            this.availableStudents.set(allStudents);
+            this.isLoadingStudents.set(false);
+          },
+          error: (err) => {
+            console.error('Error in student fetch bridge:', err);
+            this.isLoadingStudents.set(false);
+          }
+        });
       },
       error: () => this.isLoadingStudents.set(false)
     });

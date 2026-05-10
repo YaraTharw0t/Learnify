@@ -1,10 +1,9 @@
 import { inject, Injectable, signal, effect } from '@angular/core';
 import { AdminEndpoints } from '../enums/admin-endpoints';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { AdminReportingResponse, UsersResponse, CreateStudentPayload, CreateDoctorPayload, CreateAdminPayload, GenericApiResponse } from '../interfaces/admin-dashboard';
+import { AdminReportingResponse, UsersResponse, CreateStudentPayload, CreateDoctorPayload, CreateAdminPayload, GenericApiResponse, SendNotificationPayload } from '../interfaces/admin-dashboard';
 import { map, Observable } from 'rxjs';
 import { AUTH_URL, REPORTING_URL, NOTIFICATION_URL, ACADEMIC_URL } from '../../Tokens/API-Token';
-import { SendNotificationPayload } from '../interfaces/admin-dashboard';
 
 @Injectable({
   providedIn: 'root',
@@ -282,7 +281,11 @@ export class AdminDashboardService {
 
   // --- نظام إدارة اللغة المركزي ---
   public currentLang = signal<string>(
-    typeof window !== 'undefined' ? localStorage.getItem('lang') || 'English' : 'English'
+    typeof window !== 'undefined' ? localStorage.getItem('lang') || 'en' : 'en'
+  );
+
+  public currentUser = signal<any>(
+    typeof window !== 'undefined' ? JSON.parse(localStorage.getItem('userData') || '{}') : {}
   );
 
   // --- عداد التنبيهات غير المقروءة ---
@@ -339,17 +342,51 @@ export class AdminDashboardService {
   }
 
   /**
-   * معالجة صور المحاضرات لضمان ظهورها
+   * Helper to ensure full image URL for courses/lectures
    */
-  getLectureImageUrl(url: string | undefined): string {
-    if (!url) return 'https://placehold.co/600x400/4f46e5/ffffff?text=Lecture';
+  getFullImageUrl(url: string | undefined): string {
+    if (!url || url === 'default-course.png' || url === 'string') {
+      return 'https://placehold.co/600x400/6366f1/ffffff?text=Course';
+    }
     
     if (url.startsWith('http://academic.learnefy.tech')) {
       url = url.replace('http://', 'https://');
     }
 
     if (url.startsWith('http')) return url;
-    return `${this.academicUrl}/api/v1/academic/uploads/${url}`;
+    
+    // Clean path
+    let cleanPath = url.trim();
+    if (cleanPath.startsWith('./')) cleanPath = cleanPath.substring(2);
+    if (cleanPath.startsWith('/')) cleanPath = cleanPath.substring(1);
+
+    if (cleanPath.toLowerCase().startsWith('uploads/')) {
+      return `${this.academicUrl}/${cleanPath}`;
+    }
+
+    return `${this.academicUrl}/Uploads/${cleanPath}`;
+  }
+
+  /**
+   * Helper for user profile images
+   */
+  getProfileImageUrl(url: string | undefined): string {
+    if (!url || url === 'default-user.png' || url === 'string') {
+      return 'https://placehold.co/400x400/6366f1/ffffff?text=User';
+    }
+
+    if (url.startsWith('http')) return url;
+    
+    let cleanPath = url.trim().replace(/\\/g, '/');
+    if (cleanPath.startsWith('./')) cleanPath = cleanPath.substring(2);
+    if (cleanPath.startsWith('/')) cleanPath = cleanPath.substring(1);
+
+    const cleanBase = this.baseUrl.endsWith('/') ? this.baseUrl.slice(0, -1) : this.baseUrl;
+    
+    if (cleanPath.toLowerCase().startsWith('uploads/')) {
+      return `${cleanBase}/${cleanPath}`;
+    }
+    return `${cleanBase}/Uploads/${cleanPath}`;
   }
 
   /**
@@ -561,7 +598,11 @@ export class AdminDashboardService {
   // --- Lecture Management (Admin) ---
   
   getCourseLectures(courseId: string): Observable<any> {
-    return this.http.get<any>(`${this.academicUrl}/api/v1/academic/courses/${courseId}/lectures?skipLoader=true`);
+    return this.http.get<any>(`${this.academicUrl}/api/v1/academic/admin/courses/${courseId}/lectures?skipLoader=true`);
+  }
+
+  getCourseStudentsDetails(courseId: string): Observable<any> {
+    return this.http.get<any>(`${this.academicUrl}${AdminEndpoints.STUDENTS_DETAILS}/${courseId}/students-details?skipLoader=true`);
   }
 
   addLecture(courseId: string, formData: FormData): Observable<GenericApiResponse> {
@@ -579,5 +620,35 @@ export class AdminDashboardService {
   // --- Schedule Management (Admin) ---
   uploadSchedule(formData: FormData): Observable<any> {
     return this.http.post<any>(`${this.academicUrl}/api/v1/academic/admin/schedule`, formData);
+  }
+
+  /**
+   * Handle image loading errors
+   */
+  public handleImageError(event: any) {
+    const currentSrc = event.target.src;
+    if (currentSrc.includes('/Uploads/')) {
+        const newSrc = currentSrc.replace('/Uploads/', '/api/v1/academic/uploads/');
+        if (newSrc !== currentSrc) {
+            event.target.src = newSrc;
+            return;
+        }
+    }
+    event.target.src = 'https://placehold.co/600x400/f1f5f9/6366f1?text=Image+Not+Found';
+    event.target.style.objectFit = 'cover';
+  }
+
+  /**
+   * هات بيانات الملف الشخصي للأدمن الحالي.
+   */
+  getAdminProfile(): Observable<any> {
+    return this.http.get<any>(`${this.baseUrl}/api/v1/auth/admin/profile?skipLoader=true`);
+  }
+
+  /**
+   * تحديث بيانات الأدمن (الاسم، الصورة).
+   */
+  updateAdminProfile(formData: FormData): Observable<GenericApiResponse> {
+    return this.http.put<GenericApiResponse>(`${this.baseUrl}/api/v1/auth/admin/profile`, formData);
   }
 }

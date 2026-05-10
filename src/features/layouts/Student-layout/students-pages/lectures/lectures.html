@@ -40,15 +40,20 @@
                              (error)="courseService.handleImageError($event)"
                              [alt]="lecture.title || lecture.name">
                         <div class="lecture-index-overlay">
-                            <span class="number">{{ i + 1 }}</span>
+                            <span class="number">{{ lecture.orderIndex || (i + 1) }}</span>
                         </div>
+                        @if (lecture.hasVideo) {
+                            <div class="play-indicator">
+                                <i class="bi bi-play-fill"></i>
+                            </div>
+                        }
                     </div>
                     
                     <div class="lecture-body">
                         <div class="title-row">
                             <h3 class="lecture-title">{{ lecture.title || lecture.name }}</h3>
                             @if (lecture.video?.isWatched) {
-                                <span class="watched-tag"><i class="bi bi-check-all"></i> Completed</span>
+                                <span class="watched-tag"><i class="bi bi-check-all"></i> {{ dashboardService.translate('completed') || 'Completed' }}</span>
                             }
                         </div>
                         <p class="lecture-description">
@@ -56,12 +61,14 @@
                         </p>
                         
                         <div class="lecture-meta">
-                            <span class="meta-item"><i class="bi bi-play-circle"></i> {{ lecture.video?.duration || 15 }} mins</span>
-                            @if (lecture.pdf) {
-                                <span class="meta-item"><i class="bi bi-file-earmark-text"></i> PDF</span>
+                            @if (lecture.hasVideo) {
+                                <span class="meta-item video"><i class="bi bi-play-circle"></i> Video</span>
                             }
-                            @if (lecture.assignment) {
-                                <span class="meta-item"><i class="bi bi-pencil-square"></i> Task</span>
+                            @if (lecture.hasPdf) {
+                                <span class="meta-item pdf"><i class="bi bi-file-earmark-text"></i> PDF</span>
+                            }
+                            @if (lecture.hasAssignment) {
+                                <span class="meta-item task"><i class="bi bi-pencil-square"></i> Task</span>
                             }
                         </div>
                     </div>

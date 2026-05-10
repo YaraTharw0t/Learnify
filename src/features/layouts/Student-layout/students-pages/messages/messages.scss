@@ -1,16 +1,19 @@
 .messages-page-container {
-  padding: 2rem 0;
-  height: calc(100vh - 150px);
+  padding: 1rem 0;
+  height: 550px; /* Golden compact height */
+  margin-bottom: 2rem;
+  position: relative;
+  z-index: 10;
   
   .messages-card {
     background: white;
-    border-radius: 30px;
-    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.08);
-    height: calc(100vh - 220px); /* Responsive height to avoid footer */
+    border-radius: 20px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+    height: 100%; 
     display: grid;
-    grid-template-columns: 350px 1fr;
+    grid-template-columns: 280px 1fr;
     overflow: hidden;
-    border: 1px solid #f1f5f9;
+    border: 1px solid #e2e8f0;
   }
 
   /* Sidebar: Conversation List */
@@ -68,11 +71,26 @@
         }
 
         .meta {
-          text-align: right;
-          .time { font-size: 0.7rem; color: #94a3b8; }
-          .badge { 
-            background: #5047E4; color: white; border-radius: 50%; width: 18px; height: 18px; 
-            display: flex; align-items: center; justify-content: center; font-size: 0.65rem; margin-top: 5px;
+          display: flex;
+          flex-direction: column;
+          align-items: flex-end;
+          gap: 8px;
+          
+          .time { font-size: 0.75rem; color: #94a3b8; }
+          .badge {
+            background: #ef4444; /* Vibrant Red */
+            color: white;
+            font-size: 0.7rem;
+            padding: 4px 8px;
+            border-radius: 50%;
+            min-width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            box-shadow: 0 4px 10px rgba(239, 68, 68, 0.3);
+            animation: pulse-red 2s infinite;
           }
         }
       }
@@ -84,9 +102,11 @@
     display: flex;
     flex-direction: column;
     background: white;
+    height: 100%; /* Force it to stay inside the card */
+    overflow: hidden; /* Prevent children from pushing the card out */
 
     .chat-header {
-      padding: 1.5rem 2.5rem;
+      padding: 1rem 2rem;
       border-bottom: 1px solid #f1f5f9;
       display: flex;
       justify-content: space-between;
@@ -104,13 +124,18 @@
     }
 
     .messages-viewport {
-      flex: 1;
-      padding: 1.5rem 2.5rem;
-      overflow-y: auto;
+      flex: 1; 
+      min-height: 0; 
+      overflow-y: auto !important;
+      padding: 1rem 1.25rem;
       background: #fcfdfe;
       display: flex;
       flex-direction: column;
-      gap: 1rem;
+      gap: 1.5rem; /* Better breathing room between messages */
+
+      /* Custom Scrollbar */
+      &::-webkit-scrollbar { width: 5px; }
+      &::-webkit-scrollbar-thumb { background: #5047E4; border-radius: 10px; }
 
       .message-row {
         display: flex;
@@ -121,7 +146,7 @@
 
         .bubble {
           max-width: 60%;
-          padding: 1rem 1.5rem;
+          padding: 0.75rem 1rem;
           border-radius: 20px;
           font-size: 0.95rem;
           line-height: 1.6;
@@ -157,17 +182,20 @@
     }
 
     .chat-footer {
-      padding: 2rem 2.5rem;
+      flex-shrink: 0; /* Important: prevents footer from disappearing */
+      padding: 0.8rem 1.5rem 1.25rem;
       border-top: 1px solid #f1f5f9;
+      background: white;
       
       .input-container {
-        background: #f8fafc;
-        border: 1px solid #e2e8f0;
+        background: #fcfdfe;
+        border: 1.5px solid #eef2f6;
         border-radius: 20px;
-        padding: 0.75rem 1.5rem;
+        padding: 0.8rem 1.5rem; /* Slightly taller */
         display: flex;
         align-items: center;
         gap: 15px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.03); /* Subtle depth */
         
         .action-btn {
           background: none; border: none; cursor: pointer; color: #94a3b8; transition: all 0.2s;
@@ -219,8 +247,13 @@
     color: #94a3b8;
 
     i { font-size: 5rem; margin-bottom: 1.5rem; opacity: 0.3; }
-    h3 { color: #64748b; font-weight: 700; margin-bottom: 0.5rem; }
+    p { color: #94a3b8; }
   }
+}
+
+/* Global Fixes to hide footer on this page */
+:host-context(.messages-page-container) ~ app-footer {
+  display: none !important;
 }
 
 /* Dark Mode */
@@ -245,4 +278,10 @@
     .messages-viewport { background: #0f172a; .message-row.other .bubble { background: #334155; color: #e2e8f0; } }
     .chat-footer { background: #1e293b; border-color: #334155; .input-container { background: #0f172a; border-color: #334155; input { color: white; } } }
   }
+}
+
+@keyframes pulse-red {
+  0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4); }
+  70% { transform: scale(1.05); box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+  100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
 }

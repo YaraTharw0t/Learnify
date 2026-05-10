@@ -16,6 +16,15 @@ export class WelcomeBanner {
   
   today = new Date();
   
-  // We can try to get the doctor's name from the token in the future
-  doctorName = 'Ehab Gamal'; 
+  get doctorName(): string {
+    const user = this.service.currentUser();
+    return user?.fullName || user?.name || 'Instructor';
+  }
+
+  get greeting(): string {
+    const hour = this.today.getHours();
+    if (hour < 12) return 'Good Morning';
+    if (hour < 18) return 'Good Afternoon';
+    return 'Good Evening';
+  }
 }

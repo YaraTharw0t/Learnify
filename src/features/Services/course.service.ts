@@ -1,7 +1,8 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable, map } from 'rxjs';
-import { AcademicEndpoints, ExamEndpoints, GradeEndpoints } from '../enums/academic-endpoints';
+import { AcademicEndpoints, ExamEndpoints } from '../enums/academic-endpoints';
+import { GradeEndpoints } from '../enums/grade-endpoints';
 import { ACADEMIC_URL, AUTH_URL, EXAM_URL, GRADE_URL, ATTENDANCE_URL, PROGRESS_URL } from '../../Tokens/API-Token';
 import { BaseResponse, Course } from '../interfaces/course';
 import { Lecture } from '../interfaces/lecture';
@@ -205,7 +206,17 @@ export class CourseService {
   // --- Grades (Grade Service) ---
 
   getMidtermGrade(courseId: string): Observable<any> {
-    const url = `${this.gradeUrl}${GradeEndpoints.COURSE_MIDTERM.replace('{courseId}', courseId)}`;
+    const url = `${this.gradeUrl}${GradeEndpoints.STUDENT_MIDTERM.replace('{courseId}', courseId)}`;
+    return this.http.get<any>(url).pipe(map(res => res?.data || res));
+  }
+
+  getFinalGrade(courseId: string): Observable<any> {
+    const url = `${this.gradeUrl}${GradeEndpoints.STUDENT_FINAL.replace('{courseId}', courseId)}`;
+    return this.http.get<any>(url).pipe(map(res => res?.data || res));
+  }
+
+  getGPA(): Observable<any> {
+    const url = `${this.gradeUrl}${GradeEndpoints.STUDENT_GPA}`;
     return this.http.get<any>(url).pipe(map(res => res?.data || res));
   }
 }

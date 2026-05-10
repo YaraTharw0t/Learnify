@@ -29,8 +29,11 @@
                 }
             </div>
             <div class="navbar-profile">
-                <img src="./Logo.png" alt="">
-                <p>Admin</p>
+                <img [src]="getProfileImage()" alt="Profile">
+                <div class="user-meta">
+                    <p class="name">{{ currentUser()?.fullName || 'Admin' }}</p>
+                    <p class="role">{{ currentUser()?.role || 'Administrator' }}</p>
+                </div>
                 <i class="bi bi-chevron-down"></i>
             </div>
         </div>

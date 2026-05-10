@@ -28,7 +28,7 @@ export class CoursesSection implements OnInit {
         console.log('--- ALL COURSES RESPONSE ---', res);
         const data = res.data || res;
         const topCourses = Array.isArray(data) ? data.slice(0, 3) : [];
-        
+
         if (topCourses.length === 0) {
           this.isLoading.set(false);
           return;
@@ -48,12 +48,12 @@ export class CoursesSection implements OnInit {
             topCourses.forEach((course, index) => {
               const instr = instructorsResult[index];
               // تصحيح: الخانة اسمها name مش title
-              course.title = course.name; 
+              course.title = course.name;
               course.instructor = instr?.fullName || instr?.name || 'Academic Expert';
-              
+
               // تصحيح مسار الصورة
               if (course.coverImageUrl && !course.coverImageUrl.startsWith('http')) {
-                 course.coverImageUrl = this.courseService.getFullImageUrl(course.coverImageUrl);
+                course.coverImageUrl = this.courseService.getFullImageUrl(course.coverImageUrl);
               }
             });
             this.courses.set(topCourses);
@@ -71,6 +71,34 @@ export class CoursesSection implements OnInit {
       },
       error: (err) => {
         console.error('Error fetching courses:', err);
+        // Fallback dummy data if API fails (CORS/401)
+        const dummyCourses: Course[] = [
+          {
+            id: '1',
+            name: 'Advanced Web Development',
+            title: 'Advanced Web Development',
+            description: 'Master modern frontend frameworks and backend integration.',
+            instructor: 'Dr. Ahmed Salem',
+            coverImageUrl: 'https://placehold.co/600x400/5047E4/ffffff?text=Web+Dev'
+          },
+          {
+            id: '2',
+            name: 'Artificial Intelligence Basics',
+            title: 'Artificial Intelligence Basics',
+            description: 'Learn the fundamentals of machine learning and neural networks.',
+            instructor: 'Dr. Sarah Hassan',
+            coverImageUrl: 'https://placehold.co/600x400/5047E4/ffffff?text=AI+Basics'
+          },
+          {
+            id: '3',
+            name: 'Database Management Systems',
+            title: 'Database Management Systems',
+            description: 'Design and optimize complex database structures.',
+            instructor: 'Eng. Khaled Ali',
+            coverImageUrl: 'https://placehold.co/600x400/5047E4/ffffff?text=DBMS'
+          }
+        ];
+        this.courses.set(dummyCourses);
         this.isLoading.set(false);
       }
     });

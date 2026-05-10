@@ -36,35 +36,29 @@
         <div class="lectures-list" *ngIf="!isLoading()">
             <div class="lecture-row animate-in" *ngFor="let lecture of lectures(); let i = index" [style.animation-delay]="i * 0.05 + 's'">
                 
-                <div class="lecture-thumb">
-                    <img [src]="service.getFullImageUrl(lecture.thumbnailUrl || lecture.imageUrl)" 
-                         (error)="service.handleImageError($event)"
-                         alt="Lecture Thumbnail">
-                    <span class="order-badge">#{{ lecture.orderIndex || (i + 1) }}</span>
-                </div>
-
                 <div class="lecture-info">
                     <div class="details">
+                        <div class="lecture-number">#{{ lecture.orderIndex || (i + 1) }}</div>
                         <h3>{{ lecture.title }}</h3>
                         <div class="badges">
-                            <span class="badge pdf" *ngIf="lecture.pdfUrl"><i class="bi bi-file-earmark-pdf"></i> PDF</span>
-                            <span class="badge video" *ngIf="lecture.videoUrl"><i class="bi bi-play-circle"></i> Video</span>
+                            <span class="badge pdf" *ngIf="lecture.hasPdf"><i class="bi bi-file-earmark-check-fill"></i> PDF Uploaded</span>
+                            <span class="badge video" *ngIf="lecture.hasVideo"><i class="bi bi-play-btn-fill"></i> Video Uploaded</span>
                         </div>
                     </div>
                 </div>
 
                 <div class="lecture-actions">
                     <!-- PDF Upload -->
-                    <label class="btn-upload pdf" [class.disabled]="isUploading() === lecture.id">
-                        <i class="bi bi-file-earmark-plus"></i>
-                        {{ lecture.pdfUrl ? 'Update PDF' : 'Add PDF' }}
+                    <label class="btn-upload pdf" [class.uploaded]="lecture.hasPdf" [class.disabled]="isUploading() === lecture.id">
+                        <i class="bi" [class.bi-file-earmark-check]="lecture.hasPdf" [class.bi-file-earmark-plus]="!lecture.hasPdf"></i>
+                        {{ lecture.hasPdf ? (service.currentLang() === 'ar' ? 'تعديل الملف' : 'Update PDF') : (service.currentLang() === 'ar' ? 'رفع PDF' : 'Add PDF') }}
                         <input type="file" (change)="onFileSelected($event, 'pdf', lecture.id)" accept=".pdf" [disabled]="isUploading() === lecture.id" />
                     </label>
 
                     <!-- Video Upload -->
-                    <label class="btn-upload video" [class.disabled]="isUploading() === lecture.id">
-                        <i class="bi bi-camera-video"></i>
-                        {{ lecture.videoUrl ? 'Update Video' : 'Add Video' }}
+                    <label class="btn-upload video" [class.uploaded]="lecture.hasVideo" [class.disabled]="isUploading() === lecture.id">
+                        <i class="bi" [class.bi-play-circle-fill]="lecture.hasVideo" [class.bi-camera-video]="!lecture.hasVideo"></i>
+                        {{ lecture.hasVideo ? (service.currentLang() === 'ar' ? 'تعديل الفيديو' : 'Update Video') : (service.currentLang() === 'ar' ? 'رفع فيديو' : 'Add Video') }}
                         <input type="file" (change)="onFileSelected($event, 'video', lecture.id)" accept="video/*" [disabled]="isUploading() === lecture.id" />
                     </label>
                 </div>
@@ -79,6 +73,86 @@
             <div class="empty-lectures" *ngIf="lectures().length === 0">
                 <i class="bi bi-journal-x"></i>
                 <p>No lectures added to this course yet.</p>
+            </div>
+        </div>
+    <!-- Student Progress & Engagement Section -->
+    <div class="students-section">
+        <div class="section-header">
+            <div class="header-main">
+                <h2><i class="bi bi-person-badge-fill"></i> {{ service.currentLang() === 'ar' ? 'متابعة تقدم الطلاب وتفاعلهم' : 'Student Progress & Engagement' }}</h2>
+                <span class="count-badge">{{ students().length }} Students Enrolled</span>
+            </div>
+            <p>{{ service.currentLang() === 'ar' ? 'راقب مدى تفاعل الطلاب مع المحاضرات والمواد العلمية المرفوعة.' : 'Track how students are interacting with your lectures and materials.' }}</p>
+        </div>
+
+        <div class="progress-table-container" *ngIf="!isLoadingStudents()">
+            <div class="table-wrapper">
+                <table class="progress-table" *ngIf="students().length > 0">
+                    <thead>
+                        <tr>
+                            <th>Student</th>
+                            <th>Overall Progress</th>
+                            <th>Status</th>
+                            <th>Email Address</th>
+                            <th>Attendance</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let student of students()" class="student-row animate-in">
+                            <td class="student-cell">
+                                <div class="avatar-box">
+                                    {{ (student.fullName || 'S').charAt(0).toUpperCase() }}
+                                </div>
+                                <div class="name-id">
+                                    <span class="name">{{ student.fullName }}</span>
+                                    <span class="id">ID: {{ student.studentId.substring(0,8) }}</span>
+                                </div>
+                            </td>
+                            <td class="progress-cell">
+                                <div class="progress-info">
+                                    <p-progressBar [value]="student.progress || 0" 
+                                                 [showValue]="false" 
+                                                 [color]="(student.progress || 0) > 70 ? '#22c55e' : ((student.progress || 0) > 30 ? '#eab308' : '#ef4444')"
+                                                 [style]="{'height': '8px', 'width': '100%'}">
+                                    </p-progressBar>
+                                    <span class="percent">{{ student.progress || 0 }}%</span>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="status-badge" [class.active]="(student.progress || 0) > 50" [class.struggling]="(student.progress || 0) <= 50">
+                                    <i class="bi" [class.bi-lightning-fill]="(student.progress || 0) > 50" [class.bi-exclamation-triangle-fill]="(student.progress || 0) <= 50"></i>
+                                    {{ (student.progress || 0) > 50 ? 'Active' : 'At Risk' }}
+                                </span>
+                            </td>
+                            <td class="email-cell">
+                                <span class="email-text" [pTooltip]="student.email">{{ student.email }}</span>
+                            </td>
+                            <td class="actions-cell">
+                                <button class="btn-present" 
+                                        [class.is-present]="student.isPresent" 
+                                        (click)="markStudentAsPresent(student)"
+                                        [disabled]="student.isPresent">
+                                    <i class="bi" [class.bi-check-all]="student.isPresent" [class.bi-check-lg]="!student.isPresent"></i>
+                                    {{ student.isPresent ? 'Present' : 'Mark' }}
+                                </button>
+                                <button class="btn-msg" pTooltip="Send Message">
+                                    <i class="bi bi-chat-dots"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="empty-students" *ngIf="students().length === 0">
+                <i class="bi bi-person-x"></i>
+                <p>No students enrolled in this course yet.</p>
+            </div>
+        </div>
+
+        <div class="loading-students" *ngIf="isLoadingStudents()">
+            <div class="skeleton-loader">
+                <div class="skeleton-item" *ngFor="let i of [1,2,3]"></div>
             </div>
         </div>
     </div>

@@ -30,8 +30,25 @@ export class DoctorDashboard implements OnInit {
   }
 
   ngOnInit() {
-    // Apply saved theme
+    // 1. Fetch fresh profile data immediately to update navbar
     if (isPlatformBrowser(this.platformId)) {
+      this.service.getDoctorProfile().subscribe({
+        next: (res: any) => {
+          const userData = JSON.parse(localStorage.getItem('userData') || '{}');
+          const updatedData = { 
+            ...userData, 
+            fullName: res.fullName || res.data?.fullName,
+            email: res.email || res.data?.email,
+            role: res.role || res.data?.role,
+            image: res.profileImageUrl || res.data?.profileImageUrl || res.image
+          };
+          localStorage.setItem('userData', JSON.stringify(updatedData));
+          this.service.currentUser.set(updatedData);
+        },
+        error: (err) => console.error('Dashboard failed to fetch doctor profile', err)
+      });
+
+      // 2. Apply saved theme
       const isDark = this.service.isDarkMode();
       document.documentElement.classList.toggle('dark-mode', isDark);
       if (isDark) {

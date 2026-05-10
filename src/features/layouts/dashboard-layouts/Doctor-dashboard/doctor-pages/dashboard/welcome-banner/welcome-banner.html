@@ -2,7 +2,7 @@
     <div class="container">
         <div class="content">
             <div class="title">
-                <h1>{{ service.translate('good_morning') }}, Dr. {{ doctorName }} 👋</h1>
+                <h1>{{ greeting }}, Dr. {{ doctorName }} 👋</h1>
                 <p>{{ today | date:'EEEE, d MMMM yyyy' }}</p>
                 @if (stats) {
                     <p class="subtitle">You have <span>{{ stats.totalCourses || 0 }}</span> active courses today</p>
