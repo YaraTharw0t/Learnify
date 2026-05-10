@@ -119,9 +119,13 @@ import { Router } from '@angular/router';
       overflow: hidden;
       transform-origin: top left;
 
-      @media (max-width: 480px) {
-        width: 300px;
-        left: -50px; // Shift slightly for very small screens
+      @media (max-width: 991px) {
+        position: fixed;
+        top: 80px;
+        left: 10px;
+        right: 10px;
+        width: calc(100% - 20px);
+        transform-origin: top center;
       }
     }
 
@@ -386,8 +390,15 @@ export class NotificationDropdownComponent {
 
   formatTime(date: any): string {
     if (!date) return '';
+    
+    let rawDate = date;
+    // Normalize UTC strings if missing indicator (like in messages)
+    if (rawDate && typeof rawDate === 'string' && !rawDate.endsWith('Z') && !rawDate.includes('+')) {
+      rawDate = rawDate.replace(' ', 'T') + 'Z';
+    }
+    
     const now = new Date();
-    const then = new Date(date);
+    const then = new Date(rawDate);
     const diff = now.getTime() - then.getTime();
     
     const minutes = Math.floor(diff / 60000);

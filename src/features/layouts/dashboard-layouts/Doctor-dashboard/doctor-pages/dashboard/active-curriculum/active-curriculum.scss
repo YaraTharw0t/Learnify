@@ -40,6 +40,31 @@
             position: relative;
             overflow: hidden;
 
+            @media (max-width: 600px) {
+                flex-direction: column;
+                height: auto;
+                gap: 1rem;
+                padding: 1rem;
+
+                .course-image {
+                    width: 100% !important;
+                    height: 120px !important;
+                }
+
+                .course-details {
+                    .course-header {
+                        flex-direction: column;
+                        gap: 0.5rem;
+                        align-items: flex-start !important;
+                    }
+                    
+                    .course-actions {
+                        flex-direction: column;
+                        button { width: 100%; justify-content: center; }
+                    }
+                }
+            }
+
             &:hover {
                 background: #ffffff;
                 border-color: #3b82f6;

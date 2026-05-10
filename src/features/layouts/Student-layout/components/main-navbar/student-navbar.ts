@@ -144,6 +144,8 @@ export class StudentNavbar implements OnInit, AfterViewInit, OnDestroy {
 
   // تحريك المؤشر للعنصر الذي يقف عليه الماوس
   moveIndicator(target: any) {
+    if (isPlatformBrowser(this.platformId) && window.innerWidth < 992) return;
+    
     const el = (target as HTMLElement).closest('a') as HTMLElement;
     if (!el) return;
 
@@ -157,6 +159,10 @@ export class StudentNavbar implements OnInit, AfterViewInit, OnDestroy {
   // إعادة المؤشر للعنصر النشط (Active) عند خروج الماوس
   resetIndicator() {
     if (!isPlatformBrowser(this.platformId)) return;
+    if (window.innerWidth < 992) {
+      this.indicatorStyle = { ...this.indicatorStyle, opacity: '0' };
+      return;
+    }
 
     const navList = this.el.nativeElement.querySelector('.navbar-nav');
     if (!navList) return;

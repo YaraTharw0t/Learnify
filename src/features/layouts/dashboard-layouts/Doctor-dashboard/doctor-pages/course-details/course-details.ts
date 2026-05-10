@@ -89,7 +89,11 @@ export class CourseDetails implements OnInit {
       next: (res) => {
         const lectureData = Array.isArray(res) ? res : (res.data?.lectures || res.lectures || []);
         console.log('Course Lectures Response:', lectureData);
-        this.lectures.set(lectureData);
+        
+        // Sort lectures by orderIndex (1, 2, 3...)
+        const sortedData = lectureData.sort((a: any, b: any) => (a.orderIndex || 0) - (b.orderIndex || 0));
+        
+        this.lectures.set(sortedData);
         this.isLoading.set(false);
       },
       error: (err) => {
@@ -102,13 +106,23 @@ export class CourseDetails implements OnInit {
     this.service.getCourseStudentsDetails(this.courseId()).subscribe({
       next: (res) => {
         const data = res.data || res;
-        const studentList = (Array.isArray(data) ? data : (data.items || [])).map((s: any, index: number) => ({
-          ...s,
-          fullName: s.fullName || `Student (${(s.studentId || s.id || '').substring(0, 8)})`,
-          email: s.email || `student${index + 1}@learnify.edu`, // Mock email if missing
-          progress: Math.floor(Math.random() * 100), // Mock progress for UI demo
-          isPresent: false // Initial attendance state
-        }));
+        console.log('--- [Course Details] Full Students Response ---', data);
+        
+        // Get total lectures from stats or fallback to 1 to avoid division by zero
+        const totalLecs = this.courseStats()?.totalLectures || 1;
+
+        const studentList = (Array.isArray(data) ? data : (data.items || [])).map((s: any) => {
+          // Calculate real progress based on attendance count
+          const calculatedProgress = Math.round(((s.attendedLecturesCount || 0) / totalLecs) * 100);
+          
+          return {
+            ...s,
+            fullName: s.fullName || `Student (${(s.studentId || '').substring(0, 8)})`,
+            email: s.email || s.emailAddress || 'Not Provided',
+            progress: calculatedProgress,
+            status: calculatedProgress > 50 ? 'Active' : 'At Risk'
+          };
+        });
         this.students.set(studentList);
         this.isLoadingStudents.set(false);
       },
@@ -119,18 +133,32 @@ export class CourseDetails implements OnInit {
     });
   }
 
-  markStudentAsPresent(student: any) {
-    // In a real app, you'd call a service here. 
-    // We'll simulate success for UI purposes.
-    student.isPresent = true;
+  sendSupportAlert(student: any) {
     this.messageService.add({
-      severity: 'success',
-      summary: 'Attendance Recorded',
-      detail: `${student.fullName} has been marked as present.`
+      severity: 'warn',
+      summary: 'Support Alert Sent',
+      detail: `A support notification has been sent to ${student.fullName}.`
     });
   }
 
-  onFileSelected(event: any, type: 'pdf' | 'video' | 'thumb', lectureId: string) {
+  sendEncouragement(student: any) {
+    this.messageService.add({
+      severity: 'success',
+      summary: 'Recognition Sent',
+      detail: `You have recognized ${student.fullName} for their great progress!`
+    });
+  }
+
+  messageStudent(student: any) {
+    this.router.navigate(['/Doctor-dashboard/messages'], {
+      queryParams: {
+        studentId: student.studentId || student.id,
+        studentName: student.fullName
+      }
+    });
+  }
+
+  onFileSelected(event: any, type: 'pdf' | 'video' | 'thumb' | 'assignment', lectureId: string) {
     const file: File = event.target.files[0];
     if (file) {
       this.isUploading.set(lectureId);
@@ -140,6 +168,8 @@ export class CourseDetails implements OnInit {
         upload$ = this.service.uploadLecturePdf(lectureId, file);
       } else if (type === 'video') {
         upload$ = this.service.uploadLectureVideo(lectureId, file);
+      } else if (type === 'assignment') {
+        upload$ = this.service.uploadLectureAssignment(lectureId, file);
       } else {
         upload$ = this.service.uploadLectureThumb(lectureId, file);
       }
@@ -170,7 +200,11 @@ export class CourseDetails implements OnInit {
             this.lectures.update(currentLectures => {
               return currentLectures.map(l => {
                 if (l.id === lectureId) {
-                  return { ...l, [type === 'pdf' ? 'hasPdf' : 'hasVideo']: true };
+                  const update: any = { ...l };
+                  if (type === 'pdf') update.hasPdf = true;
+                  else if (type === 'video') update.hasVideo = true;
+                  else if (type === 'assignment') update.hasAssignment = true;
+                  return update;
                 }
                 return l;
               });

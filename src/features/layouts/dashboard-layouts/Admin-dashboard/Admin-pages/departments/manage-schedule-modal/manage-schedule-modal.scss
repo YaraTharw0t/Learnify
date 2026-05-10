@@ -397,3 +397,44 @@
     from { transform: translateY(20px); opacity: 0; }
     to { transform: translateY(0); opacity: 1; }
 }
+@media (max-width: 640px) {
+    .modal-container {
+        width: 95%;
+        border-radius: 20px;
+    }
+
+    .modal-header {
+        padding: 16px 20px;
+        
+        .title-group {
+            gap: 12px;
+            .icon-wrapper { width: 38px; height: 38px; font-size: 16px; }
+            h2 { font-size: 1.1rem; }
+        }
+    }
+
+    .modal-body {
+        padding: 20px;
+    }
+
+    .form-grid {
+        grid-template-columns: 1fr !important;
+        gap: 15px;
+    }
+
+    .file-upload-area {
+        .upload-box {
+            min-height: 150px;
+        }
+        .upload-label {
+            padding: 25px;
+            i { font-size: 2.5rem; }
+            span { font-size: 1rem; }
+        }
+    }
+
+    .form-actions {
+        flex-direction: column-reverse;
+        button { width: 100%; justify-content: center; }
+    }
+}

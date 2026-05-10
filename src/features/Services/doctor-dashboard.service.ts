@@ -209,6 +209,19 @@ export class DoctorDashboardService {
     return this.http.post<any>(`${targetUrl}${url}`, formData);
   }
 
+  // Upload Assignment for a lecture
+  // NOTE: This endpoint is currently returning 405/404 from backend. 
+  // It is prepared to match the PDF/Video upload pattern (/admin/lectures/{id}/assignment)
+  uploadLectureAssignment(lectureId: string, file: File): Observable<any> {
+    const url = AcademicEndpoints.ADMIN_LECTURE_ASSIGNMENT.replace('{lectureId}', lectureId);
+    const formData = new FormData();
+    formData.append('file', file);
+    
+    const targetUrl = this.academicUrl;
+    // تم التجهيز بـ POST لتطابق نمط الرفع الإداري الناجح في باقي الملفات
+    return this.http.post<any>(`${targetUrl}${url}`, formData);
+  }
+
   // Upload Thumbnail for a lecture
   uploadLectureThumb(lectureId: string, file: File): Observable<any> {
     // نستخدم نفس الـ endpoint الخاص بتحديث المحاضرة في الأدمن لأنه هو اللي بيقبل الـ image
@@ -320,7 +333,7 @@ export class DoctorDashboardService {
   }
 
   // Notification Methods
-  getNotifications(page: number = 1, pageSize: number = 10): Observable<any> {
+  getNotifications(page: number = 1, pageSize: number = 20): Observable<any> {
     const url = NotificationEndpoints.GET_ALL;
     const targetUrl = this.notificationUrl;
     let params = new HttpParams()
@@ -331,9 +344,16 @@ export class DoctorDashboardService {
     return this.http.get<any>(`${targetUrl}${url}`, { params }).pipe(
       map(res => {
         if (page === 1) {
-          const items = res.data?.items || res.items || [];
-          const unread = items.filter((n: any) => !n.isRead).length;
-          this.unreadCount.set(unread);
+          // Try to get total unread count from API first if available
+          const totalUnread = res.totalUnreadCount ?? res.total_unread ?? res.unreadCount ?? res.unread_count ?? res.totalUnread;
+          if (totalUnread !== undefined) {
+            this.unreadCount.set(totalUnread);
+          } else {
+            const rawData = res.data || res || [];
+            const items = Array.isArray(rawData) ? rawData : (rawData.items || []);
+            const unread = items.filter((n: any) => !(n.isRead ?? n.is_read ?? n.read)).length;
+            this.unreadCount.set(unread);
+          }
         }
         return res;
       })
@@ -369,7 +389,7 @@ export class DoctorDashboardService {
   }
 
   // Messaging Methods
-  getConversations(page: number = 1, pageSize: number = 10): Observable<any> {
+  getConversations(page: number = 1, pageSize: number = 20): Observable<any> {
     const url = MessageEndpoints.CONVERSATIONS;
     const targetUrl = this.messageUrl;
     let params = new HttpParams()
@@ -378,13 +398,19 @@ export class DoctorDashboardService {
       .set('skipLoader', 'true');
     return this.http.get<any>(`${targetUrl}${url}`, { params }).pipe(
       map(res => {
-        const rawData = res.data || res || [];
-        const items = Array.isArray(rawData) ? rawData : (rawData.items || []);
-        const total = items.reduce((sum: number, conv: any) => {
-          const count = conv.unreadCount || conv.unread_count || conv.unReadCount || conv.unread || 0;
-          return sum + count;
-        }, 0);
-        this.unreadMessagesCount.set(total);
+        // Try to get total unread messages from API first
+        const totalUnreadMsg = res.totalUnreadMessages ?? res.total_unread_messages ?? res.totalUnread ?? res.unreadCount ?? res.unread_count;
+        if (totalUnreadMsg !== undefined) {
+          this.unreadMessagesCount.set(totalUnreadMsg);
+        } else {
+          const rawData = res.data || res || [];
+          const items = Array.isArray(rawData) ? rawData : (rawData.items || []);
+          const total = items.reduce((sum: number, conv: any) => {
+            const count = conv.unreadCount ?? conv.unread_count ?? conv.unReadCount ?? conv.unread ?? 0;
+            return sum + count;
+          }, 0);
+          this.unreadMessagesCount.set(total);
+        }
         return res;
       })
     );

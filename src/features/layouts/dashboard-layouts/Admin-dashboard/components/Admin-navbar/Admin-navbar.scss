@@ -268,10 +268,14 @@
 }
 
 @media (max-width: 768px) {
+    .navbar-container {
+        padding: 10px 15px;
+    }
+
     .navbar-left {
         .menu-toggle {
             display: flex;
-            
+            padding: 8px 10px;
             p {
                 display: none;
             }
@@ -279,10 +283,39 @@
     }
 
     .navbar-search {
-        width: 150px;
+        width: 120px;
+        padding: 8px 12px;
+        margin-left: 10px;
+        input { font-size: 0.85rem; }
     }
 
-    .navbar-profile p {
-        display: none;
+    .navbar-actions {
+        gap: 8px;
+        .lang-toggle {
+            padding: 2px;
+            button { padding: 4px 6px; font-size: 0.7rem; }
+        }
+        .theme-btn, .navbar-notification {
+            width: 36px;
+            height: 36px;
+            font-size: 1rem;
+            i { font-size: 1.1rem; }
+        }
+    }
+
+    .navbar-profile {
+        padding: 4px;
+        gap: 6px;
+        img { width: 32px; height: 32px; border-radius: 8px; }
+        p {
+            display: none;
+        }
+        i.bi-chevron-down { display: none; }
+    }
+}
+
+@media (max-width: 480px) {
+    .navbar-search {
+        display: none; /* Hide search on very small screens to save space */
     }
 }

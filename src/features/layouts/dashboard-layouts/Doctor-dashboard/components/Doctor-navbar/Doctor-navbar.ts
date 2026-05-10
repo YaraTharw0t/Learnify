@@ -23,12 +23,12 @@ export class DoctorNavbar implements OnInit {
 
   ngOnInit() {
     if (isPlatformBrowser(this.platformId)) {
-      this.service.getNotifications(1, 1).subscribe();
-      this.service.getConversations(1, 1).subscribe();
+      this.service.getNotifications(1, 20).subscribe();
+      this.service.getConversations(1, 20).subscribe();
       
       this.interval = setInterval(() => {
-        this.service.getNotifications(1, 1).subscribe();
-        this.service.getConversations(1, 1).subscribe();
+        this.service.getNotifications(1, 20).subscribe();
+        this.service.getConversations(1, 20).subscribe();
       }, 5000); // 5 seconds for "real-time" responsiveness
     }
   }

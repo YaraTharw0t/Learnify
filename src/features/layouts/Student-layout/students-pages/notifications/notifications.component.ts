@@ -320,6 +320,20 @@ export class NotificationsComponent implements OnInit {
 
   formatTime(date: any): string {
     if (!date) return '';
-    return new Date(date).toLocaleString();
+    
+    let rawDate = date;
+    // Normalize UTC strings if missing indicator (like in messages)
+    if (rawDate && typeof rawDate === 'string' && !rawDate.endsWith('Z') && !rawDate.includes('+')) {
+      rawDate = rawDate.replace(' ', 'T') + 'Z';
+    }
+    
+    // Using a more readable format for the full page
+    return new Date(rawDate).toLocaleString([], { 
+      year: 'numeric', 
+      month: 'short', 
+      day: 'numeric', 
+      hour: '2-digit', 
+      minute: '2-digit' 
+    });
   }
 }

@@ -1,5 +1,5 @@
 <div class="messages-page-container container">
-  <div class="messages-card">
+  <div class="messages-card" [class.show-chat]="activeConversation() !== null">
     
     <!-- Sidebar -->
     <div class="conversations-sidebar">
@@ -45,8 +45,14 @@
       @if (activeConversation()) {
         <div class="chat-header">
           <div class="user-info">
-            <h3>{{ activeConversation()?.participantName }}</h3>
-            <span class="status">Online</span>
+            <button class="btn-back d-lg-none" (click)="activeConversation.set(null)">
+              <i class="bi bi-chevron-left"></i>
+            </button>
+            <div class="avatar-mini">{{ activeConversation()?.participantName?.charAt(0) }}</div>
+            <div>
+              <h3>{{ activeConversation()?.participantName }}</h3>
+              <span class="status">Online</span>
+            </div>
           </div>
           <div class="header-actions">
             <button class="btn btn-icon"><i class="bi bi-info-circle"></i></button>

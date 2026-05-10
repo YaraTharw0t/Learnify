@@ -111,7 +111,7 @@ export class CourseService {
   }
 
   markAsViewed(lectureId: string): Observable<any> {
-    const url = `${this.baseUrl}${AcademicEndpoints.LECTURE_VIEWED.replace('{lectureId}', lectureId)}`;
+    const url = `${this.progressUrl}${AcademicEndpoints.MARK_VIDEO_WATCHED.replace('{lectureId}', lectureId)}`;
     return this.http.put<any>(url, {}).pipe(map(res => res?.data || res));
   }
 

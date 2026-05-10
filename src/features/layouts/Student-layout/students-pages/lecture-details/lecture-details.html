@@ -17,7 +17,7 @@
           <span class="course-badge">{{ lecture()?.courseName || 'LEARNIFY MODULE' }}</span>
           <h1 class="lecture-title">{{ lecture()?.title }}</h1>
         </div>
-        <div class="completion-status" [class.done]="isCompleted()">
+        <div class="completion-status" [class.done]="isCompleted()" pTooltip="This indicates if you have completed the learning materials for this module.">
           <i class="bi" [class.bi-check-circle-fill]="isCompleted()" [class.bi-clock-history]="!isCompleted()"></i>
           {{ isCompleted() ? 'Completed' : 'In Progress' }}
         </div>
@@ -165,20 +165,25 @@
         </div>
 
         <!-- Attendance Card -->
-        <div class="glass-card attendance-card-v2" [class.done]="attendanceStatus()?.isAttended">
+        <div class="glass-card attendance-card-v2" [class.done]="attendanceStatus()?.isAttended || attendanceStatus()?.isManual">
           <div class="card-header-mini">ATTENDANCE</div>
           <div class="status-indicator">
-            @if (attendanceStatus()?.isAttended) {
-              <div class="success-msg">
-                <i class="bi bi-check-all"></i>
-                Registered Successfully
+            @if (attendanceStatus()?.isAttended || attendanceStatus()?.isManual) {
+              <div class="attendance-success-box animate-fade-in">
+                <div class="check-icon-circle">
+                  <i class="bi bi-patch-check-fill"></i>
+                </div>
+                <div class="success-text">
+                  <span class="main">Attendance Verified</span>
+                  <span class="sub">{{ attendanceStatus()?.isManual ? 'Registered by Instructor' : 'Successfully Registered' }}</span>
+                </div>
               </div>
             } @else {
-              <p class="small text-muted mb-3">Enter the 6-digit code provided during the session.</p>
+              <p class="instruction-text">Enter the 6-digit code shared by your instructor.</p>
               <div class="code-input-premium">
-                <input type="text" maxlength="6" placeholder="000000" [(ngModel)]="attendanceCode">
-                <button (click)="submitAttendanceCode()" [disabled]="isSubmittingAttendance()">
-                  <i class="bi" [class.bi-send-fill]="!isSubmittingAttendance()" [class.bi-arrow-repeat]="isSubmittingAttendance()"></i>
+                <input type="text" maxlength="6" placeholder="000000" [(ngModel)]="attendanceCode" (keyup.enter)="submitAttendanceCode()">
+                <button (click)="submitAttendanceCode()" [disabled]="isSubmittingAttendance()" class="btn-submit-code">
+                  <i class="bi" [class.bi-send-fill]="!isSubmittingAttendance()" [class.bi-arrow-repeat]="isSubmittingAttendance() && 'spinner-spin'"></i>
                 </button>
               </div>
             }
@@ -198,10 +203,25 @@
             </div>
           </div>
           <div class="quick-links mt-4">
-             <button class="btn-action" (click)="startQuiz()" [disabled]="!quizData() && !lecture()?.quiz">
-                <i class="bi bi-lightning-charge-fill"></i>
-                Take Module Quiz
-             </button>
+             @if (quizStatus()?.isSubmitted) {
+               <div class="quiz-completed-banner animate-fade-in">
+                  <div class="status-msg">
+                    <i class="bi bi-check-circle-fill"></i>
+                    <div>
+                      <strong>Quiz Completed</strong>
+                      <p>No more attempts allowed</p>
+                    </div>
+                  </div>
+                  <button class="btn-review-dashboard mt-2" (click)="fetchQuizResult()">
+                    <i class="bi bi-clipboard-data"></i> Review Your Result
+                  </button>
+               </div>
+             } @else {
+               <button class="btn-action" (click)="startQuiz()" [disabled]="!quizData() && !lecture()?.quiz">
+                  <i class="bi bi-lightning-charge-fill"></i>
+                  Take Module Quiz
+               </button>
+             }
              <button class="btn-action-outline" (click)="markAsWatched()" [disabled]="isCompleted()">
                 <i class="bi" [class.bi-check2-all]="isCompleted()" [class.bi-check2]="!isCompleted()"></i>
                 {{ isCompleted() ? 'Completed' : 'Mark as Watched' }}
@@ -233,33 +253,76 @@
         </div>
 
         <div class="quiz-body scroll-custom">
-          <div class="results-summary mb-4">
-             <div class="stat-pill">
-               <span class="label">Correct</span>
-               <span class="value">{{ quizResult().correctAnswers }}</span>
+          <!-- Already Submitted Alert -->
+          <div class="alert-premium-info animate-in mb-4">
+             <div class="icon-box"><i class="bi bi-info-circle-fill"></i></div>
+             <div class="msg-content">
+                <strong>عفواً، لا يمكن حل هذا الامتحان مجدداً</strong>
+                <p>لقد قمت بتسليم إجاباتك مسبقاً أو استنفدت المحاولات المتاحة. يمكنك مراجعة الأسئلة وإجاباتك بالأسفل.</p>
              </div>
-             <div class="stat-pill">
-               <span class="label">Incorrect</span>
-               <span class="value">{{ quizResult().incorrectAnswers }}</span>
+          </div>
+
+          <!-- Premium Results Dashboard -->
+          <div class="results-dashboard mb-4">
+             <div class="circular-chart-container">
+                <div class="circular-chart" [style.background]="'conic-gradient(#6c5ce7 ' + quizResult().percentage + '%, #e2e8f0 ' + quizResult().percentage + '%)'">
+                   <div class="inner-circle">
+                      <h2>{{ quizResult().percentage }}<small>%</small></h2>
+                      <span>Score</span>
+                   </div>
+                </div>
+             </div>
+             
+             <div class="stats-cards">
+                 <div class="stat-card correct">
+                     <div class="icon-box"><i class="bi bi-check-lg"></i></div>
+                     <div class="stat-info">
+                        <span class="value">{{ quizResult().correctAnswers }}</span>
+                        <span class="label">Correct</span>
+                     </div>
+                 </div>
+                 <div class="stat-card incorrect">
+                     <div class="icon-box"><i class="bi bi-x-lg"></i></div>
+                     <div class="stat-info">
+                        <span class="value">{{ quizResult().incorrectAnswers }}</span>
+                        <span class="label">Incorrect</span>
+                     </div>
+                 </div>
+                 <div class="stat-card total">
+                     <div class="icon-box"><i class="bi bi-list-task"></i></div>
+                     <div class="stat-info">
+                        <span class="value">{{ quizResult().totalPoints }}</span>
+                        <span class="label">Questions</span>
+                     </div>
+                 </div>
              </div>
           </div>
 
           <div class="review-section">
-            <h4 class="mb-3">Question Review</h4>
+            <h4 class="mb-4">Question Review</h4>
             @for (q of quizReview(); track $index) {
-              <div class="review-item" [class.correct]="q.isCorrect" [class.incorrect]="!q.isCorrect">
-                <div class="d-flex justify-content-between">
+              <div class="review-item" [class.correct]="q.isCorrect || q.IsCorrect" [class.incorrect]="!(q.isCorrect || q.IsCorrect)">
+                <div class="d-flex justify-content-between align-items-center">
                   <span class="q-num">Question {{ $index + 1 }}</span>
                   <span class="status-badge">
-                    <i class="bi" [class.bi-check-circle]="q.isCorrect" [class.bi-x-circle]="!q.isCorrect"></i>
-                    {{ q.isCorrect ? 'Correct' : 'Incorrect' }}
+                    <i class="bi" [class.bi-check-circle]="q.isCorrect || q.IsCorrect" [class.bi-x-circle]="!(q.isCorrect || q.IsCorrect)"></i>
+                    {{ (q.isCorrect || q.IsCorrect) ? 'Correct' : 'Incorrect' }}
                   </span>
                 </div>
-                <p class="q-text mt-2">{{ q.text }}</p>
-                <div class="answer-compare mt-2">
-                  <div class="user-ans">Your Answer: <span class="ans-val">{{ q.userAnswer || 'No Answer' }}</span></div>
-                  @if (!q.isCorrect) {
-                    <div class="correct-ans mt-1">Correct Answer: <span class="ans-val text-success">{{ q.correctAnswer }}</span></div>
+                <p class="q-text mt-3">{{ q.text || q.Text || q.questionText }}</p>
+                
+                <div class="answer-compare mt-3 p-3 rounded-3 bg-light-subtle">
+                  <div class="user-ans d-flex gap-2">
+                    <span class="fw-bold">Your Answer:</span>
+                    <span class="ans-val" [class.text-danger]="!(q.isCorrect || q.IsCorrect)" [class.text-success]="q.isCorrect || q.IsCorrect">
+                      {{ q.userAnswer || q.UserAnswer || q.answerText || 'No Answer' }}
+                    </span>
+                  </div>
+                  @if (!(q.isCorrect || q.IsCorrect)) {
+                    <div class="correct-ans d-flex gap-2 mt-2">
+                      <span class="fw-bold">Correct Answer:</span>
+                      <span class="ans-val text-success">{{ q.correctAnswer || q.CorrectAnswer || q.correctOptionText }}</span>
+                    </div>
                   }
                 </div>
               </div>
@@ -277,7 +340,7 @@
           <div class="title-box">
             <i class="bi bi-patch-question-fill"></i>
             <div>
-              <h3>Module Assessment</h3>
+              <h3>Quiz</h3>
               <p>{{ quizData()?.questions?.length || 0 }} Questions • Multiple Choice</p>
             </div>
           </div>
@@ -289,7 +352,7 @@
             <div class="question-item">
               <div class="q-label">QUESTION {{ i + 1 }}</div>
               <p class="q-text">{{ q.text }}</p>
-              <div class="options-stack">
+              <div class="options-grid">
                 @for (opt of q.options; track $index; let i_opt = $index) {
                   <label class="option-pill" [class.selected]="selectedAnswers[q.id]?.id === getOptionId(opt)">
                     <input type="radio" 

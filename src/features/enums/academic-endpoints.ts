@@ -13,12 +13,13 @@ export class AcademicEndpoints {
     // Admin/Doctor Materials
     static ADMIN_LECTURE_PDF = `/api/v1/academic/admin/lectures/{lectureId}/pdf`;
     static ADMIN_LECTURE_VIDEO = `/api/v1/academic/admin/lectures/{lectureId}/video`;
+    static ADMIN_LECTURE_ASSIGNMENT = `/api/v1/academic/admin/lectures/{lectureId}/assignment`;
     
     // Assignments
-    static LECTURE_ASSIGNMENT = `/api/v1/lectures/{lectureId}/assignment`;
-    static ASSIGNMENT_SUBMIT = `/api/v1/lectures/{lectureId}/assignment/submit`;
-    static ASSIGNMENT_SUBMIT_URL = `/api/v1/lectures/{lectureId}/assignment/submit-url`;
-    static ASSIGNMENT_STATUS = `/api/v1/lectures/{lectureId}/assignment/status`;
+    static LECTURE_ASSIGNMENT = `/api/v1/academic/lectures/{lectureId}/assignment`;
+    static ASSIGNMENT_SUBMIT = `/api/v1/academic/lectures/{lectureId}/assignment/submit`;
+    static ASSIGNMENT_SUBMIT_URL = `/api/v1/academic/lectures/{lectureId}/assignment/submit-url`;
+    static ASSIGNMENT_STATUS = `/api/v1/academic/lectures/{lectureId}/assignment/status`;
 
     // Attendance
     static ATTENDANCE_COURSES = `/api/v1/attendance/courses`;

@@ -159,3 +159,11 @@
 <div class="global-loader" *ngIf="isLoading()">
     <div class="spinner"></div>
 </div>
+
+<p-confirmDialog [style]="{width: '450px'}" 
+                 acceptLabel="Yes, Delete" 
+                 rejectLabel="Cancel"
+                 header="Confirm Action"
+                 icon="bi bi-exclamation-triangle"
+                 [closable]="false">
+</p-confirmDialog>

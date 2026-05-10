@@ -50,17 +50,21 @@
         z-index: 1040;
     }
 
-    @media (max-width: 768px) {
+    @media (max-width: 991px) {
         .sidebar {
             position: fixed;
-            left: -100%;
-            transition: left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            left: -280px; /* Hide completely */
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
             height: 100vh;
-            z-index: 1050; // Ensure it's above overlay and navbar
+            z-index: 1050;
         }
     
         .main-content {
             width: 100%;
+        }
+
+        .content {
+            padding: 15px 10px; /* Significantly reduced for mobile */
         }
 
         &.sidebar-open {

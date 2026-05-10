@@ -283,8 +283,10 @@ export class Departments implements OnInit {
 
   getDoctorName(course: any): string {
     if (course.doctor) {
-        return course.doctor.fullName || (course.doctor.firstName + ' ' + course.doctor.lastName);
+        const name = course.doctor.fullName || (course.doctor.firstName && course.doctor.lastName ? (course.doctor.firstName + ' ' + course.doctor.lastName) : null);
+        if (name) return name;
     }
+    
     if (course.instructorName || course.doctorName) {
         return course.instructorName || course.doctorName;
     }
@@ -295,7 +297,7 @@ export class Departments implements OnInit {
         return this.doctorsMap.get(docId)!;
     }
     
-    return 'N/A';
+    return 'Unknown Instructor';
   }
 
   getStudentCount(dept: any): number {

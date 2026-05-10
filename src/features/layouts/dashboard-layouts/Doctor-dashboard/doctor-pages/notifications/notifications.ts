@@ -34,9 +34,16 @@ export class Notifications implements OnInit {
         const data = res.data || res;
         
         // Handle both cases: { items: [] } or []
-        const list = Array.isArray(data) ? data : (data.items || []);
-        this.notifications.set(list);
+        const rawList = Array.isArray(data) ? data : (data.items || []);
+        const list = rawList.map((n: any) => {
+          let rawDate = n.createdAt;
+          if (rawDate && typeof rawDate === 'string' && !rawDate.endsWith('Z') && !rawDate.includes('+')) {
+            rawDate = rawDate.replace(' ', 'T') + 'Z';
+          }
+          return { ...n, createdAt: rawDate };
+        });
         
+        this.notifications.set(list);
         this.totalItems = data.totalCount || list.length || 0;
         this.isLoading.set(false);
       },

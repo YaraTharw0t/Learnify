@@ -30,7 +30,7 @@
                         <div class="card-content">
                             <div class="card-header">
                                 <h3>{{ n.title }}</h3>
-                                <span class="time">{{ n.createdAt | date:'medium' }}</span>
+                                <span class="time">{{ n.createdAt | date:'short' }}</span>
                             </div>
                             <p class="message">{{ n.body || n.message }}</p>
                             <div class="card-footer">

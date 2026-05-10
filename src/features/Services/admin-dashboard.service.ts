@@ -14,10 +14,12 @@ export class AdminDashboardService {
   private reportingUrl = inject(REPORTING_URL);
   private notificationUrl = inject(NOTIFICATION_URL);
   private academicUrl = inject(ACADEMIC_URL);
+  
+  getHttp() { return this.http; }
 
   // --- قاموس الترجمة المركزي ---
   private translations: any = {
-    'English': {
+    'en': {
       // Navigation
       'dashboard': 'Dashboard',
       'users': 'Users',
@@ -58,10 +60,10 @@ export class AdminDashboardService {
       'language': 'Language',
       'language_desc': 'Select Your Preferred Interface Language',
       'change_email': 'Change Email',
-      'change_email_desc': 'Update Your Administrative Contact Email',
-      'user_id_placeholder': 'Enter User ID',
       'new_email_placeholder': 'Enter New Email Address',
       'update_btn': 'Update',
+      'change_role': 'Change User Role',
+      'change_role_desc': 'Promote or demote users across the system',
       'full_name': 'Full Name',
       'user_id': 'User ID',
       'joined_date': 'Joined Date',
@@ -144,7 +146,7 @@ export class AdminDashboardService {
       'deselect_all': 'Deselect All',
       'enroll_selected': 'Enroll Selected'
     },
-    'Arabic': {
+    'ar': {
       // التنقل
       'dashboard': 'لوحة التحكم',
       'users': 'المستخدمين',
@@ -184,11 +186,11 @@ export class AdminDashboardService {
       'appearance_desc': 'تخصيص شكل Learnify على شاشتك',
       'language': 'اللغة',
       'language_desc': 'اختر لغة واجهة المستخدم المفضلة لديك',
-      'change_email': 'تغيير البريد الإلكتروني',
-      'change_email_desc': 'تحديث بريد التواصل الإداري الخاص بك',
       'user_id_placeholder': 'أدخل رقم المستخدم (ID)',
       'new_email_placeholder': 'أدخل البريد الإلكتروني الجديد',
       'update_btn': 'تحديث',
+      'change_role': 'تغيير رتبة المستخدم',
+      'change_role_desc': 'ترقية أو تخفيض رتب المستخدمين في النظام',
       'full_name': 'الاسم الكامل',
       'user_id': 'رقم المستخدم',
       'joined_date': 'تاريخ الانضمام',
@@ -314,7 +316,7 @@ export class AdminDashboardService {
         const lang = this.currentLang();
         localStorage.setItem('lang', lang);
         
-        if (lang === 'Arabic') {
+        if (lang === 'ar') {
           document.documentElement.dir = 'rtl';
           document.documentElement.lang = 'ar';
           document.body.classList.add('rtl-mode');
@@ -510,9 +512,9 @@ export class AdminDashboardService {
    */
   markNotificationRead(notificationId: string): Observable<any> {
     return this.http.put(`${this.notificationUrl}${AdminEndpoints.NOTIFICATIONS}/${notificationId}/read`, {}).pipe(
-      map(res => {
+      map(r => {
         this.unreadCount.update(c => Math.max(0, c - 1));
-        return res;
+        return r;
       })
     );
   }

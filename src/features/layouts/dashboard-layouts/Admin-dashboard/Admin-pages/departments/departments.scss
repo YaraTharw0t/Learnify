@@ -422,3 +422,99 @@
     from { opacity: 0; transform: translateY(10px); }
     to { opacity: 1; transform: translateY(0); }
 }
+@media (max-width: 768px) {
+    .departments-page-container {
+        padding: 15px 10px;
+    }
+
+    .header-actions {
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        gap: 15px;
+
+        div {
+            h2 { font-size: 1.5rem; }
+            p { font-size: 0.85rem; }
+        }
+
+        .premium-btn {
+            width: 100%;
+            justify-content: center;
+        }
+
+        .action-buttons {
+            width: 100%;
+            display: flex;
+            gap: 10px;
+
+            button {
+                flex: 1;
+                justify-content: center;
+                padding: 10px;
+                font-size: 0.85rem;
+                white-space: nowrap;
+                
+                i { font-size: 1rem; }
+            }
+        }
+    }
+
+    .department-details {
+        .header-actions {
+            .d-flex.align-items-center.gap-3 {
+                width: 100%;
+                gap: 10px !important;
+
+                h2 { font-size: 1.3rem; line-height: 1.2; }
+            }
+        }
+    }
+
+    .departments-grid {
+        grid-template-columns: 1fr;
+        gap: 15px;
+    }
+
+    .table-container {
+        margin-top: 10px;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        border-radius: 12px;
+
+        .premium-table {
+            min-width: 600px;
+
+            th {
+                padding: 12px 15px;
+                font-size: 0.75rem;
+            }
+
+            td {
+                padding: 12px 15px;
+                font-size: 0.85rem;
+            }
+
+            .course-info {
+                gap: 10px;
+                .course-img { width: 36px; height: 36px; border-radius: 8px; }
+                span { font-size: 0.85rem; }
+            }
+
+            .actions-group {
+                gap: 5px;
+                .btn-action {
+                    width: 30px;
+                    height: 30px;
+                    font-size: 0.9rem;
+                    border-radius: 6px;
+                }
+            }
+        }
+    }
+
+    .empty-state {
+        padding: 40px 20px;
+        i { font-size: 2.5rem; }
+        p { font-size: 1rem; }
+    }
+}

@@ -46,9 +46,17 @@ export class EnrollmentChart implements OnInit {
         border: { display: true, color: 'rgba(255, 255, 255, 0.1)' },
         ticks: { 
           color: typeof window !== 'undefined' && localStorage.getItem('theme') === 'dark' ? '#f8fafc' : '#64748b', 
-          font: { size: 12 },
-          maxRotation: 45,
-          minRotation: 45
+          font: { size: 10 },
+          maxRotation: 0,
+          minRotation: 0,
+          // Truncate long course names to prevent overflow
+          callback: function(value: any, index: number) {
+            const label = (this as any).getLabelForValue(index);
+            if (typeof label === 'string' && label.length > 12) {
+              return label.substring(0, 12) + '…';
+            }
+            return label;
+          }
         }
       },
       y: {

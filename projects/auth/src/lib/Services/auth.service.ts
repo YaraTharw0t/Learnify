@@ -44,6 +44,7 @@ export class AuthService implements authapi {
             map((res: AuthSuccess) => {
                const adapted = this.adaptorservices.adapt(res);
                if (adapted.accessToken) {
+                  this.saveTokens(adapted.accessToken, adapted.refreshToken || '');
                   this._isLoggedIn.next(true);
                }
                return adapted;

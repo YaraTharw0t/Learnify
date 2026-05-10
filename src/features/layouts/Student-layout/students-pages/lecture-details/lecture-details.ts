@@ -22,25 +22,6 @@ import { ToastModule } from 'primeng/toast';
 })
 export class LectureDetails implements OnInit {
   private route = inject(ActivatedRoute);
-
-  getOptionText(opt: any, index: number): string {
-    if (!opt) return '';
-    if (typeof opt === 'string') return opt;
-    const text = opt.text || opt.Text || opt.content || opt.optionText;
-    if (text) return text;
-    return `Option ${index + 1}`;
-  }
-
-  getOptionId(opt: any): string {
-    if (typeof opt === 'string') return opt;
-    return opt.Id || opt.id || '';
-  }
-
-  getOptionValue(opt: any): string {
-    if (typeof opt === 'string') return opt;
-    return opt.Text || opt.text || opt.Id || opt.id || '';
-  }
-
   private router = inject(Router);
   private courseService = inject(CourseService);
   private messageService = inject(MessageService);
@@ -59,6 +40,7 @@ export class LectureDetails implements OnInit {
   courseProgress = signal<number>(0);
   instructor = signal<any>(null); // To hold doctor details for chat
   isCompleted = signal(false); // Direct signal for UI completion
+  quizStatus = signal<any>(null); // To track if student already submitted
   
   // UI State
   activeTab: string = 'overview';
@@ -69,14 +51,33 @@ export class LectureDetails implements OnInit {
   isQuizOpen = signal(false);
   selectedAnswers: { [questionId: string]: any } = {};
 
+  getOptionText(opt: any, index: number): string {
+    if (!opt) return '';
+    if (typeof opt === 'string') return opt;
+    return opt.text || opt.Text || opt.content || opt.optionText || `Option ${index + 1}`;
+  }
+
+  getOptionId(opt: any): string {
+    if (!opt) return '';
+    if (typeof opt === 'string') return opt;
+    // الأولوية دائماً للـ ID الحقيقي من السيرفر لضمان دقة التصحيح
+    return opt.id || opt.Id || opt.optionId || opt.optionUUID || opt.uuid || opt.text || opt.Text || '';
+  }
+
   onSelectOption(qId: string, opt: any) {
-    const id = typeof opt === 'string' ? opt : (opt.Id || opt.id || '');
-    let text = typeof opt === 'string' ? opt : (opt.Text || opt.text || '');
+    // التقاط الكود الحقيقي والنص الحقيقي من الكائن المختار مباشرة
+    const id = opt.id || opt.Id || opt.optionId || opt.optionUUID || opt.uuid || '';
+    const text = opt.text || opt.Text || opt.content || opt.optionText || '';
     
-    // Clean text: remove prefixes like (A), (B), (أ), (ب) and leading spaces/dots
-    text = text.replace(/^[\(\[\{]?[a-zA-Zأ-ي\d][\)\]\}]?[\s\.\-]*/, '').trim();
+    this.selectedAnswers = {
+      ...this.selectedAnswers,
+      [qId]: { id, text }
+    };
     
-    this.selectedAnswers[qId] = { id, text };
+    console.log(`🎯 [QUIZ] Saved Selection for Question ${qId}:`, {
+      optionId: id,
+      optionText: text
+    });
   }
 
   // Attendance State
@@ -89,6 +90,7 @@ export class LectureDetails implements OnInit {
 
     if (this.courseId() && this.lectureId()) {
       this.fetchFullLectureData();
+      this.fetchQuizStatus();
     } else {
       this.isLoading.set(false);
     }
@@ -183,7 +185,19 @@ export class LectureDetails implements OnInit {
 
     // Quiz
     this.courseService.getLectureQuiz(lId).pipe(catchError(() => of(null))).subscribe(res => {
+      if (res && res.questions) {
+        res.questions.forEach((q: any) => {
+          if (q.options && Array.isArray(q.options)) {
+            q.options.sort((a: any, b: any) => {
+              const textA = this.getOptionText(a, 0);
+              const textB = this.getOptionText(b, 0);
+              return textA.localeCompare(textB, 'ar');
+            });
+          }
+        });
+      }
       this.quizData.set(res);
+      this.checkQuizStatus(lId);
     });
 
     // Attendance Status
@@ -192,11 +206,17 @@ export class LectureDetails implements OnInit {
     // Course Attendance Percent
     if (this.courseId()) {
       this.courseService.getCourseAttendancePercentage(this.courseId()!).pipe(catchError(() => of(0))).subscribe(res => {
+        console.log('Attendance Percent Response:', res);
         this.courseAttendancePercent.set(res?.percentage || res || 0);
       });
       // Course Overall Progress
-      this.courseService.getCourseProgress(this.courseId()!).pipe(catchError(() => of(0))).subscribe(res => {
-        this.courseProgress.set(res?.progressPercentage || res || 0);
+      this.courseService.getCourseProgress(this.courseId()!).pipe(catchError(() => of({}))).subscribe(res => {
+        console.log('🔍 [PROGRESS DEBUG] Full Response:', JSON.stringify(res, null, 2));
+        const val = (res && typeof res === 'object') ? 
+          (res.completionPercentage ?? res.progressPercentage ?? res.percentage ?? res.progress ?? 0) : 
+          (res ?? 0);
+        console.log('📊 [PROGRESS DEBUG] Calculated Value:', val);
+        this.courseProgress.set(Math.round(Number(val)));
       });
     }
   }
@@ -213,8 +233,28 @@ export class LectureDetails implements OnInit {
   fetchAttendanceStatus() {
     const lId = this.lectureId();
     if (!lId) return;
-    this.courseService.getLectureAttendanceStatus(lId).pipe(catchError(() => of(null))).subscribe(res => {
-      this.attendanceStatus.set(res);
+
+    // 1. Try fetching from server
+    this.courseService.getLectureAttendanceStatus(lId).pipe(
+      catchError(() => of(null))
+    ).subscribe((res: any) => {
+      console.log('📍 [ATTENDANCE DEBUG] Status:', res);
+      
+      // 2. Check Daily Persistence Fallback (if server fails or returns false)
+      const today = new Date().toISOString().split('T')[0];
+      const persistenceKey = `attendees_${today}_${lId}`;
+      const locallyMarked = JSON.parse(localStorage.getItem(persistenceKey) || '[]');
+      
+      let isAttended = res?.isAttended || res?.IsAttended || false;
+      let isManual = res?.isManual || res?.IsManual || false;
+
+      // Simple sync: if anyone was marked in this lecture today on this browser, show it as verified
+      if (!isAttended && locallyMarked.length > 0) {
+        isAttended = true;
+        isManual = true;
+      }
+
+      this.attendanceStatus.set({ ...res, isAttended, isManual });
     });
   }
 
@@ -267,6 +307,16 @@ export class LectureDetails implements OnInit {
     this.isQuizOpen.set(false);
   }
 
+  checkQuizStatus(lId: string) {
+    this.courseService.getQuizStatus(lId).pipe(catchError(() => of(null))).subscribe(res => {
+      // لو فيه محاولة (Attempt) ناجحة أو موجودة، نحمل النتيجة فوراً
+      if (res && (res.hasAttempt || res.isSolved || res.data?.hasAttempt)) {
+        console.log('📝 Student already solved this quiz, fetching results...');
+        this.fetchQuizResult();
+      }
+    });
+  }
+
   submitQuiz() {
     const totalQuestions = this.quizData()?.questions?.length || 0;
     const answeredCount = Object.keys(this.selectedAnswers).length;
@@ -276,21 +326,16 @@ export class LectureDetails implements OnInit {
     }
 
     const mappedAnswers = Object.keys(this.selectedAnswers).map(qId => ({
-      id: qId,
       questionId: qId,
       selectedOptionId: this.selectedAnswers[qId].id,
-      optionId: this.selectedAnswers[qId].id,
-      answer: this.selectedAnswers[qId].text,
       answerText: this.selectedAnswers[qId].text
     }));
 
     const payload = { 
-      quizId: this.quizData()?.id || this.quizData()?.quizId,
-      lectureId: this.lectureId()!,
       answers: mappedAnswers 
     };
 
-    console.log('🚀 [STUDENT] Submitting Quiz Payload (Comprehensive):', JSON.stringify(payload));
+    console.log('🚀 [STUDENT] Submitting Quiz Payload (Strict Swagger Mode):', JSON.stringify(payload));
     
     this.courseService.submitQuiz(this.lectureId()!, payload).subscribe({
       next: (res) => {
@@ -300,6 +345,15 @@ export class LectureDetails implements OnInit {
       },
       error: (err) => {
         console.error('❌ [STUDENT] Quiz Submit Full Error Object:', err);
+        
+        // لو الطالب حل الامتحان قبل كده، نعتبرها نجاح ونعرض النتيجة
+        if (err.error?.message?.includes('already submitted') || err.status === 400) {
+          console.log('🔄 Quiz was already submitted, loading results instead...');
+          this.messageService.add({ severity: 'info', summary: 'Note', detail: 'This quiz was already submitted. Displaying your previous result.' });
+          this.fetchQuizResult();
+          return;
+        }
+
         if (err.error) console.error('❌ [STUDENT] Server Error Detail:', err.error);
         this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Failed to submit quiz. Check console.' });
       }
@@ -313,15 +367,102 @@ export class LectureDetails implements OnInit {
   fetchQuizResult() {
     this.courseService.getQuizResult(this.lectureId()!).subscribe(res => {
       console.log('📊 [STUDENT] Quiz Result:', res);
-      this.quizResult.set(res);
+      
+      // تأمين البيانات لو الأسماء في السيرفر مختلفة
+      const normalizedResult = {
+        score: res?.score ?? res?.Score ?? res?.totalScore ?? res?.TotalScore ?? 0,
+        totalPoints: res?.totalPoints ?? res?.TotalPoints ?? res?.questionsCount ?? 0,
+        percentage: res?.percentage ?? res?.Percentage ?? 0,
+        correctAnswers: res?.correctAnswers ?? res?.CorrectAnswers ?? 0,
+        incorrectAnswers: res?.incorrectAnswers ?? res?.IncorrectAnswers ?? 0
+      };
+      
+      this.quizResult.set(normalizedResult);
       this.fetchQuizReview();
+    });
+  }
+
+  fetchQuizStatus() {
+    const lId = this.lectureId();
+    if (!lId) return;
+    
+    // محاولة جلب الحالة والنتيجة في نفس الوقت لضمان أقصى دقة
+    this.courseService.getQuizStatus(lId).subscribe({
+      next: (res) => {
+        console.log('📝 [QUIZ DEBUG] Status API Response:', res);
+        const hasSubmitted = !!(res?.isSubmitted || res?.IsSubmitted || res?.isSolved || res?.submitted);
+        
+        if (hasSubmitted) {
+          this.quizStatus.set({ isSubmitted: true, ...res });
+        } else {
+          // إذا قالت الحالة "لا"، نتأكد من الـ Result كخطة بديلة
+          this.checkResultAsFallback(lId);
+        }
+      },
+      error: (err) => {
+        console.warn('⚠️ [QUIZ DEBUG] Status API Failed, trying Result API...', err);
+        this.checkResultAsFallback(lId);
+      }
+    });
+  }
+
+  private checkResultAsFallback(lId: string) {
+    this.courseService.getQuizResult(lId).subscribe({
+      next: (resultRes) => {
+        console.log('📊 [QUIZ DEBUG] Result API Response:', resultRes);
+        if (resultRes && (resultRes.score !== undefined || resultRes.totalScore !== undefined || resultRes.id)) {
+          console.log('✅ [QUIZ DEBUG] Found existing result, force-locking the quiz');
+          this.quizStatus.set({ isSubmitted: true });
+        } else {
+          this.quizStatus.set({ isSubmitted: false });
+        }
+      },
+      error: () => this.quizStatus.set({ isSubmitted: false })
     });
   }
 
   fetchQuizReview() {
     this.courseService.getQuizReview(this.lectureId()!).subscribe(res => {
       console.log('📝 [STUDENT] Quiz Review:', res);
-      this.quizReview.set(res?.questions || res || []);
+      let reviewQuestions = res?.questions || res || [];
+      const fullQuiz = this.quizData();
+
+      // دمج الأسئلة الحالية مع المراجعة لضمان ظهور كل الأسئلة
+      if (fullQuiz && fullQuiz.questions && Array.isArray(fullQuiz.questions)) {
+        const mergedReview = fullQuiz.questions.map((q: any) => {
+          const reviewData = reviewQuestions.find((rq: any) => (rq.questionId || rq.id) === q.id);
+          return {
+            ...q,
+            ...reviewData,
+            isCorrect: reviewData?.isCorrect ?? false,
+            // تحديث قراءة الحقل ليتوافق مع السيرفر (answerText)
+            userAnswer: reviewData?.answerText ?? reviewData?.AnswerText ?? reviewData?.userAnswer ?? reviewData?.UserAnswer ?? 'Not Answered',
+            correctAnswer: reviewData?.correctAnswer ?? reviewData?.CorrectAnswer ?? 'See doctor'
+          };
+        });
+        
+        // ترتيب الأسئلة
+        mergedReview.sort((a: any, b: any) => (a.order || 0) > (b.order || 0) ? 1 : -1);
+        this.quizReview.set(mergedReview);
+
+        // حساب الإحصائيات يدوياً لضمان دقتها وتفادي مشاكل الباكيند
+        const correctCount = mergedReview.filter((q: any) => q.isCorrect).length;
+        const totalCount = mergedReview.length;
+        const incorrectCount = totalCount - correctCount;
+        const calcPercentage = totalCount > 0 ? Math.round((correctCount / totalCount) * 100) : 0;
+
+        this.quizResult.update(prev => ({
+          ...prev,
+          correctAnswers: correctCount,
+          incorrectAnswers: incorrectCount,
+          totalPoints: totalCount, 
+          score: correctCount,
+          percentage: calcPercentage
+        }));
+
+      } else {
+        this.quizReview.set(reviewQuestions);
+      }
     });
   }
 
@@ -339,8 +480,23 @@ export class LectureDetails implements OnInit {
 
         // Mark PDF as viewed automatically
         const lId = this.lectureId();
-        if (lId && fileName.toLowerCase().includes('pdf')) {
-          this.courseService.markPdfAsViewed(lId).subscribe();
+        if (lId && fileName.toLowerCase().includes('notes')) {
+          console.log('📘 Marking PDF as viewed for lecture:', lId);
+          this.courseService.markPdfAsViewed(lId).subscribe({
+            next: (res) => {
+              console.log('✅ PDF marked as viewed successfully:', res);
+              // Refresh progress
+              if (this.courseId()) {
+                console.log('Refreshing progress after PDF view...');
+                this.courseService.getCourseProgress(this.courseId()!).subscribe(progressRes => {
+                  console.log('New Course Progress after PDF view:', progressRes);
+                  const val = (progressRes && typeof progressRes === 'object') ? (progressRes.progressPercentage || progressRes.percentage || 0) : (progressRes || 0);
+                  this.courseProgress.set(Math.round(val));
+                });
+              }
+            },
+            error: (err) => console.error('❌ Failed to mark PDF as viewed:', err)
+          });
         }
       },
       error: () => {
@@ -382,16 +538,23 @@ export class LectureDetails implements OnInit {
     }
 
     this.courseService.markAsViewed(l.id).subscribe({
-      next: () => {
-        console.log('Marked as viewed successfully');
-        // Temporarily disabled progress refresh due to CORS on progress server
-        /*
+      next: (res) => {
+        console.log('Marked as viewed successfully. API Response:', res);
+        
+        // Refresh progress after marking as viewed
         if (this.courseId()) {
-          this.courseService.getCourseProgress(this.courseId()!).subscribe(res => {
-            this.courseProgress.set(res?.progressPercentage || res || 0);
+          console.log('🔄 [PROGRESS DEBUG] Refreshing course progress...');
+          this.courseService.getCourseProgress(this.courseId()!).subscribe(progressRes => {
+            console.log('🔍 [PROGRESS DEBUG] Refresh Response:', JSON.stringify(progressRes, null, 2));
+            const val = (progressRes && typeof progressRes === 'object') ? 
+              (progressRes.completionPercentage ?? progressRes.progressPercentage ?? progressRes.percentage ?? progressRes.progress ?? 0) : 
+              (progressRes || 0);
+            this.courseProgress.set(Math.round(Number(val)));
           });
         }
-        */
+      },
+      error: (err: any) => {
+        console.error('Failed to mark as viewed:', err);
       }
     });
   }

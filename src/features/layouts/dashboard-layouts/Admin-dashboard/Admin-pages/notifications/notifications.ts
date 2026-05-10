@@ -64,7 +64,14 @@ export class Notifications implements OnInit {
     this.isLoadingNotifications.set(true);
     this.adminService.getNotifications(1, 20).subscribe({
       next: (res) => {
-        this.receivedNotifications.set(res.data?.items || []);
+        const items = (res.data?.items || []).map((n: any) => {
+          let rawDate = n.createdAt;
+          if (rawDate && typeof rawDate === 'string' && !rawDate.endsWith('Z') && !rawDate.includes('+')) {
+            rawDate = rawDate.replace(' ', 'T') + 'Z';
+          }
+          return { ...n, createdAt: rawDate };
+        });
+        this.receivedNotifications.set(items);
         this.isLoadingNotifications.set(false);
       },
       error: (err) => {

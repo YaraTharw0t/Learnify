@@ -49,9 +49,12 @@
         </aside>
 
         <!-- Main Chat Area -->
-        <main class="chat-area">
+        <main class="chat-area" [class.show-mobile]="selectedConversation()">
             @if (selectedConversation()) {
                 <header class="chat-header">
+                    <button class="btn-back-mobile" (click)="selectedConversation.set(null)">
+                        <i class="bi bi-arrow-left"></i>
+                    </button>
                     <div class="user-info">
                         <div class="avatar small">
                             <img [src]="selectedConversation().otherParticipant?.avatar || 'https://ui-avatars.com/api/?name=' + (selectedConversation().otherParticipant?.name || 'U') + '&background=6366f1&color=fff'" alt="Avatar">

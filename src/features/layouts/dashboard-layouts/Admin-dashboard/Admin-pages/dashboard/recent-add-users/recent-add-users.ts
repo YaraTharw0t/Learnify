@@ -42,7 +42,7 @@ export class RecentAddUsers implements OnInit {
 
         const cleanedItems = sortedItems.map(user => ({
           ...user,
-          fullName: user.fullName ? user.fullName.trim() : ''
+          fullName: user.fullName?.trim() || user.email?.split('@')[0] || 'New Member'
         }));
 
         this.users.set(cleanedItems.slice(0, 5));

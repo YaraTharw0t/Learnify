@@ -31,7 +31,7 @@
 
 .settings-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+  grid-template-columns: repeat(2, 1fr);
   gap: 1.5rem;
   align-items: start;
 }
@@ -298,8 +298,8 @@
   }
 }
 
-/* Email Form */
-.email-card {
+/* Email & Role Form */
+.email-card, .role-card {
   .card-content {
     margin-top: 1.5rem;
     
@@ -314,11 +314,13 @@
         gap: 0.5rem;
 
         label {
-          font-size: 0.85rem;
+          font-size: 0.75rem;
           font-weight: 700;
-          color: var(--color);
-          opacity: 0.8;
-          margin-left: 0.25rem;
+          color: #94a3b8;
+          text-transform: uppercase;
+          letter-spacing: 0.8px;
+          margin-bottom: 0.25rem;
+          display: block;
         }
       }
 
@@ -377,10 +379,19 @@
         }
 
         &.role-btn {
-          background: #10b981; // Green for role updates
+          background: linear-gradient(135deg, #10b981, #059669);
+          box-shadow: 0 4px 12px rgba(16, 185, 129, 0.2);
+          color: white;
+          border: none;
+          
           &:hover:not(:disabled) {
-            background: #059669;
-            box-shadow: 0 5px 15px rgba(16, 185, 129, 0.3);
+            background: linear-gradient(135deg, #059669, #047857);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(16, 185, 129, 0.3);
+          }
+
+          &:active {
+            transform: translateY(0);
           }
         }
       }

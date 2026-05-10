@@ -6,14 +6,15 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
     const platformId = inject(PLATFORM_ID);
 
     if (isPlatformBrowser(platformId)) {
-        // 0. Skip adding token for public requests or login
-        const isPublicRequest = req.url.includes('/login') || req.url.includes('/academic/courses');
+        // 0. Skip adding token ONLY for login (Public)
+        const isPublicRequest = req.url.includes('/login');
 
         // 1. Get the token from storage (checking both session and local)
         const token = localStorage.getItem('usertoken') || sessionStorage.getItem('usertoken');
 
-        // 2. If a token exists and it's not a public request, add the Authorization header
+        // 2. If a token exists and it's not a login request, add the Authorization header
         if (token && !isPublicRequest) {
+            console.log(`[Auth Interceptor] Attaching token to: ${req.url}`);
             const clonedReq = req.clone({
                 setHeaders: {
                     'Authorization': `Bearer ${token.trim()}`,
@@ -22,6 +23,8 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
             });
             // Send the cloned request with the header
             return next(clonedReq);
+        } else {
+            console.warn(`[Auth Interceptor] No token attached for: ${req.url} (Public: ${isPublicRequest})`);
         }
     }
 

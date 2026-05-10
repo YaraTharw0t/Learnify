@@ -2,20 +2,22 @@ import { Component, OnInit, inject, signal, PLATFORM_ID } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { DoctorDashboardService } from '../../../../../Services/doctor-dashboard.service';
 import { FormsModule } from '@angular/forms';
-import { MessageService } from 'primeng/api';
+import { MessageService, ConfirmationService } from 'primeng/api';
 import { ToastModule } from 'primeng/toast';
+import { ConfirmDialogModule } from 'primeng/confirmdialog';
 
 @Component({
   selector: 'app-quizzes',
   standalone: true,
-  imports: [CommonModule, FormsModule, ToastModule],
-  providers: [MessageService],
+  imports: [CommonModule, FormsModule, ToastModule, ConfirmDialogModule],
+  providers: [MessageService, ConfirmationService],
   templateUrl: './quizzes.html',
   styleUrl: './quizzes.scss',
 })
 export class Quizzes implements OnInit {
   public service = inject(DoctorDashboardService);
   private messageService = inject(MessageService);
+  private confirmationService = inject(ConfirmationService);
   private platformId = inject(PLATFORM_ID);
 
   courses = signal<any[]>([]);
@@ -191,12 +193,37 @@ export class Quizzes implements OnInit {
   removeQuestion(index: number) {
     const question = this.quizData.questions[index];
     if (question.isExisting && question.id) {
-      if (confirm('Are you sure you want to delete this question from the server?')) {
-        this.service.deleteQuestion(question.id).subscribe({
-          next: () => this.quizData.questions.splice(index, 1),
-          error: (err) => console.error('Error deleting question:', err)
-        });
-      }
+      this.confirmationService.confirm({
+        message: 'Are you sure you want to delete this question from the server? This action cannot be undone.',
+        header: 'Delete Confirmation',
+        icon: 'bi bi-exclamation-triangle-fill',
+        acceptButtonStyleClass: 'p-button-danger',
+        rejectButtonStyleClass: 'p-button-text',
+        accept: () => {
+          this.service.deleteQuestion(question.id).subscribe({
+            next: () => {
+              this.quizData.questions.splice(index, 1);
+              this.messageService.add({ severity: 'success', summary: 'Deleted', detail: 'Question removed from server.' });
+            },
+            error: (err) => {
+              console.error('Error deleting question:', err);
+              if (err.status === 500) {
+                this.messageService.add({ 
+                  severity: 'error', 
+                  summary: 'Action Denied', 
+                  detail: 'Cannot delete this question because students have already answered it.' 
+                });
+              } else {
+                this.messageService.add({ 
+                  severity: 'error', 
+                  summary: 'Error', 
+                  detail: 'Failed to delete question from server.' 
+                });
+              }
+            }
+          });
+        }
+      });
     } else {
       this.quizData.questions.splice(index, 1);
     }

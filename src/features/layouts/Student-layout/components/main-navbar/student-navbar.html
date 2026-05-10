@@ -5,16 +5,7 @@
       Learnify
     </a>
 
-    <div class="d-flex align-items-center d-lg-none">
-      @if (!isLoggedIn()) {
-      <a class="btn btn-outline-primary btn-sm me-2 style" routerLink="/ActivateAccount">
-        Activate Account
-      </a>
-      <a class="btn btn-primary btn-sm style" routerLink="/login">Sign In</a>
-      } @else {
-      <a class="btn btn-primary btn-sm style" (click)="logOut()">Log Out</a>
-      }
-    </div>
+    <!-- Mobile Sign In/Out removed as it is now inside the collapse for a cleaner look -->
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
       aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">

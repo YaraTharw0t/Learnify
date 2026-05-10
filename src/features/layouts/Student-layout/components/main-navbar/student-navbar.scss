@@ -9,11 +9,17 @@
     display: flex;
     flex-direction: column;
     gap: 1.5rem;
+    padding: 1.5rem 0;
+    text-align: center;
   }
 }
 
 .settings-side {
   justify-self: start;
+  @media (max-width: 991px) {
+    justify-self: center;
+    order: 1;
+  }
 }
 
 .nav-links-centered {
@@ -25,9 +31,17 @@
   list-style: none;
   position: relative;
   
+  @media (max-width: 991px) {
+    flex-direction: column;
+    width: 100%;
+    gap: 10px;
+    order: 2;
+  }
+
   .nav-item {
     position: static; // Required for offsetLeft calculation in TS
     z-index: 2;
+    width: 100%;
 
     .nav-link {
       padding: 10px 25px !important;
@@ -35,11 +49,23 @@
       font-weight: 500;
       position: relative;
       z-index: 2;
-      transition: color 0.3s ease;
+      transition: all 0.3s ease;
+      border-radius: 12px;
+      white-space: nowrap; // Prevent "Contact Us" from breaking into two lines
       
       &:hover, &.active-router {
         color: #ffffff !important;
         font-weight: 700;
+      }
+
+      @media (max-width: 991px) {
+        width: 100%;
+        padding: 15px !important;
+        
+        &.active-router {
+          background: var(--main-color);
+          box-shadow: 0 4px 15px rgba(80, 71, 228, 0.2);
+        }
       }
     }
   }
@@ -49,12 +75,22 @@
     .nav-item .nav-link.active-router:not(:hover) {
       color: var(--color) !important;
       font-weight: 500;
+      @media (max-width: 991px) {
+        background: transparent;
+      }
     }
   }
 }
 
 .auth-side {
   justify-self: end;
+  @media (max-width: 991px) {
+    justify-self: center;
+    order: 3;
+    width: 100%;
+    
+    .btn { width: 100%; padding: 12px; }
+  }
 }
 
 .navbar-nav {
@@ -72,6 +108,10 @@
     transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
     pointer-events: none;
     opacity: 0;
+
+    @media (max-width: 991px) {
+      display: none; // Hide indicator on mobile as we use background for active link
+    }
   }
 }
 
@@ -111,6 +151,22 @@
 }
 
 .settings-actions {
+  @media (max-width: 991px) {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    background: rgba(255, 255, 255, 0.5);
+    padding: 15px;
+    border-radius: 20px;
+    border: 1px solid rgba(0, 0, 0, 0.05);
+    width: 100%;
+
+    :host-context(.dark-mode) & {
+      background: rgba(255, 255, 255, 0.05);
+      border-color: rgba(255, 255, 255, 0.1);
+    }
+  }
+
   .btn-icon {
     width: 40px;
     height: 40px;
@@ -127,6 +183,11 @@
       background: #6366f1;
       color: white;
       transform: translateY(-2px);
+    }
+
+    @media (max-width: 991px) {
+      width: 45px;
+      height: 45px;
     }
   }
 }

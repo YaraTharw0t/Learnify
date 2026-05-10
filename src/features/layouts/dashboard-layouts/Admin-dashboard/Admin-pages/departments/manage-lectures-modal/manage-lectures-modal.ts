@@ -4,6 +4,8 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { MessageService } from 'primeng/api';
 import { AdminDashboardService } from '../../../../../../Services/admin-dashboard.service';
 import { ACADEMIC_URL } from '../../../../../../../Tokens/API-Token';
+import { forkJoin, of, catchError } from 'rxjs';
+import { HttpClient } from '@angular/common/http';
 
 @Component({
   selector: 'app-manage-lectures-modal',
@@ -56,7 +58,7 @@ export class ManageLecturesModal implements OnInit {
         this.lectures.set(Array.isArray(data) ? data : (data.items || []));
         this.isLoading.set(false);
       },
-      error: (err) => {
+      error: (err: any) => {
         console.error('Failed to fetch lectures', err);
         this.isLoading.set(false);
       }
@@ -88,8 +90,8 @@ export class ManageLecturesModal implements OnInit {
     formData.append('isPublished', this.lectureForm.get('isPublished')?.value ? 'true' : 'false');
     
     if (this.selectedFile()) {
-      // Using 'image' as per Swagger documentation
-      formData.append('image', this.selectedFile()!, this.selectedFile()!.name);
+      // Using 'thumbnail' as per Swagger documentation provided by user
+      formData.append('thumbnail', this.selectedFile()!, this.selectedFile()!.name);
     }
 
     const request = this.isEditMode() 
@@ -145,7 +147,7 @@ export class ManageLecturesModal implements OnInit {
   }
 
   getLectureImage(lecture: any): string {
-    const imgPath = lecture.thumbnail || lecture.image || lecture.coverImage || lecture.thumbnailUrl;
+    const imgPath = lecture.thumbnailUrl || lecture.imageUrl || lecture.thumbnail || lecture.image || lecture.coverImage;
     return this.adminService.getFullImageUrl(imgPath);
   }
 
