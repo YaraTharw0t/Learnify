@@ -10,6 +10,14 @@ export const serverRoutes: ServerRoute[] = [
     renderMode: RenderMode.Client
   },
   {
+    path: 'Doctor-dashboard/my-courses/:courseId',
+    renderMode: RenderMode.Client
+  },
+  {
+    path: 'Admin-dashboard/manage-departments/course-details/:courseId',
+    renderMode: RenderMode.Client
+  },
+  {
     path: '**',
     renderMode: RenderMode.Prerender
   }
