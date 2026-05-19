@@ -12,9 +12,9 @@
                     <img src="./Logo.png" alt="Learnify" width="45" class="me-2">
                     <span class="fs-3 fw-bold text-white">Learnify</span>
                 </div>
-                <div class="nav-actions">
+                <div class="nav-actions d-flex align-items-center gap-2 gap-md-3">
                     @if (!isLoggedIn()) {
-                        <a (click)="navigateTo('/login')" class="btn btn-nav-outline me-3" style="cursor: pointer;">Sign In</a>
+                        <a (click)="navigateTo('/login')" class="btn btn-nav-outline" style="cursor: pointer;">Sign In</a>
                         <a (click)="navigateTo('/ActivateAccount')" class="btn btn-nav-primary" style="cursor: pointer;">Activate Account</a>
                     } @else {
                         <a (click)="navigateToDashboard()" class="btn btn-nav-primary" style="cursor: pointer;">{{ getDashboardLabel() }}</a>
