@@ -13,12 +13,9 @@ export const serverRoutes: ServerRoute[] = [
     path: 'Doctor-dashboard/my-courses/:courseId',
     renderMode: RenderMode.Client
   },
-  {
-    path: 'Admin-dashboard/manage-departments/course-details/:courseId',
-    renderMode: RenderMode.Client
-  },
+
   {
     path: '**',
-    renderMode: RenderMode.Prerender
+    renderMode: RenderMode.Client
   }
 ];
