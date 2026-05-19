@@ -15,7 +15,12 @@ export class LoadingService {
     // When a request starts, we call show() with the type
     show(type: LoaderType) {
         if (type !== 'none') {
-            this.loadingCount++;
+            // لو النوع هو هو، مش هنزود العدّاد عشان ميعلقش في الـ Router
+            if (this.loadingType() !== type) {
+                this.loadingCount = 1;
+            } else {
+                this.loadingCount++;
+            }
             this.loadingType.set(type);
         }
     }
@@ -26,8 +31,9 @@ export class LoadingService {
             this.loadingCount--;
         }
         
-        // Only hide if there are no more active loading processes
-        if (this.loadingCount === 0) {
+        // لو العدّاد وصل صفر أو دخلنا في حالة لخبطة، نخفيه فوراً
+        if (this.loadingCount <= 0) {
+            this.loadingCount = 0;
             this.loadingType.set('none');
         }
     }

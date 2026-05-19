@@ -1,18 +1,18 @@
 <div class="enrollment-card">
   <div class="card-header">
     <div class="title-group">
-      <h3>{{ t('enrollment_tracking') }}</h3>
-      <p>{{ t('enrollment_desc') }}</p>
+      <h3>{{ activeTab() === 'SEMESTER' ? t('course_enrollments') : t('attendance_tracking') }}</h3>
+      <p>{{ activeTab() === 'SEMESTER' ? t('enrollments_tab_desc') : t('attendance_tab_desc') }}</p>
     </div>
     <div class="tab-group">
       <button 
         type="button"
-        [class.active]="activeTab() === 'MONTHLY'" 
-        (click)="setTab('MONTHLY')">{{ t('monthly') }}</button>
+        [class.active]="activeTab() === 'SEMESTER'" 
+        (click)="setTab('SEMESTER')">{{ t('enrollments_tab') }}</button>
       <button 
         type="button"
-        [class.active]="activeTab() === 'SEMESTER'" 
-        (click)="setTab('SEMESTER')">{{ t('semester') }}</button>
+        [class.active]="activeTab() === 'MONTHLY'" 
+        (click)="setTab('MONTHLY')">{{ t('attendance_tab') }}</button>
     </div>
   </div>
 

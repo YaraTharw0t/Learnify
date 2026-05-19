@@ -1,0 +1,79 @@
+<div class="modal-overlay animate-in" (click)="closeModal()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <div class="header-title">
+        <div class="icon-wrapper">
+          <i class="bi bi-people-fill"></i>
+        </div>
+        <div>
+          <h3>Course Students Details</h3>
+          <p>{{ courseName || 'Loading...' }}</p>
+        </div>
+      </div>
+      <button class="btn-close-header" (click)="closeModal()">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+
+    <div class="modal-body">
+      @if (isLoading()) {
+        <div class="loading-state">
+          <div class="spinner"></div>
+          <p>Fetching student records...</p>
+        </div>
+      } @else if (students().length > 0) {
+        <div class="table-container">
+          <table class="students-table">
+            <thead>
+              <tr>
+                <th>Student Name</th>
+                <th>Attendance</th>
+                <th>Midterm</th>
+                <th>Final</th>
+                <th>Total</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (student of students(); track student.studentId) {
+                <tr>
+                  <td>
+                    <div class="student-info">
+                      <span class="name">{{ student.fullName || 'Unknown Student' }}</span>
+                      <span class="id">ID: {{ student.studentId.substring(0,8) }}</span>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="attendance-badge" [class.low]="(student.attendancePercentage || 0) < 50">
+                      {{ student.attendancePercentage || 0 }}%
+                    </div>
+                  </td>
+                  <td class="grade-cell">{{ student.midtermGrade ?? '-' }}</td>
+                  <td class="grade-cell">{{ student.finalGrade ?? '-' }}</td>
+                  <td class="grade-cell bold">{{ (student.midtermGrade || 0) + (student.finalGrade || 0) }}</td>
+                  <td>
+                    <span class="status-badge" [ngClass]="getGradeStatus((student.midtermGrade || 0) + (student.finalGrade || 0))">
+                      {{ getGradeStatus((student.midtermGrade || 0) + (student.finalGrade || 0)).toUpperCase() }}
+                    </span>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <div class="empty-state">
+          <i class="bi bi-person-x"></i>
+          <p>No students are currently enrolled in this course.</p>
+        </div>
+      }
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn-cancel" (click)="closeModal()">Close</button>
+      <button class="btn-primary" (click)="printReport()">
+        <i class="bi bi-file-earmark-pdf"></i> Export List
+      </button>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,79 @@
+<section class="grades-page">
+    <div class="page-header text-center">
+        <div class="container position-relative">
+            <button class="btn btn-refresh-manual" (click)="fetchGrades(true)" [disabled]="isLoading()">
+                <i class="bi bi-arrow-clockwise" [class.spin]="isLoading()"></i>
+            </button>
+            <h1 class="display-4 fw-bold text-white mb-2">My Academic Results</h1>
+            <p class="lead text-white-50">Track your performance and achievements across all courses.</p>
+        </div>
+    </div>
+
+    <div class="container py-5">
+        <!-- GPA Overview -->
+        <div class="gpa-card animate-in mb-5">
+            <div class="card-content">
+                <div class="gpa-info">
+                    <span class="label">Cumulative GPA</span>
+                    <h2 class="value">{{ totalGPA() | number:'1.2-2' }}</h2>
+                </div>
+                <div class="gpa-icon">
+                    <i class="bi bi-mortarboard-fill"></i>
+                </div>
+            </div>
+            <div class="gpa-progress">
+                <div class="progress-bar" [style.width.%]="(totalGPA() / 4) * 100"></div>
+            </div>
+        </div>
+
+        @if (isLoading()) {
+            <div class="loading-state text-center py-5">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+                <p class="mt-3 text-muted">Calculating your results...</p>
+            </div>
+        } @else if (coursesWithGrades().length > 0) {
+            <div class="grades-grid">
+                @for (course of coursesWithGrades(); track course.id) {
+                    <div class="grade-card animate-in">
+                        <div class="card-header">
+                            <h3 class="course-name">{{ course.name }}</h3>
+                            <span class="status-badge" [class]="getGradeStatus(course.total).toLowerCase()">
+                                {{ getGradeStatus(course.total) }}
+                            </span>
+                        </div>
+                        
+                        <div class="grades-body">
+                            <div class="grade-item">
+                                <span class="label">Midterm</span>
+                                <span class="score midterm">{{ course.midterm }} <small>/ 100</small></span>
+                            </div>
+                            <div class="grade-item">
+                                <span class="label">Final Exam</span>
+                                <span class="score final">{{ course.final }} <small>/ 100</small></span>
+                            </div>
+                            <div class="grade-divider"></div>
+                            <div class="grade-item total">
+                                <span class="label">Total Score</span>
+                                <span class="score total">{{ course.total }} <small>/ 200</small></span>
+                            </div>
+                        </div>
+                        
+                        <div class="grade-footer">
+                            <div class="progress-bar-container">
+                                <div class="progress-bar" [style.width.%]="(course.total / 200) * 100"></div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        } @else {
+            <div class="empty-state text-center py-5 animate-in">
+                <i class="bi bi-clipboard-x display-1 text-muted mb-4"></i>
+                <h3>No grades recorded yet</h3>
+                <p class="text-muted">Once your instructors grade your work, they'll appear here.</p>
+            </div>
+        }
+    </div>
+</section>

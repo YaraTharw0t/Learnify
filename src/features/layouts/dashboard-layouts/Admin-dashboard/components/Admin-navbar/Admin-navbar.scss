@@ -97,6 +97,68 @@
     display: flex;
     align-items: center;
     gap: 15px;
+
+    /* Language Toggle */
+    .lang-toggle {
+        display: flex;
+        background: var(--subtle-bg);
+        padding: 4px;
+        border-radius: 12px;
+        border: 1px solid var(--border-color);
+
+        button {
+            border: none;
+            background: transparent;
+            color: var(--color);
+            padding: 4px 10px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            opacity: 0.5;
+
+            &.active {
+                background: var(--main-color);
+                color: #ffffff;
+                opacity: 1;
+                box-shadow: 0 4px 10px rgba(var(--main-color-rgb), 0.3);
+            }
+
+            &:hover:not(.active) {
+                opacity: 1;
+                background: rgba(var(--main-color-rgb), 0.1);
+            }
+        }
+    }
+
+    /* Theme Button */
+    .theme-btn {
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+        border: 1px solid var(--border-color);
+        background: var(--subtle-bg);
+        color: var(--color);
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        font-size: 1.2rem;
+
+        &:hover {
+            transform: rotate(15deg) scale(1.1);
+            background: var(--main-color);
+            color: #ffffff;
+            border-color: var(--main-color);
+            box-shadow: 0 8px 20px rgba(var(--main-color-rgb), 0.3);
+        }
+
+        i {
+            transition: transform 0.5s ease;
+        }
+    }
 }
 
 .navbar-notification {
@@ -105,11 +167,12 @@
     justify-content: center;
     width: 42px;
     height: 42px;
-    border-radius: 10px;
+    border-radius: 12px;
     background-color: var(--subtle-bg);
     color: var(--color);
     cursor: pointer;
     transition: all 0.3s ease;
+    border: 1px solid var(--border-color);
 
     i {
         font-size: 1.3rem;
@@ -169,13 +232,31 @@
         border-radius: 10px;
         object-fit: cover;
         box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        border: 2px solid var(--main-color);
     }
 
-    p {
-        margin: 0;
-        font-size: 0.95rem;
-        font-weight: 600;
-        color: var(--color);
+    .user-meta {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+
+        p { margin: 0; }
+        
+        .name {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--color);
+            line-height: 1.2;
+        }
+
+        .role {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--main-color);
+            opacity: 0.8;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
     }
 
     i.bi-chevron-down {
@@ -187,10 +268,14 @@
 }
 
 @media (max-width: 768px) {
+    .navbar-container {
+        padding: 10px 15px;
+    }
+
     .navbar-left {
         .menu-toggle {
             display: flex;
-            
+            padding: 8px 10px;
             p {
                 display: none;
             }
@@ -198,10 +283,39 @@
     }
 
     .navbar-search {
-        width: 150px;
+        width: 120px;
+        padding: 8px 12px;
+        margin-left: 10px;
+        input { font-size: 0.85rem; }
     }
 
-    .navbar-profile p {
-        display: none;
+    .navbar-actions {
+        gap: 8px;
+        .lang-toggle {
+            padding: 2px;
+            button { padding: 4px 6px; font-size: 0.7rem; }
+        }
+        .theme-btn, .navbar-notification {
+            width: 36px;
+            height: 36px;
+            font-size: 1rem;
+            i { font-size: 1.1rem; }
+        }
+    }
+
+    .navbar-profile {
+        padding: 4px;
+        gap: 6px;
+        img { width: 32px; height: 32px; border-radius: 8px; }
+        p {
+            display: none;
+        }
+        i.bi-chevron-down { display: none; }
+    }
+}
+
+@media (max-width: 480px) {
+    .navbar-search {
+        display: none; /* Hide search on very small screens to save space */
     }
 }

@@ -3,25 +3,36 @@
         <div class="navbar-left">
             <button class="menu-toggle" (click)="onToggleSidebar()">
                 <i class="bi bi-list"></i>
-                <p>dashboard</p>
+                <p>{{ t(getPageTitle()) }}</p>
             </button>
 
 
         </div>
         <div class="navbar-right">
+            <!-- Language Switcher -->
+            <div class="lang-toggle">
+                <button (click)="setLanguage('ar')" [class.active]="currentLang === 'ar'">AR</button>
+                <button (click)="setLanguage('en')" [class.active]="currentLang === 'en'">EN</button>
+            </div>
+
+            <!-- Dark Mode Toggle -->
+            <button class="theme-btn" (click)="toggleDarkMode()">
+                <i class="bi" [class.bi-moon-stars-fill]="!isDarkMode" [class.bi-sun-fill]="isDarkMode"></i>
+            </button>
+
             <button class="notification-btn">
                 <i class="bi bi-bell"></i>
-                <!-- <span class="notification-badge">3</span> -->
+                <span class="notification-badge" *ngIf="unreadCount() > 0">{{ unreadCount() }}</span>
             </button>
-            <button class="message-btn">
-                <i class="bi bi-envelope"></i>
-                <!-- <span class="message-badge">3</span> -->
+            <button class="message-btn" (click)="navigateToMessages()">
+                <i class="bi bi-chat-dots"></i>
+                <span class="message-badge" *ngIf="unreadMessagesCount() > 0">{{ unreadMessagesCount() }}</span>
             </button>
             <div class="user-profile">
-                <img src="" alt="">
+                <img [src]="getUserImage()" alt="Profile">
                 <div class="user-info">
-                    <h4>Dr.Ahmed</h4>
-                    <p>Doctor</p>
+                    <h4>{{ getUserName() }}</h4>
+                    <p>{{ getUserRole() }}</p>
                 </div>
             </div>
         </div>

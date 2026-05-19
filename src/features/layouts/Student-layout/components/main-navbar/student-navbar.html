@@ -5,16 +5,7 @@
       Learnify
     </a>
 
-    <div class="d-flex align-items-center d-lg-none">
-      @if (!isLoggedIn()) {
-      <a class="btn btn-outline-primary btn-sm me-2 style" routerLink="/ActivateAccount">
-        Activate Account
-      </a>
-      <a class="btn btn-primary btn-sm style" routerLink="/login">Sign In</a>
-      } @else {
-      <a class="btn btn-primary btn-sm style" (click)="logOut()">Log Out</a>
-      }
-    </div>
+    <!-- Mobile Sign In/Out removed as it is now inside the collapse for a cleaner look -->
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
       aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
@@ -22,39 +13,64 @@
     </button>
 
     <div class="collapse navbar-collapse" id="navbarNav">
-      <ul class="navbar-nav mx-auto mb-2 mb-lg-0 fs-5 position-relative" [class.is-hovering]="isHovering()"
-        (mouseenter)="isHovering.set(true)" (mouseleave)="isHovering.set(false); resetIndicator()">
-        <li class="nav-item">
-          <a class="nav-link" routerLink="/home" routerLinkActive="active-router"
-            (mouseenter)="moveIndicator($event.target)">Home</a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link" routerLink="/courses" routerLinkActive="active-router"
-            (mouseenter)="moveIndicator($event.target)">Courses</a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link" (mouseenter)="moveIndicator($event.target)">Quiz</a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link" (mouseenter)="moveIndicator($event.target)">About Us</a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link" (mouseenter)="moveIndicator($event.target)">Contact Us</a>
-        </li>
+      <div class="navbar-content-wrapper">
+        
+        <!-- Left Zone -->
+        <div class="settings-side">
+          <div class="settings-actions d-flex align-items-center">
+            <button class="btn btn-icon me-2" (click)="changeLanguage(currentLang() === 'ar' ? 'en' : 'ar')" 
+                    [title]="currentLang() === 'ar' ? 'Switch to English' : 'تغيير للغة العربية'">
+              <span class="lang-text fw-bold">{{ currentLang() === 'ar' ? 'EN' : 'AR' }}</span>
+            </button>
+            <button class="btn btn-icon position-relative me-2" routerLink="/messages" title="Messages">
+              <i class="bi bi-chat-dots-fill"></i>
+              @if (unreadCount() > 0) {
+                <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size: 0.55rem; padding: 0.2em 0.4em;">
+                  {{ unreadCount() }}
+                </span>
+              }
+            </button>
+            <app-notification-dropdown class="me-2"></app-notification-dropdown>
+            <button class="btn btn-icon" (click)="toggleDarkMode()" 
+                    [title]="isDarkMode() ? 'Switch to Light Mode' : 'Switch to Dark Mode'">
+              <i class="bi" [class.bi-moon-stars-fill]="!isDarkMode()" [class.bi-sun-fill]="isDarkMode()"></i>
+            </button>
+          </div>
+        </div>
 
-        <!-- المؤشر المتحرك -->
-        <div class="nav-indicator" [ngStyle]="indicatorStyle"></div>
-      </ul>
+        <!-- Center Zone -->
+        <ul class="navbar-nav nav-links-centered fs-5" [class.is-hovering]="isHovering()"
+          (mouseenter)="isHovering.set(true)" (mouseleave)="isHovering.set(false); resetIndicator()">
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/home" routerLinkActive="active-router"
+              (mouseenter)="moveIndicator($event.target)">Home</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/courses" routerLinkActive="active-router"
+              (mouseenter)="moveIndicator($event.target)">Courses</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/grades" routerLinkActive="active-router"
+              (mouseenter)="moveIndicator($event.target)">Grades</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/contact-us" routerLinkActive="active-router"
+              (mouseenter)="moveIndicator($event.target)">Contact Us</a>
+          </li>
+          <div class="nav-indicator" [ngStyle]="indicatorStyle"></div>
+        </ul>
 
-      <div class="d-none d-lg-flex align-items-center">
-        @if (!isLoggedIn()) {
-        <a class="btn btn-outline-primary btn-md me-2" routerLink="/ActivateAccount">
-          Activate Account
-        </a>
-        <a class="btn btn-primary btn-md" routerLink="/login">Sign In</a>
-        } @else {
-        <a class="btn btn-primary btn-md" (click)="logOut()">Log Out</a>
-        }
+        <!-- Right Zone -->
+        <div class="auth-side">
+          @if (!isLoggedIn()) {
+          <a class="btn btn-outline-primary btn-md me-2" routerLink="/ActivateAccount">
+            Activate Account
+          </a>
+          <a class="btn btn-primary btn-md" routerLink="/login">Sign In</a>
+          } @else {
+          <a class="btn btn-primary btn-md" (click)="logOut()">Log Out</a>
+          }
+        </div>
       </div>
     </div>
   </div>

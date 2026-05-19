@@ -21,11 +21,14 @@
             @for (course of allCourses(); track course.id) {
             <div class="course-card">
                 <div class="card-image">
-                    <img [src]="course.thumbnail || course.image" [alt]="course.title || course.name">
+                    <img [src]="courseService.getFullImageUrl(course.coverImageUrl || course.thumbnail || course.image)" 
+                         (error)="courseService.handleImageError($event)"
+                         [alt]="course.title || course.name">
                     <span class="category-badge">{{ course.category || 'General' }}</span>
                 </div>
                 <div class="card-content">
                     <h3 class="course-title">{{ course.title || course.name }}</h3>
+                    <p class="course-description">{{ course.description || 'تعرف على مهارات جديدة واكتسب خبرات عملية في هذا الكورس المتخصص.' }}</p>
                     <div class="instructor">BY <span>{{ course.instructor }}</span></div>
                     
                     @if (course.progress !== undefined) {

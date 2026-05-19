@@ -12,10 +12,22 @@ export class AcademicScheduleService {
   private http = inject(HttpClient);
   private baseUrl = inject(ACADEMIC_URL);
 
-  // بنعرض الجدول (صورة وداتا بسيطة)
+  // بنعرض الجدول الدراسي
   getSchedule(): Observable<Schedule[]> {
-    return this.http.get<BaseResponse<Schedule[]>>(`${this.baseUrl}${AcademicEndpoints.SCHEDULE}`).pipe(
-      map(res => res.data || [])
+    return this.http.get<any>(`${this.baseUrl}${AcademicEndpoints.SCHEDULE}`).pipe(
+      map(res => {
+        // لو الداتا جاية Array مباشرة بناخدها، لو جوه data بناخدها
+        return Array.isArray(res) ? res : (res.data || []);
+      })
+    );
+  }
+
+  // بنعرض جدول الميدترم
+  getMidtermSchedule(): Observable<Schedule[]> {
+    return this.http.get<any>(`${this.baseUrl}${AcademicEndpoints.MIDTERM}`).pipe(
+      map(res => {
+        return Array.isArray(res) ? res : (res.data || []);
+      })
     );
   }
 }

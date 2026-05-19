@@ -1,1 +1,45 @@
-<p>active-curriculum works!</p>
+<div class="curriculum-card">
+    <div class="card-header">
+        <h3>{{ service.translate('active_curriculum') }}</h3>
+    </div>
+
+    <div class="courses-scroll">
+        @for (course of courses; track course.courseId) {
+            <div class="course-item">
+                <div class="course-image">
+                    <img [src]="service.getFullImageUrl(course.coverImageUrl)" 
+                         (error)="service.handleImageError($event)"
+                         [alt]="course.courseName">
+                </div>
+                <div class="course-details">
+                    <div class="course-header">
+                        <h4>{{ course.courseName }}</h4>
+                        <span class="students-badge"><i class="bi bi-people"></i> {{ course.enrolledStudents }}</span>
+                    </div>
+                    
+                    <div class="course-actions">
+                        <button class="btn-view" (click)="viewStats(course.courseId)">
+                            <i class="bi bi-bar-chart-line"></i>
+                            {{ service.translate('view_stats') }}
+                        </button>
+                    </div>
+
+                    <div class="progress-section">
+                        <div class="progress-info">
+                            <span>Attendance Rate</span>
+                            <span>{{ course.attendanceAverage || 0 }}%</span>
+                        </div>
+                        <div class="progress-bar-bg">
+                            <div class="progress-bar" [style.width.%]="course.attendanceAverage || 0"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        } @empty {
+            <div class="empty-state">
+                <i class="bi bi-journal-x"></i>
+                <p>No active courses found</p>
+            </div>
+        }
+    </div>
+</div>

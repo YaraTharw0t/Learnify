@@ -18,11 +18,22 @@
         <i class="bi" [class.bi-chevron-down]="!showProfileDetails()" [class.bi-chevron-up]="showProfileDetails()"></i>
       </div>
       
-      <div class="card-content" *ngIf="showProfileDetails()">
+      <div class="card-content" *ngIf="showProfileDetails()" (click)="$event.stopPropagation()">
         <div class="profile-details">
+          <div class="profile-image-upload" *ngIf="isEditing()">
+            <div class="image-preview">
+              <img [src]="selectedFilePreview() || adminDashboardService.getProfileImageUrl(adminProfile().image)" alt="Profile">
+              <label for="adminProfileImg" class="upload-btn">
+                <i class="bi bi-camera"></i>
+              </label>
+            </div>
+            <input type="file" id="adminProfileImg" (change)="onFileSelected($event)" accept="image/*" hidden>
+          </div>
+
           <div class="detail-item">
             <span class="label">{{ t('full_name') }}</span>
-            <span class="value">{{ adminProfile().fullName }}</span>
+            <input type="text" class="edit-input" [(ngModel)]="adminProfile().fullName" *ngIf="isEditing()">
+            <span class="value" *ngIf="!isEditing()">{{ adminProfile().fullName }}</span>
           </div>
           <div class="detail-item">
             <span class="label">{{ t('email') }}</span>
@@ -36,9 +47,19 @@
             <span class="label">{{ t('user_id') }}</span>
             <span class="value">#{{ adminProfile().userId }}</span>
           </div>
-          <div class="detail-item">
-            <span class="label">{{ t('joined_date') }}</span>
-            <span class="value">{{ adminProfile().joinedDate | date:'MMM dd, yyyy' }}</span>
+
+          <div class="profile-actions">
+            <button class="btn-edit" (click)="$event.stopPropagation(); toggleEdit()" *ngIf="!isEditing()">
+              <i class="bi bi-pencil"></i> {{ t('edit') || 'Edit' }}
+            </button>
+            <div class="edit-buttons" *ngIf="isEditing()">
+              <button class="btn-cancel" (click)="$event.stopPropagation(); toggleEdit()">{{ t('cancel') || 'Cancel' }}</button>
+              <button class="btn-save" (click)="$event.stopPropagation(); updateProfile()" [disabled]="isSubmitting()">
+                <i class="bi bi-check-lg" *ngIf="!isSubmitting()"></i>
+                <i class="bi bi-arrow-repeat spinning" *ngIf="isSubmitting()"></i>
+                {{ t('save') || 'Save' }}
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -71,8 +92,8 @@
           <p>{{ t('language_desc') }}</p>
         </div>
         <div class="lang-selector">
-          <button [class.active]="currentLang() === 'English'" (click)="changeLanguage('English')">EN</button>
-          <button [class.active]="currentLang() === 'Arabic'" (click)="changeLanguage('Arabic')">AR</button>
+          <button [class.active]="currentLang() === 'en'" (click)="changeLanguage('en')">EN</button>
+          <button [class.active]="currentLang() === 'ar'" (click)="changeLanguage('ar')">AR</button>
         </div>
       </div>
     </div>
@@ -90,9 +111,74 @@
       </div>
       <div class="card-content">
         <div class="email-form">
-          <input type="text" [(ngModel)]="targetUserId" [placeholder]="t('user_id_placeholder')">
-          <input type="email" [(ngModel)]="newEmail" [placeholder]="t('new_email_placeholder')">
+          <div class="form-field">
+            <label>{{ t('recipient_user') }}</label>
+            <p-select 
+              [options]="users()" 
+              [(ngModel)]="targetUserId" 
+              [filter]="true" 
+              filterBy="label" 
+              [showClear]="true" 
+              [placeholder]="t('select_recipient')"
+              [loading]="isLoadingUsers()"
+              optionValue="value"
+              optionLabel="label"
+              appendTo="body"
+              styleClass="w-full">
+            </p-select>
+          </div>
+          <div class="form-field">
+            <label>{{ t('new_email_placeholder') }}</label>
+            <input type="email" [(ngModel)]="newEmail" [placeholder]="t('new_email_placeholder')">
+          </div>
           <button (click)="updateEmail()" [disabled]="!newEmail() || !targetUserId()">{{ t('update_btn') }}</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Role Change Card -->
+    <div class="settings-card role-card">
+      <div class="card-header">
+        <div class="icon-wrapper theme-icon" style="background: rgba(99, 102, 241, 0.1); color: #6366f1;">
+          <i class="bi bi-shield-lock-fill"></i>
+        </div>
+        <div class="card-info">
+          <h3>{{ t('change_role') || 'Change User Role' }}</h3>
+          <p>{{ t('change_role_desc') || 'Promote or demote users across the system' }}</p>
+        </div>
+      </div>
+      <div class="card-content">
+        <div class="email-form">
+          <div class="form-field">
+            <label>{{ t('recipient_user') }}</label>
+            <p-select 
+              [options]="users()" 
+              [(ngModel)]="roleTargetUserId" 
+              [filter]="true" 
+              filterBy="label" 
+              [showClear]="true" 
+              [placeholder]="t('select_recipient')"
+              [loading]="isLoadingUsers()"
+              optionValue="value"
+              optionLabel="label"
+              appendTo="body"
+              styleClass="w-full">
+            </p-select>
+          </div>
+          <div class="form-field">
+            <label>New Role</label>
+            <p-select 
+              [options]="availableRoles" 
+              [(ngModel)]="selectedNewRole" 
+              placeholder="Select new role"
+              appendTo="body"
+              styleClass="w-full">
+            </p-select>
+          </div>
+          <button class="role-btn" (click)="updateUserRole()" [disabled]="!roleTargetUserId() || !selectedNewRole() || isUpdatingRole()">
+            <i class="bi" [class.bi-check2]="!isUpdatingRole()" [class.bi-arrow-repeat]="isUpdatingRole()" [class.spinning]="isUpdatingRole()"></i>
+            {{ isUpdatingRole() ? 'Updating...' : t('update_btn') }}
+          </button>
         </div>
       </div>
     </div>

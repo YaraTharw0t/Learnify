@@ -45,77 +45,34 @@ section {
 
             .title {
                 z-index: 2;
-                max-width: 60%;
+                max-width: 100%;
 
                 h1 {
-                    font-size: 3rem;
+                    font-size: 2.75rem;
                     font-weight: 800;
-                    margin-bottom: 0.75rem;
+                    margin-bottom: 0.5rem;
                     color: #ffffff;
                     letter-spacing: -0.5px;
                     text-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
                 }
 
                 p {
-                    font-size: 1.2rem;
+                    font-size: 1.125rem;
                     line-height: 1.6;
                     color: rgba(255, 255, 255, 0.95);
-                    margin-bottom: 0.5rem;
+                    margin-bottom: 0.25rem;
                     font-weight: 400;
-
-                    &:not(:first-of-type) {
-                        font-size: 0.95rem;
-                        color: rgba(255, 255, 255, 0.7);
-                        display: inline-block;
-                        margin-right: 1.5rem;
-                    }
                 }
-            }
 
-            .actions {
-                display: flex;
-                gap: 1.25rem;
-                z-index: 2;
-
-                button {
-                    padding: 1rem 2rem;
-                    border-radius: 14px;
-                    border: none;
-                    font-weight: 700;
-                    cursor: pointer;
-                    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+                .subtitle {
                     font-size: 1rem;
-                    display: flex;
-                    align-items: center;
-                    gap: 0.5rem;
+                    color: rgba(255, 255, 255, 0.7);
                     
-                    i {
-                        color: inherit;
-                    }
-
-                    &.new-schedule {
-                        background-color: #ffffff;
-                        color: #1e3a8a;
-                        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
-
-                        &:hover {
-                            background-color: #f1f5f9;
-                            transform: translateY(-5px);
-                            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
-                        }
-                    }
-
-                    &.create-course {
-                        background: rgba(255, 255, 255, 0.1);
+                    span {
                         color: #ffffff;
-                        backdrop-filter: blur(8px);
-                        border: 1px solid rgba(255, 255, 255, 0.2);
-
-                        &:hover {
-                            background: rgba(255, 255, 255, 0.2);
-                            transform: translateY(-5px);
-                            border-color: rgba(255, 255, 255, 0.4);
-                        }
+                        font-weight: 700;
+                        font-size: 1.25rem;
+                        margin: 0 0.25rem;
                     }
                 }
             }

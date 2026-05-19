@@ -252,9 +252,7 @@ export class Forgetpass implements OnInit, AfterViewInit {
       this.authservice.ForgetPassword(this.Forgetpass.value).pipe(
         takeUntilDestroyed(this.destroyRef),
         finalize(() => {
-          setTimeout(() => {
-            this.isLoading.set(false);
-          }, 2000);
+          this.isLoading.set(false);
         })
       ).subscribe({
         next: (res: any) => {
@@ -265,7 +263,7 @@ export class Forgetpass implements OnInit, AfterViewInit {
           // تأخير التنقل لشاشة الـ OTP بـ 2 ثانية عشان اليوزر يلحق يقرا الـ Success Message
           setTimeout(() => {
             this.goTOotp();
-          }, 2000);
+          }, 500);
 
           const retrySeconds = res.data?.retryAfterSeconds || res.retryAfterSeconds || 30;
           this.startCountdown(retrySeconds);
@@ -303,9 +301,7 @@ export class Forgetpass implements OnInit, AfterViewInit {
     this.authservice.VerifyOTP(payload).pipe(
       takeUntilDestroyed(this.destroyRef),
       finalize(() => {
-        setTimeout(() => {
-          this.isLoading.set(false);
-        }, 2000);
+        this.isLoading.set(false);
       })
     ).subscribe({
       next: (res: any) => {
@@ -323,7 +319,7 @@ export class Forgetpass implements OnInit, AfterViewInit {
 
         setTimeout(() => {
           this.goTONewPassword();
-        }, 2000);
+        }, 500);
       },
       error: (err) => {
         this.errorMessage.set(err.error?.message || 'Invalid OTP.');
@@ -344,9 +340,7 @@ export class Forgetpass implements OnInit, AfterViewInit {
     this.authservice.ForgetPassword(payload).pipe(
       takeUntilDestroyed(this.destroyRef),
       finalize(() => {
-        setTimeout(() => {
-          this.isLoading.set(false);
-        }, 2000);
+        this.isLoading.set(false);
       })
     ).subscribe({
       next: (res: any) => {
@@ -402,9 +396,7 @@ export class Forgetpass implements OnInit, AfterViewInit {
     this.authservice.ResetPassword(payload).pipe(
       takeUntilDestroyed(this.destroyRef),
       finalize(() => {
-        setTimeout(() => {
-          this.isLoading.set(false);
-        }, 2000);
+        this.isLoading.set(false);
       })
     ).subscribe({
       next: (res: any) => {
@@ -412,7 +404,7 @@ export class Forgetpass implements OnInit, AfterViewInit {
 
         setTimeout(() => {
           this.exitAnimation('/login', '');
-        }, 2000);
+        }, 500);
       },
       error: (err) => {
         this.errorMessage.set(err.error?.message || 'Failed to reset password.');

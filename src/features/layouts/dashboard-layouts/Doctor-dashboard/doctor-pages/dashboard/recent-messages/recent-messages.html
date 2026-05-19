@@ -1,1 +1,24 @@
-<p>recent-messages works!</p>
+<div class="messages-card">
+    <div class="card-header">
+        <h3>{{ service.translate('recent_messages') }}</h3>
+        <a routerLink="/Doctor-dashboard/messages" class="view-all">View All</a>
+    </div>
+
+    <div class="messages-list">
+        @if (isLoading()) {
+            <div class="loading-state" style="padding: 20px; text-align: center; color: #64748b;">Loading messages...</div>
+        } @else {
+            @for (msg of messages(); track msg.sender) {
+                <div class="message-item">
+                    <div class="message-info">
+                        <span class="sender-name">{{ msg.sender }}</span>
+                        <span class="subject">{{ msg.subject }}</span>
+                    </div>
+                    <span class="message-time">{{ msg.time }}</span>
+                </div>
+            } @empty {
+                <div class="empty-state" style="padding: 20px; text-align: center; color: #64748b;">No recent messages</div>
+            }
+        }
+    </div>
+</div>

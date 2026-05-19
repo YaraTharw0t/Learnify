@@ -13,12 +13,29 @@
   }
 }
 
-@media (max-width: 1024px) {
+@media (max-width: 991px) {
   .dashboard-grid {
+    padding: 0 10px 20px; /* Reduced for mobile */
+    gap: 15px; /* Reduced for mobile */
     grid-template-columns: 1fr;
 
     .chart-section, .side-section {
       grid-column: 1 / -1;
+    }
+    
+    .mt-4 {
+        margin-top: 15px;
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  .dashboard-grid {
+    padding: 0 5px 15px;
+    gap: 12px;
+    
+    .mt-4 {
+        margin-top: 12px;
     }
   }
 }

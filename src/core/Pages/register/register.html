@@ -1,0 +1,55 @@
+<div class="form-design d-flex justify-content-between">
+  <div class="text-format register-update w-40 text-white">
+    <h2 class="animation">you are welcome</h2>
+    <p class="animation">register now and invest in developing your skills!</p>
+  </div>
+  <div class="form-box register-update mx-auto my-auto w-80 p-4">
+    <form class="w-100 mx-auto">
+      <div class="mb-3 format animation">
+        <input type="text" class="form-control" id="exampleInputname" placeholder=" " />
+        <label for="exampleInputname" class="form-label">full name</label>
+      </div>
+      <div class="mb-3 format animation">
+        <input type="text" class="form-control" id="exampleInputid" placeholder=" " />
+        <label for="exampleInputid" class="form-label">student id </label>
+      </div>
+      <div class="mb-3 password-field format animation">
+        <input
+          [type]="showpass ? 'text' : 'password'"
+          class="form-control"
+          id="exampleInputPassword"
+          placeholder=" "
+        />
+        <i
+          class="fa-solid toggle-pass"
+          [ngClass]="showpass ? 'fa-eye' : 'fa-eye-slash'"
+          (click)="showpass = !showpass"
+        >
+        </i>
+        <label for="exampleInputPassword" class="form-label">Password </label>
+      </div>
+
+      <div class="mb-3 format animation">
+        <input type="number" class="form-control" id="exampleInputphone" placeholder=" " />
+        <label for="exampleInputphone" class="form-label">phone</label>
+      </div>
+      <div class="mb-3 format animation">
+        <input type="text" class="form-control" id="exampleInputlevel" placeholder=" " />
+        <label for="exampleInputlevel" class="form-label">study level </label>
+      </div>
+      <div class="mb-3 format animation">
+        <input type="text" class="form-control" id="exampleInputdepartment" placeholder=" " />
+        <label for="exampleInputdepartment" class="form-label">department </label>
+      </div>
+      <a href="" class="d-flex justify-content-end animation" routerLink="/forgetpass"
+        >forget password?</a
+      >
+
+      <button type="submit" class="btn btn-primary w-100 my-4 animation">sign up</button>
+      <div class="d-flex justify-content-between animation">
+        <p>already have an account</p>
+        <a routerLink="/login">sign in</a>
+      </div>
+    </form>
+  </div>
+</div>

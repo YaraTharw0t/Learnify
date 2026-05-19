@@ -2,20 +2,11 @@
     <div class="container">
         <div class="content">
             <div class="title">
-                <h1>Good Morning Dr. Ahmed</h1>
-                <p>Here's what's happening with your classes today</p>
-                <p>date from api</p>
-                <p>data from api</p>
-            </div>
-            <div class="actions">
-                <button class="new-schedule">
-                    <i class="bi bi-calendar-plus"></i>
-                    new schedule
-                </button>
-                <button class="create-course">
-                    <i class="bi bi-plus-circle"></i>
-                    create course
-                </button>
+                <h1>{{ greeting }}, Dr. {{ doctorName }} 👋</h1>
+                <p>{{ today | date:'EEEE, d MMMM yyyy' }}</p>
+                @if (stats) {
+                    <p class="subtitle">You have <span>{{ stats.totalCourses || 0 }}</span> active courses today</p>
+                }
             </div>
         </div>
     </div>

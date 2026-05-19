@@ -19,22 +19,28 @@
         <div class="modal-body">
             <!-- Add New Lecture Form -->
             <section class="add-lecture-section">
-                <h3>{{ isEditMode() ? 'Edit Lecture' : 'Add New Lecture' }}</h3>
+                <h3>{{ isEditMode() ? t('edit_lecture') : t('add_lecture') }}</h3>
                 <form [formGroup]="lectureForm" (ngSubmit)="onSubmit()" class="lecture-form">
                     <div class="form-grid">
                         <div class="form-group">
-                            <label for="title">Lecture Title</label>
+                            <label for="title">{{ t('lecture_title') }}</label>
                             <div class="input-wrapper">
                                 <i class="bi bi-type input-icon"></i>
-                                <input type="text" id="title" formControlName="title" placeholder="e.g. Introduction to logic gates">
+                                <input type="text" id="title" formControlName="title" [placeholder]="t('lecture_title')">
                             </div>
                         </div>
                         <div class="form-group compact">
-                            <label for="orderIndex">Order</label>
+                            <label for="orderIndex">{{ t('order') }}</label>
                             <div class="input-wrapper">
                                 <i class="bi bi-list-ol input-icon"></i>
                                 <input type="number" id="orderIndex" formControlName="orderIndex">
                             </div>
+                        </div>
+                        <div class="form-group toggle-group">
+                            <label class="toggle-label">
+                                <input type="checkbox" formControlName="isPublished">
+                                <span class="toggle-text">{{ t('is_published') || 'Published' }}</span>
+                            </label>
                         </div>
                     </div>
 
@@ -43,7 +49,7 @@
                             @if (!selectedFilePreview()) {
                                 <label for="thumbInput" class="upload-label">
                                     <i class="bi bi-image"></i>
-                                    <span>Upload {{ isEditMode() ? 'New' : '' }} Thumbnail</span>
+                                    <span>{{ t('upload_thumb') }}</span>
                                 </label>
                             } @else {
                                 <div class="preview-wrapper">
@@ -60,16 +66,16 @@
                     <div class="form-actions gap-2">
                         @if (isEditMode()) {
                             <button type="button" class="btn-secondary" (click)="cancelEdit()" [disabled]="isSubmitting()">
-                                Cancel Edit
+                                {{ t('cancel') }}
                             </button>
                         }
                         <button type="submit" class="btn-primary" [disabled]="lectureForm.invalid || isSubmitting()">
                             @if (isSubmitting()) {
                                 <i class="bi bi-arrow-repeat spinning"></i>
-                                <span>{{ isEditMode() ? 'Updating...' : 'Adding...' }}</span>
+                                <span>{{ isEditMode() ? t('update_lecture') : t('add_lecture') }}</span>
                             } @else {
                                 <i class="bi" [class.bi-check-lg]="isEditMode()" [class.bi-plus-lg]="!isEditMode()"></i>
-                                <span>{{ isEditMode() ? 'Update Lecture' : 'Add Lecture' }}</span>
+                                <span>{{ isEditMode() ? t('update_lecture') : t('add_lecture') }}</span>
                             }
                         </button>
                     </div>
@@ -84,25 +90,40 @@
                 
                 @if (isLoading()) {
                     <div class="loading-state">
-                        <i class="bi bi-arrow-repeat spinning"></i>
-                        <p>Loading lectures...</p>
+                        <div class="spinner"></div>
+                        <p>Fetching lectures...</p>
                     </div>
-                } @else if (lectures().length === 0) {
-                    <div class="empty-state">
-                        <i class="bi bi-inbox"></i>
-                        <p>No lectures added to this course yet.</p>
-                    </div>
-                } @else {
+                } @else if (lectures().length > 0) {
                     <div class="lectures-grid">
                         @for (lecture of lectures(); track lecture.id) {
-                            <div class="lecture-item">
-                                <div class="lecture-thumb">
-                                    <img [src]="getLectureImage(lecture)" alt="Thumb">
-                                    <span class="order-badge">#{{ lecture.orderIndex }}</span>
+                            <div class="lecture-card">
+                                <div class="lecture-preview">
+                                    <img [src]="getLectureImage(lecture)" (error)="onImageError($event)" alt="Lecture">
+                                    <div class="status-badges">
+                                        <span class="badge" [ngClass]="lecture.isPublished !== false ? 'published' : 'draft'">
+                                            {{ lecture.isPublished !== false ? 'Published' : 'Draft' }}
+                                        </span>
+                                    </div>
                                 </div>
-                                <div class="lecture-info">
-                                    <h4>{{ lecture.title }}</h4>
-                                    <div class="actions">
+                                <div class="lecture-details">
+                                    <div class="lecture-header">
+                                        <span class="order">#{{ lecture.orderIndex }}</span>
+                                        <h4>{{ lecture.title }}</h4>
+                                    </div>
+                                    <div class="file-badges">
+                                        <span class="f-badge" [class.active]="lecture.hasPdf">
+                                            <i class="bi" [class.bi-file-earmark-pdf]="lecture.hasPdf" [class.bi-file-earmark-x]="!lecture.hasPdf"></i> 
+                                            PDF
+                                        </span>
+                                        <span class="f-badge" [class.active]="lecture.hasVideo">
+                                            <i class="bi" [class.bi-play-circle]="lecture.hasVideo" [class.bi-slash-circle]="!lecture.hasVideo"></i> 
+                                            Video
+                                        </span>
+                                        <span class="f-badge" [class.active]="lecture.hasAssignment">
+                                            <i class="bi bi-journal-text"></i> Assignment
+                                        </span>
+                                    </div>
+                                    <div class="lecture-actions">
                                         <button class="btn-icon edit" (click)="editLecture(lecture)" title="Edit">
                                             <i class="bi bi-pencil-square"></i>
                                         </button>
@@ -113,6 +134,11 @@
                                 </div>
                             </div>
                         }
+                    </div>
+                } @else {
+                    <div class="empty-state">
+                        <i class="bi bi-inbox"></i>
+                        <p>No lectures added to this course yet.</p>
                     </div>
                 }
             </section>

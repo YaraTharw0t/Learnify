@@ -26,11 +26,16 @@
                 <i class="bi bi-diagram-3-fill"></i>
             </div>
             <div class="card-content">
-                <h3>{{ dept.name }}</h3>
+                <div class="d-flex justify-content-between align-items-start">
+                    <h3>{{ dept.name }}</h3>
+                    <button class="btn-icon-only schedule-quick-btn" (click)="openManageSchedule(dept); $event.stopPropagation()" title="Manage Schedule">
+                        <i class="bi bi-calendar3"></i>
+                    </button>
+                </div>
                 <p class="desc">{{ dept.description || 'Manage courses, enrollments, and academic operations for this department.' }}</p>
                 <div class="stats">
-                    <!-- Fallback properties depending on backend response shape -->
-                    <span><i class="bi bi-people"></i> {{ dept.studentCount || 0 }} Students</span>
+                    <!-- Computed from frontend mapping or backend fallback -->
+                    <span><i class="bi bi-people"></i> {{ getStudentCount(dept) }} Students</span>
                     <span><i class="bi bi-book"></i> {{ dept.courseCount || dept.courses?.length || 0 }} Courses</span>
                 </div>
             </div>
@@ -53,6 +58,9 @@
                 </div>
             </div>
             <div class="action-buttons d-flex gap-2">
+                <button class="btn btn-success schedule-btn" (click)="openManageSchedule({id: selectedDepartmentId(), name: selectedDepartmentName()})">
+                    <i class="bi bi-calendar3"></i> Schedule
+                </button>
                 <button class="btn btn-primary premium-btn" (click)="isCreateCourseModalOpen.set(true)">
                     <i class="bi bi-plus-lg"></i> Add Course
                 </button>
@@ -64,7 +72,6 @@
                 <thead>
                     <tr>
                         <th>Course Name</th>
-                        <th>Code</th>
                         <th>Doctor/Instructor</th>
                         <th>Enrolled Students</th>
                         <th>Actions</th>
@@ -86,13 +93,18 @@
                                 <span>{{ course.name }}</span>
                             </div>
                         </td>
-                        <td>{{ course.code || 'N/A' }}</td>
                         <td>{{ getDoctorName(course) }}</td>
-                        <td>{{ course.enrolledCount || 0 }}</td>
+                        <td>{{ course.enrolledStudentsCount || course.enrolledCount || 0 }}</td>
                         <td>
                             <div class="actions-group">
                                 <button class="btn-action edit" (click)="editCourse(course)" title="Edit Course">
                                     <i class="bi bi-pencil"></i>
+                                </button>
+                                <button class="btn-action stats" (click)="openCourseStats(course)" title="Course Statistics">
+                                    <i class="bi bi-bar-chart-fill"></i>
+                                </button>
+                                <button class="btn-action students" (click)="openCourseStudents(course)" title="Course Students">
+                                    <i class="bi bi-people-fill"></i>
                                 </button>
                                 <button class="btn-action lectures" (click)="openManageLectures(course)" title="Manage Lectures">
                                     <i class="bi bi-collection-play"></i>
@@ -121,7 +133,10 @@
     }
 
     @if (isCreateCourseModalOpen()) {
-    <app-create-course-modal [departmentId]="selectedDepartmentId()!" (close)="isCreateCourseModalOpen.set(false)"
+    <app-create-course-modal 
+        [departmentId]="selectedDepartmentId()!" 
+        [courseData]="selectedCourseForEdit()"
+        (close)="isCreateCourseModalOpen.set(false); selectedCourseForEdit.set(null)"
         (success)="onCourseCreated()">
     </app-create-course-modal>
     }
@@ -139,5 +154,30 @@
         [courseName]="selectedCourseForLectures()?.name"
         (close)="isManageLecturesModalOpen.set(false)">
     </app-manage-lectures-modal>
+    }
+
+    @if (isCourseStatsModalOpen()) {
+    <app-course-stats-modal
+        [courseId]="selectedCourseForStats()?.id || selectedCourseForStats()?.courseId"
+        [courseName]="selectedCourseForStats()?.name"
+        (close)="isCourseStatsModalOpen.set(false)">
+    </app-course-stats-modal>
+    }
+
+    @if (isCourseStudentsModalOpen()) {
+    <app-course-students-modal
+        [courseId]="selectedCourseForStudents()?.id || selectedCourseForStudents()?.courseId"
+        [courseName]="selectedCourseForStudents()?.name"
+        (close)="isCourseStudentsModalOpen.set(false)">
+    </app-course-students-modal>
+    }
+
+    <!-- Manage Schedule Modal -->
+    @if (isManageScheduleModalOpen()) {
+        <app-manage-schedule-modal
+            [departmentId]="selectedDeptForSchedule()?.id"
+            [departmentName]="selectedDeptForSchedule()?.name"
+            (close)="isManageScheduleModalOpen.set(false)">
+        </app-manage-schedule-modal>
     }
 </div>

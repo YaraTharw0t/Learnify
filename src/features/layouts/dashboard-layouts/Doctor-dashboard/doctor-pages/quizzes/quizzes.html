@@ -1,1 +1,169 @@
-<p>quizzes works!</p>
+<p-toast></p-toast>
+<div class="quizzes-container">
+    <div class="header-section">
+        <div class="title">
+            <h1><i class="bi bi-patch-question"></i> Quiz Management</h1>
+            <p>Create and manage assessments for your students.</p>
+        </div>
+    </div>
+
+    <!-- Selection Controls -->
+    <div class="selection-grid">
+        <div class="selection-card">
+            <label>Course</label>
+            <div class="select-wrapper">
+                <i class="bi bi-book"></i>
+                <select [(ngModel)]="selectedCourseId" (change)="onCourseChange()">
+                    <option value="">Choose a course...</option>
+                    <option *ngFor="let course of courses()" [value]="course.courseId">
+                        {{ course.courseName }}
+                    </option>
+                </select>
+            </div>
+        </div>
+
+        <div class="selection-card" [class.disabled]="!selectedCourseId">
+            <label>Lecture</label>
+            <div class="select-wrapper">
+                <i class="bi bi-play-circle"></i>
+                <select [(ngModel)]="selectedLectureId" [disabled]="!selectedCourseId" (change)="onLectureChange()">
+                    <option value="">Choose a lecture...</option>
+                    <option *ngFor="let lecture of lectures()" [value]="lecture.id">
+                        {{ lecture.title }}
+                    </option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    @if (selectedLectureId) {
+        <div class="quiz-editor animate-in">
+            <div class="editor-header">
+                <div class="quiz-status">
+                    <h3><i class="bi bi-gear-fill"></i> Quiz Configuration</h3>
+                    <p>{{ quizStatusMessage }}</p>
+                </div>
+                <div class="settings-panel">
+                    <div class="setting-item">
+                        <i class="bi bi-clock"></i>
+                        <span>Time Limit (min)</span>
+                        <input type="number" [(ngModel)]="quizData.timeLimitInMinutes">
+                    </div>
+                    <div class="setting-item">
+                        <i class="bi bi-repeat"></i>
+                        <span>Max Attempts</span>
+                        <input type="number" [(ngModel)]="quizData.maxAttempts">
+                    </div>
+                    @if (activeQuizId) {
+                        <button class="btn-update-settings" (click)="updateSettings()" [disabled]="isSaving()">
+                            <i class="bi bi-check2-circle"></i> Update Settings
+                        </button>
+                    }
+                </div>
+            </div>
+
+            <div class="questions-list animate-in">
+                <div class="section-title">
+                    <h3><i class="bi bi-list-check"></i> Questions</h3>
+                    <button class="btn-add" (click)="addQuestion()">
+                        <i class="bi bi-plus-lg"></i> Add Question
+                    </button>
+                </div>
+
+                @for (q of quizData.questions; track q_idx; let q_idx = $index) {
+                    <div class="question-card" [class.existing]="q.isExisting">
+                        <div class="q-header">
+                            <span class="q-number">
+                                Question #{{ q_idx + 1 }}
+                                @if (q.isExisting) { <span class="badge">Existing</span> }
+                            </span>
+                            <div class="q-actions">
+                                <select [(ngModel)]="q.type" [disabled]="q.isExisting">
+                                    <option value="multiple-choice">Multiple Choice</option>
+                                    <option value="true-false">True / False</option>
+                                    <option value="essay">Essay (Manual Grade)</option>
+                                </select>
+                                <button class="btn-remove" (click)="removeQuestion(q_idx)" title="Delete Question">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="q-body">
+                            <input type="text" [(ngModel)]="q.text" placeholder="Enter your question here..." class="q-text-input">
+                            
+                            @if (q.type === 'multiple-choice') {
+                                <div class="options-grid">
+                                    @for (opt of q.options; track opt_idx; let opt_idx = $index) {
+                                        <div class="option-item" [class.correct]="opt_idx === q.correctOption">
+                                            <input type="radio" [name]="'correct-' + q_idx" [value]="opt_idx" [(ngModel)]="q.correctOption">
+                                            <input type="text" [(ngModel)]="q.options[opt_idx].text" [placeholder]="'Option ' + (opt_idx + 1)">
+                                        </div>
+                                    }
+                                </div>
+                            }
+
+                            @if (q.type === 'true-false') {
+                                <div class="tf-options">
+                                    <button [class.active]="q.correctOption === 1" (click)="q.correctOption = 1">True</button>
+                                    <button [class.active]="q.correctOption === 0" (click)="q.correctOption = 0">False</button>
+                                </div>
+                            }
+
+                            @if (q.type === 'essay') {
+                                <div class="essay-placeholder">
+                                    <i class="bi bi-textarea-t"></i>
+                                    <p>Students will provide a long-form text answer.</p>
+                                </div>
+                            }
+                        </div>
+                        
+                        <div class="q-footer">
+                            <div class="points">
+                                <span>Points:</span>
+                                <input type="number" [(ngModel)]="q.points">
+                            </div>
+                            @if (q.isExisting) {
+                                <button class="btn-update-q" (click)="updateQuestion(q)">
+                                    <i class="bi bi-pencil-square"></i> Save Changes
+                                </button>
+                            }
+                        </div>
+                    </div>
+                } @empty {
+                    <div class="empty-questions">
+                        <i class="bi bi-clipboard-plus"></i>
+                        <p>No questions added yet. Click "Add Question" to begin.</p>
+                    </div>
+                }
+            </div>
+
+            <div class="sticky-footer">
+                <button class="btn-save" (click)="saveQuiz()" [disabled]="isSaving() || (activeQuizId && !hasNewQuestions)">
+                    @if (isSaving()) {
+                        <span class="spinner"></span> 
+                    }
+                    <i class="bi bi-cloud-arrow-up"></i> {{ saveButtonText }}
+                </button>
+            </div>
+        </div>
+    } @else {
+        <div class="empty-state-main animate-in">
+            <i class="bi bi-ui-checks"></i>
+            <p>Select a course and lecture to manage its quiz.</p>
+        </div>
+    }
+</div>
+
+<!-- Loader -->
+<div class="global-loader" *ngIf="isLoading()">
+    <div class="spinner"></div>
+</div>
+
+<p-confirmDialog [style]="{width: '450px'}" 
+                 acceptLabel="Yes, Delete" 
+                 rejectLabel="Cancel"
+                 header="Confirm Action"
+                 icon="bi bi-exclamation-triangle"
+                 [closable]="false">
+</p-confirmDialog>

@@ -4,6 +4,8 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { MessageService } from 'primeng/api';
 import { AdminDashboardService } from '../../../../../../Services/admin-dashboard.service';
 import { ACADEMIC_URL } from '../../../../../../../Tokens/API-Token';
+import { forkJoin, of, catchError } from 'rxjs';
+import { HttpClient } from '@angular/common/http';
 
 @Component({
   selector: 'app-manage-lectures-modal',
@@ -17,7 +19,7 @@ export class ManageLecturesModal implements OnInit {
   @Input() courseName!: string;
   @Output() close = new EventEmitter<void>();
 
-  private adminService = inject(AdminDashboardService);
+  public adminService = inject(AdminDashboardService);
   private messageService = inject(MessageService);
   private academicUrl = inject(ACADEMIC_URL);
 
@@ -30,10 +32,15 @@ export class ManageLecturesModal implements OnInit {
   isEditMode = signal(false);
   editingLectureId = signal<string | null>(null);
 
+  t(key: string): string {
+    return this.adminService.translate(key);
+  }
+
   // Form for adding/editing a lecture
   lectureForm = new FormGroup({
     title: new FormControl('', [Validators.required]),
     orderIndex: new FormControl(0, [Validators.required, Validators.min(0)]),
+    isPublished: new FormControl(true)
   });
 
   selectedFile = signal<File | null>(null);
@@ -51,7 +58,7 @@ export class ManageLecturesModal implements OnInit {
         this.lectures.set(Array.isArray(data) ? data : (data.items || []));
         this.isLoading.set(false);
       },
-      error: (err) => {
+      error: (err: any) => {
         console.error('Failed to fetch lectures', err);
         this.isLoading.set(false);
       }
@@ -80,9 +87,10 @@ export class ManageLecturesModal implements OnInit {
     const formData = new FormData();
     formData.append('title', this.lectureForm.get('title')?.value || '');
     formData.append('orderIndex', this.lectureForm.get('orderIndex')?.value?.toString() || '0');
+    formData.append('isPublished', this.lectureForm.get('isPublished')?.value ? 'true' : 'false');
     
     if (this.selectedFile()) {
-      // Using 'thumbnail' as seen in Swagger
+      // Using 'thumbnail' as per Swagger documentation provided by user
       formData.append('thumbnail', this.selectedFile()!, this.selectedFile()!.name);
     }
 
@@ -110,7 +118,8 @@ export class ManageLecturesModal implements OnInit {
     this.editingLectureId.set(lecture.id);
     this.lectureForm.patchValue({
       title: lecture.title,
-      orderIndex: lecture.orderIndex
+      orderIndex: lecture.orderIndex,
+      isPublished: lecture.isPublished !== false
     });
     // For editing, we don't necessarily need to change the thumbnail
     this.selectedFilePreview.set(this.getLectureImage(lecture));
@@ -138,21 +147,12 @@ export class ManageLecturesModal implements OnInit {
   }
 
   getLectureImage(lecture: any): string {
-    // Try different possible field names for the image
-    const imgPath = lecture.thumbnail || lecture.image || lecture.coverImage || lecture.coverimage;
-    
-    if (imgPath) {
-      if (imgPath.startsWith('http')) return imgPath;
-      
-      // Remove leading slash if exists to avoid double slashes
-      const cleanPath = imgPath.startsWith('/') ? imgPath.slice(1) : imgPath;
-      
-      // Standard path for images on the academic server
-      return `${this.academicUrl}/api/v1/academic/${cleanPath}`;
-    }
-    
-    // Premium placeholder if no image is found
-    return `https://placehold.co/400x250/6366f1/ffffff?text=${encodeURIComponent(lecture.title || 'Lecture')}`;
+    const imgPath = lecture.thumbnailUrl || lecture.imageUrl || lecture.thumbnail || lecture.image || lecture.coverImage;
+    return this.adminService.getFullImageUrl(imgPath);
+  }
+
+  onImageError(event: any) {
+    this.adminService.handleImageError(event);
   }
 
   closeModal() {

@@ -1,1 +1,70 @@
-<p>my-courses works!</p>
+<div class="my-courses-container">
+    <div class="page-header">
+        <div class="title-section">
+            <h1>{{ t('my_courses') }}</h1>
+            <p>Manage and organize your academic curriculum and course materials.</p>
+        </div>
+        <div class="header-actions">
+            <button class="refresh-btn" (click)="loadCourses()" [class.spinning]="isLoading()">
+                <i class="bi bi-arrow-repeat"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Premium Loading State -->
+    <div class="loading-grid" *ngIf="isLoading()">
+        <div class="skeleton-card" *ngFor="let i of [1,2,3,4,5,6]">
+            <div class="skeleton-box img-skeleton"></div>
+            <div class="content-skeleton">
+                <div class="skeleton-box title-skeleton"></div>
+                <div class="skeleton-box id-skeleton"></div>
+                <div class="stats-skeleton">
+                    <div class="skeleton-box stat-line"></div>
+                    <div class="skeleton-box stat-line"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Courses Grid -->
+    <div class="courses-grid" *ngIf="!isLoading() && courses().length > 0">
+        <div class="course-card animate-in" 
+             *ngFor="let course of courses(); let i = index" 
+             [style.animation-delay]="i * 0.1 + 's'"
+             (click)="viewCourse(course.courseId)">
+            <div class="card-image">
+                <img [src]="service.getFullImageUrl(course.coverImageUrl)" 
+                     (error)="service.handleImageError($event)"
+                     [alt]="course.courseName">
+                <div class="overlay">
+                    <span class="view-hint"><i class="bi bi-bar-chart-line"></i> {{ t('view_stats') }}</span>
+                </div>
+            </div>
+            
+            <div class="card-content">
+                <h3 class="course-name">{{ course.courseName }}</h3>
+                <p class="course-id">ID: #{{ course.courseId.split('-')[0].toUpperCase() }}</p>
+                
+                <div class="course-stats">
+                    <div class="stat-item">
+                        <i class="bi bi-people"></i>
+                        <span>{{ course.enrolledStudents }} {{ t('total_students') }}</span>
+                    </div>
+                    <div class="stat-item">
+                        <i class="bi bi-graph-up-arrow"></i>
+                        <span>{{ course.attendanceAverage }}% {{ t('avg_attendance') }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Empty State -->
+    <div class="empty-state" *ngIf="!isLoading() && courses().length === 0">
+        <div class="empty-icon">
+            <i class="bi bi-journal-x"></i>
+        </div>
+        <h2>No Courses Found</h2>
+        <p>You are not currently assigned to any active courses. Please contact administration if this is an error.</p>
+    </div>
+</div>

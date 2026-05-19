@@ -2,6 +2,7 @@ import { Component, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { CourseService } from '../../../../Services/course.service';
+import { DoctorDashboardService } from '../../../../Services/doctor-dashboard.service';
 import { Lecture } from '../../../../interfaces/lecture';
 
 @Component({
@@ -12,8 +13,9 @@ import { Lecture } from '../../../../interfaces/lecture';
   styleUrl: './lectures.scss',
 })
 export class Lectures implements OnInit {
+  public courseService = inject(CourseService);
+  public dashboardService = inject(DoctorDashboardService);
   private route = inject(ActivatedRoute);
-  private courseService = inject(CourseService);
 
   courseId = signal<string | null>(null);
   lectures = signal<Lecture[]>([]);
@@ -32,10 +34,12 @@ export class Lectures implements OnInit {
 
   fetchLectures(): void {
     const id = this.courseId();
+    console.log('Fetching lectures for courseId:', id);
     if (!id) return;
 
     this.courseService.getLecturesByCourseId(id).subscribe({
       next: (res) => {
+        console.log('Lectures API Response:', res);
         this.lectures.set(res);
         this.isLoading.set(false);
       },

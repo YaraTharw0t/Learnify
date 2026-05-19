@@ -14,9 +14,29 @@ export class AdminNavbar {
   t(key: string): string {
     return this.adminDashboardService.translate(key);
   }
+  unreadCount = this.adminDashboardService.unreadCount;
+  currentUser = this.adminDashboardService.currentUser;
 
-  get unreadCount() {
-    return this.adminDashboardService.unreadCount();
+  getProfileImage(): string {
+    const user = this.currentUser();
+    const img = user?.profileImageUrl || user?.image;
+    return this.adminDashboardService.getProfileImageUrl(img);
+  }
+
+  get isDarkMode() {
+    return this.adminDashboardService.isDarkMode();
+  }
+
+  get currentLang() {
+    return this.adminDashboardService.currentLang();
+  }
+
+  toggleDarkMode() {
+    this.adminDashboardService.toggleDarkMode();
+  }
+
+  setLanguage(lang: string) {
+    this.adminDashboardService.setLanguage(lang);
   }
 
   onToggleSidebar() {

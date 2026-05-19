@@ -18,11 +18,7 @@ export class Home implements OnInit {
   loadingService = inject(LoadingService);
 
   ngOnInit(): void {
-    // بنخلى اللودر اللي بياخد الشاشة كلها يظهر لمدة ثانيتين لما ندخل صفحة الـ home
-    this.loadingService.show('full-screen');
-    setTimeout(() => {
-      this.loadingService.hide();
-    }, 2000);
+    // تم إزالة التأخير الصناعي (2000ms) عشان الصفحة تفتح فوراً
   }
 
 }

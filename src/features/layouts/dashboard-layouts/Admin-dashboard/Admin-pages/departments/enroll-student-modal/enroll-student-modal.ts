@@ -25,6 +25,10 @@ export class EnrollStudentModal implements OnInit {
   isLoading = signal(false);
   isSubmitting = signal(false);
 
+  t(key: string): string {
+    return this.adminService.translate(key);
+  }
+
   ngOnInit() {
     this.fetchDepartmentStudents();
   }

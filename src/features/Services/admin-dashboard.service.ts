@@ -1,10 +1,9 @@
 import { inject, Injectable, signal, effect } from '@angular/core';
 import { AdminEndpoints } from '../enums/admin-endpoints';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { AdminReportingResponse, UsersResponse, CreateStudentPayload, CreateDoctorPayload, CreateAdminPayload, GenericApiResponse } from '../interfaces/admin-dashboard';
+import { AdminReportingResponse, UsersResponse, CreateStudentPayload, CreateDoctorPayload, CreateAdminPayload, GenericApiResponse, SendNotificationPayload } from '../interfaces/admin-dashboard';
 import { map, Observable } from 'rxjs';
 import { AUTH_URL, REPORTING_URL, NOTIFICATION_URL, ACADEMIC_URL } from '../../Tokens/API-Token';
-import { SendNotificationPayload } from '../interfaces/admin-dashboard';
 
 @Injectable({
   providedIn: 'root',
@@ -15,10 +14,12 @@ export class AdminDashboardService {
   private reportingUrl = inject(REPORTING_URL);
   private notificationUrl = inject(NOTIFICATION_URL);
   private academicUrl = inject(ACADEMIC_URL);
+  
+  getHttp() { return this.http; }
 
   // --- قاموس الترجمة المركزي ---
   private translations: any = {
-    'English': {
+    'en': {
       // Navigation
       'dashboard': 'Dashboard',
       'users': 'Users',
@@ -59,10 +60,10 @@ export class AdminDashboardService {
       'language': 'Language',
       'language_desc': 'Select Your Preferred Interface Language',
       'change_email': 'Change Email',
-      'change_email_desc': 'Update Your Administrative Contact Email',
-      'user_id_placeholder': 'Enter User ID',
       'new_email_placeholder': 'Enter New Email Address',
       'update_btn': 'Update',
+      'change_role': 'Change User Role',
+      'change_role_desc': 'Promote or demote users across the system',
       'full_name': 'Full Name',
       'user_id': 'User ID',
       'joined_date': 'Joined Date',
@@ -101,6 +102,14 @@ export class AdminDashboardService {
       'semester': 'Semester',
       'attendance_percentage': 'Attendance Percentage (%)',
       'unknown_course': 'Unknown Course',
+      'enrollments_tab': 'Enrollments',
+      'attendance_tab': 'Attendance',
+      'course_enrollments': 'Course Enrollments',
+      'attendance_tracking': 'Attendance Tracking',
+      'enrollments_tab_desc': 'Track the number of students enrolled in each course.',
+      'attendance_tab_desc': 'Monitor courses with the lowest student attendance rates.',
+      'no_absences': 'No Absences Recorded',
+      'no_data_available': 'No Data Available',
       'recent_users': 'Recently Added Users',
       'manage_access': 'Manage latest system access and account status',
       'refresh_list': 'Refresh List',
@@ -117,9 +126,27 @@ export class AdminDashboardService {
       'no_notifications': 'No notifications yet',
       'unread': 'Unread',
       'read': 'Read',
-      'mark_all_read': 'Mark All as Read'
+      'mark_all_read': 'Mark All as Read',
+      'manage_lectures': 'Manage Lectures',
+      'manage_schedule': 'Manage Schedule',
+      'add_lecture': 'Add New Lecture',
+      'edit_lecture': 'Edit Lecture',
+      'update_lecture': 'Update Lecture',
+      'lecture_title': 'Lecture Title',
+      'order': 'Order',
+      'upload_thumb': 'Upload Thumbnail',
+      'schedule_type': 'Schedule Type',
+      'save_schedule': 'Save Schedule',
+      'general_schedule': 'General Class Schedule',
+      'midterm_schedule': 'Midterm Exam Schedule',
+      'cancel': 'Cancel',
+      'upload_msg': 'Click to upload or drag and drop',
+      'selected': 'Selected',
+      'select_all': 'Select All',
+      'deselect_all': 'Deselect All',
+      'enroll_selected': 'Enroll Selected'
     },
-    'Arabic': {
+    'ar': {
       // التنقل
       'dashboard': 'لوحة التحكم',
       'users': 'المستخدمين',
@@ -159,11 +186,11 @@ export class AdminDashboardService {
       'appearance_desc': 'تخصيص شكل Learnify على شاشتك',
       'language': 'اللغة',
       'language_desc': 'اختر لغة واجهة المستخدم المفضلة لديك',
-      'change_email': 'تغيير البريد الإلكتروني',
-      'change_email_desc': 'تحديث بريد التواصل الإداري الخاص بك',
       'user_id_placeholder': 'أدخل رقم المستخدم (ID)',
       'new_email_placeholder': 'أدخل البريد الإلكتروني الجديد',
       'update_btn': 'تحديث',
+      'change_role': 'تغيير رتبة المستخدم',
+      'change_role_desc': 'ترقية أو تخفيض رتب المستخدمين في النظام',
       'full_name': 'الاسم الكامل',
       'user_id': 'رقم المستخدم',
       'joined_date': 'تاريخ الانضمام',
@@ -202,6 +229,14 @@ export class AdminDashboardService {
       'semester': 'فصلي',
       'attendance_percentage': 'نسبة الحضور (%)',
       'unknown_course': 'كورس غير معروف',
+      'enrollments_tab': 'التسجيل',
+      'attendance_tab': 'الغياب',
+      'course_enrollments': 'التسجيل في الكورسات',
+      'attendance_tracking': 'متابعة الغياب',
+      'enrollments_tab_desc': 'تابع عدد الطلبة المسجلين في كل كورس من كورسات الجامعة.',
+      'attendance_tab_desc': 'راقب الكورسات اللي بتعاني من أعلى نسب غياب للطلبة.',
+      'no_absences': 'لا يوجد كورسات بها غياب',
+      'no_data_available': 'لا يوجد بيانات',
       'recent_users': 'أحدث المستخدمين المضافين',
       'manage_access': 'إدارة الوصول إلى النظام وحالة الحساب',
       'refresh_list': 'تحديث القائمة',
@@ -218,7 +253,26 @@ export class AdminDashboardService {
       'no_notifications': 'لا توجد تنبيهات حالياً',
       'unread': 'غير مقروء',
       'read': 'مقروء',
-      'mark_all_read': 'تعليم الكل كمقروء'
+      'mark_all_read': 'تعليم الكل كمقروء',
+      'manage_lectures': 'إدارة المحاضرات',
+      'manage_schedule': 'إدارة الجداول',
+      'add_lecture': 'إضافة محاضرة جديدة',
+      'edit_lecture': 'تعديل المحاضرة',
+      'update_lecture': 'تحديث المحاضرة',
+      'lecture_title': 'عنوان المحاضرة',
+      'order': 'الترتيب',
+      'upload_thumb': 'رفع صورة مصغرة',
+      'schedule_type': 'نوع الجدول',
+      'save_schedule': 'حفظ الجدول',
+      'general_schedule': 'الجدول الدراسي العام',
+      'midterm_schedule': 'جدول امتحانات الميدترم',
+      'cancel': 'إلغاء',
+      'upload_msg': 'اضغط للرفع أو اسحب الملف هنا',
+      'selected': 'تم اختيارهم',
+      'select_all': 'اختيار الكل',
+      'deselect_all': 'إلغاء اختيار الكل',
+      'enroll_selected': 'تسجيل الطلاب المختارين',
+      'enrolling': 'جاري التسجيل...'
     }
   };
 
@@ -229,7 +283,11 @@ export class AdminDashboardService {
 
   // --- نظام إدارة اللغة المركزي ---
   public currentLang = signal<string>(
-    typeof window !== 'undefined' ? localStorage.getItem('lang') || 'English' : 'English'
+    typeof window !== 'undefined' ? localStorage.getItem('lang') || 'en' : 'en'
+  );
+
+  public currentUser = signal<any>(
+    typeof window !== 'undefined' ? JSON.parse(localStorage.getItem('userData') || '{}') : {}
   );
 
   // --- عداد التنبيهات غير المقروءة ---
@@ -258,7 +316,7 @@ export class AdminDashboardService {
         const lang = this.currentLang();
         localStorage.setItem('lang', lang);
         
-        if (lang === 'Arabic') {
+        if (lang === 'ar') {
           document.documentElement.dir = 'rtl';
           document.documentElement.lang = 'ar';
           document.body.classList.add('rtl-mode');
@@ -286,8 +344,55 @@ export class AdminDashboardService {
   }
 
   /**
+   * Helper to ensure full image URL for courses/lectures
+   */
+  getFullImageUrl(url: string | undefined): string {
+    if (!url || url === 'default-course.png' || url === 'string') {
+      return 'https://placehold.co/600x400/6366f1/ffffff?text=Course';
+    }
+    
+    if (url.startsWith('http://academic.learnefy.tech')) {
+      url = url.replace('http://', 'https://');
+    }
+
+    if (url.startsWith('http')) return url;
+    
+    // Clean path
+    let cleanPath = url.trim();
+    if (cleanPath.startsWith('./')) cleanPath = cleanPath.substring(2);
+    if (cleanPath.startsWith('/')) cleanPath = cleanPath.substring(1);
+
+    if (cleanPath.toLowerCase().startsWith('uploads/')) {
+      return `${this.academicUrl}/${cleanPath}`;
+    }
+
+    return `${this.academicUrl}/Uploads/${cleanPath}`;
+  }
+
+  /**
+   * Helper for user profile images
+   */
+  getProfileImageUrl(url: string | undefined): string {
+    if (!url || url === 'default-user.png' || url === 'string') {
+      return 'https://placehold.co/400x400/6366f1/ffffff?text=User';
+    }
+
+    if (url.startsWith('http')) return url;
+    
+    let cleanPath = url.trim().replace(/\\/g, '/');
+    if (cleanPath.startsWith('./')) cleanPath = cleanPath.substring(2);
+    if (cleanPath.startsWith('/')) cleanPath = cleanPath.substring(1);
+
+    const cleanBase = this.baseUrl.endsWith('/') ? this.baseUrl.slice(0, -1) : this.baseUrl;
+    
+    if (cleanPath.toLowerCase().startsWith('uploads/')) {
+      return `${cleanBase}/${cleanPath}`;
+    }
+    return `${cleanBase}/Uploads/${cleanPath}`;
+  }
+
+  /**
    * هات كل اليوزرات من الـ API.
-   * بنستنى الرد يكون ملفوف في BaseResponse.
    */
   getAllUsers(page: number, pageSize: number, search?: string, skipLoader: boolean = false): Observable<UsersResponse> {
     let params = new HttpParams()
@@ -327,6 +432,7 @@ export class AdminDashboardService {
     const params = new HttpParams().set('enable', enable.toString());
     return this.http.put(`${this.baseUrl}${AdminEndpoints.TOGGLE_STATUS}/${userId}/toggle-status`, {}, { params });
   }
+
   /**
    * إضافة طالب جديد للنظام.
    */
@@ -349,12 +455,23 @@ export class AdminDashboardService {
   }
 
   /**
+   * تغيير صلاحية المستخدم (SuperAdmin فقط).
+   */
+  changeUserRole(userId: string, newRole: string): Observable<GenericApiResponse> {
+    const payload = { userId, newRole };
+    return this.http.put<GenericApiResponse>(`${this.baseUrl}${AdminEndpoints.CHANGE_ROLE}`, payload);
+  }
+
+  /**
    * إرسال تنبيه لمستخدم معين.
    */
   sendNotification(payload: SendNotificationPayload): Observable<GenericApiResponse> {
     return this.http.post<GenericApiResponse>(`${this.notificationUrl}${AdminEndpoints.SEND_NOTIFICATION}`, payload);
   }
 
+  /**
+   * حذف مستخدم من النظام.
+   */
   deleteUser(userId: string): Observable<GenericApiResponse> {
     return this.http.delete<GenericApiResponse>(`${this.baseUrl}${AdminEndpoints.DELETE_USER}/${userId}`);
   }
@@ -381,7 +498,6 @@ export class AdminDashboardService {
 
     return this.http.get<any>(`${this.notificationUrl}${AdminEndpoints.NOTIFICATIONS}`, { params }).pipe(
       map(res => {
-        // تحديث العداد العالمي بناءً على التنبيهات غير المقروءة في الصفحة الأولى
         if (page === 1) {
           const unread = res.data?.items?.filter((n: any) => !n.isRead).length || 0;
           this.unreadCount.set(unread);
@@ -396,9 +512,9 @@ export class AdminDashboardService {
    */
   markNotificationRead(notificationId: string): Observable<any> {
     return this.http.put(`${this.notificationUrl}${AdminEndpoints.NOTIFICATIONS}/${notificationId}/read`, {}).pipe(
-      map(res => {
+      map(r => {
         this.unreadCount.update(c => Math.max(0, c - 1));
-        return res;
+        return r;
       })
     );
   }
@@ -426,14 +542,14 @@ export class AdminDashboardService {
    * هات تقرير مفصل عن طالب معين.
    */
   getStudentReport(studentId: string): Observable<any> {
-    return this.http.get<any>(`${this.reportingUrl}${AdminEndpoints.STUDENT_REPORT}/${studentId}`);
+    return this.http.get<any>(`${this.reportingUrl}${AdminEndpoints.STUDENT_REPORT}/${studentId}?skipLoader=true`);
   }
 
   /**
    * هات إحصائيات مفصلة عن كورس معين.
    */
   getCourseStats(courseId: string): Observable<any> {
-    return this.http.get<any>(`${this.reportingUrl}${AdminEndpoints.COURSE_STATS}/${courseId}/stats`);
+    return this.http.get<any>(`${this.reportingUrl}${AdminEndpoints.COURSE_STATS}/${courseId}/stats?skipLoader=true`);
   }
 
   /**
@@ -484,7 +600,11 @@ export class AdminDashboardService {
   // --- Lecture Management (Admin) ---
   
   getCourseLectures(courseId: string): Observable<any> {
-    return this.http.get<any>(`${this.academicUrl}/api/v1/academic/courses/${courseId}/lectures?skipLoader=true`);
+    return this.http.get<any>(`${this.academicUrl}/api/v1/academic/admin/courses/${courseId}/lectures?skipLoader=true`);
+  }
+
+  getCourseStudentsDetails(courseId: string): Observable<any> {
+    return this.http.get<any>(`${this.academicUrl}${AdminEndpoints.STUDENTS_DETAILS}/${courseId}/students-details?skipLoader=true`);
   }
 
   addLecture(courseId: string, formData: FormData): Observable<GenericApiResponse> {
@@ -495,7 +615,42 @@ export class AdminDashboardService {
     return this.http.put<GenericApiResponse>(`${this.academicUrl}${AdminEndpoints.LECTURES}/${lectureId}`, formData);
   }
 
-  deleteLecture(lectureId: string): Observable<GenericApiResponse> {
-    return this.http.delete<GenericApiResponse>(`${this.academicUrl}${AdminEndpoints.LECTURES}/${lectureId}`);
+  deleteLecture(lectureId: string): Observable<any> {
+    return this.http.delete<any>(`${this.academicUrl}${AdminEndpoints.LECTURES}/${lectureId}`);
+  }
+
+  // --- Schedule Management (Admin) ---
+  uploadSchedule(formData: FormData): Observable<any> {
+    return this.http.post<any>(`${this.academicUrl}/api/v1/academic/admin/schedule`, formData);
+  }
+
+  /**
+   * Handle image loading errors
+   */
+  public handleImageError(event: any) {
+    const currentSrc = event.target.src;
+    if (currentSrc.includes('/Uploads/')) {
+        const newSrc = currentSrc.replace('/Uploads/', '/api/v1/academic/uploads/');
+        if (newSrc !== currentSrc) {
+            event.target.src = newSrc;
+            return;
+        }
+    }
+    event.target.src = 'https://placehold.co/600x400/f1f5f9/6366f1?text=Image+Not+Found';
+    event.target.style.objectFit = 'cover';
+  }
+
+  /**
+   * هات بيانات الملف الشخصي للأدمن الحالي.
+   */
+  getAdminProfile(): Observable<any> {
+    return this.http.get<any>(`${this.baseUrl}/api/v1/auth/admin/profile?skipLoader=true`);
+  }
+
+  /**
+   * تحديث بيانات الأدمن (الاسم، الصورة).
+   */
+  updateAdminProfile(formData: FormData): Observable<GenericApiResponse> {
+    return this.http.put<GenericApiResponse>(`${this.baseUrl}/api/v1/auth/admin/profile`, formData);
   }
 }

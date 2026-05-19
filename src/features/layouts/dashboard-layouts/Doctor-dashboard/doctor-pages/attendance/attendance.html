@@ -1,1 +1,196 @@
-<p>attendance works!</p>
+<div class="attendance-container" [class.loading]="isLoading()">
+    <p-toast></p-toast>
+    
+    <div class="header-section">
+        <div class="title-area">
+            <h1><i class="bi bi-person-check-fill"></i> Attendance Management</h1>
+            <p>Track real-time student engagement and manage manual entries.</p>
+        </div>
+    </div>
+
+    <!-- Selection Section -->
+    <div class="selection-section">
+        <div class="selection-card">
+            <div class="input-field">
+                <label><i class="bi bi-book"></i> Select Course</label>
+                <select [(ngModel)]="selectedCourseId" (change)="onCourseChange()">
+                    <option value="">Choose a course...</option>
+                    <option *ngFor="let course of courses()" [value]="course.courseId">
+                        {{ course.courseName }}
+                    </option>
+                </select>
+            </div>
+        </div>
+
+        <div class="selection-card" [class.disabled]="!selectedCourseId">
+            <div class="input-field">
+                <label><i class="bi bi-play-circle"></i> Select Lecture</label>
+                <select [(ngModel)]="selectedLectureId" (change)="onLectureChange()" [disabled]="!selectedCourseId">
+                    <option value="">Choose a lecture...</option>
+                    <option *ngFor="let lecture of lectures()" [value]="lecture.id">
+                        {{ lecture.title }}
+                    </option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    @if (selectedLectureId) {
+        <div class="main-content animate-in">
+            <!-- Top Controls -->
+            <div class="controls-row">
+            <div class="attendance-stats">
+                <div class="stat">
+                    <span class="val">{{ attendees().length }}</span>
+                    <span class="lab">Present Now</span>
+                </div>
+                <div class="stat">
+                    <span class="val">{{ filteredManualStudents.length }}</span>
+                    <span class="lab">Still Absent</span>
+                </div>
+            </div>
+
+                <div class="action-buttons">
+                    <button class="btn-generate" (click)="generateCode()" [disabled]="isGeneratingCode()">
+                        <i class="bi bi-qr-code-scan"></i> Generate Code
+                    </button>
+                    <button class="btn-refresh" (click)="fetchAttendees()">
+                        <i class="bi bi-arrow-clockwise"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Management Section -->
+            <div class="management-card">
+                <div class="card-tabs">
+                    <button class="tab-item" [class.active]="activeTab === 'attendees'" (click)="activeTab = 'attendees'">
+                        <i class="bi bi-people"></i> Present Students
+                    </button>
+                    <button class="tab-item" [class.active]="activeTab === 'manual'" (click)="activeTab = 'manual'">
+                        <i class="bi bi-hand-index-thumb"></i> Manual Attendance
+                    </button>
+                </div>
+
+                <div class="tab-content">
+                    <!-- Search if Manual -->
+                    <div class="search-bar" *ngIf="activeTab === 'manual'">
+                        <i class="bi bi-search"></i>
+                        <input type="text" [(ngModel)]="searchQuery" placeholder="Search by name or email...">
+                    </div>
+
+                    <div class="table-wrapper">
+                        <!-- Present List -->
+                        <table *ngIf="activeTab === 'attendees'">
+                            <thead>
+                                <tr>
+                                    <th>Student</th>
+                                    <th>Email Address</th>
+                                    <th>Time</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr *ngFor="let student of attendees()" class="student-row animate-in">
+                                    <td>
+                                        <div class="student-info">
+                                            <div class="avatar-circle">{{ student.fullName?.charAt(0) }}</div>
+                                            <div class="name-id">
+                                                <span class="name">{{ student.fullName }}</span>
+                                                <span class="id">ID: {{ (student.studentId || student.id || '').substring(0,8) }}</span>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="email-cell">{{ student.email || 'N/A' }}</td>
+                                    <td>{{ student.attendedAt | date:'shortTime' }}</td>
+                                    <td><span class="status-pill present">Present</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <!-- Manual List -->
+                        <table *ngIf="activeTab === 'manual'">
+                            <thead>
+                                <tr>
+                                    <th>Student</th>
+                                    <th>Email Address</th>
+                                    <th>Engagement</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr *ngFor="let student of filteredManualStudents" class="student-row animate-in">
+                                    <td>
+                                        <div class="student-info">
+                                            <div class="avatar-circle absent">{{ student.fullName?.charAt(0) }}</div>
+                                            <div class="name-id">
+                                                <span class="name">{{ student.fullName }}</span>
+                                                <span class="id">ID: {{ (student.studentId || '').substring(0,8) }}</span>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="email-cell">{{ student.email }}</td>
+                                    <td>
+                                        <div class="progress-mini">
+                                            <div class="bar" [style.width.%]="student.progress || 0"></div>
+                                            <span>{{ student.progress || 0 }}%</span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <button class="btn-mark" (click)="manualAttend(student.studentId)" [disabled]="isMarkingAttendance() === student.studentId">
+                                            <i class="bi" [class.bi-check2-circle]="isMarkingAttendance() !== student.studentId" [class.bi-hourglass-split]="isMarkingAttendance() === student.studentId"></i>
+                                            {{ isMarkingAttendance() === student.studentId ? 'Marking...' : 'Mark Present' }}
+                                        </button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <!-- Empty States -->
+                        <div class="empty-state" *ngIf="(activeTab === 'attendees' && attendees().length === 0) || (activeTab === 'manual' && filteredManualStudents.length === 0)">
+                            <i class="bi bi-inbox"></i>
+                            <p>No students found for this section.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    } @else {
+        <div class="intro-card animate-in">
+            <i class="bi bi-journal-check"></i>
+            <h3>Attendance Dashboard</h3>
+            <p>Please select a course and lecture from the menu above to start tracking attendance.</p>
+        </div>
+    }
+
+    <!-- Code Modal -->
+    <div class="code-modal-overlay" *ngIf="showCodeModal()" (click)="showCodeModal.set(false)">
+        <div class="code-modal-card" (click)="$event.stopPropagation()">
+            <div class="modal-header">
+                <h3>Attendance Code</h3>
+                <button (click)="showCodeModal.set(false)"><i class="bi bi-x-lg"></i></button>
+            </div>
+            <div class="code-display">
+                <div class="digit" *ngFor="let d of splitCode">{{ d }}</div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-copy" (click)="copyCode()"><i class="bi bi-clipboard"></i> Copy Code</button>
+                <span class="expires">Expires in {{ expiresIn }} min</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Premium Loading Overlay -->
+    <div class="premium-loader-overlay" *ngIf="isLoading()">
+        <div class="loader-content-box">
+            <div class="loader-visual">
+                <div class="spinner-outer"></div>
+                <div class="spinner-inner"></div>
+                <div class="glow-point"></div>
+            </div>
+            <div class="loader-text">
+                <h3>Syncing Academic Records</h3>
+                <p>Establishing secure connection to database...</p>
+            </div>
+        </div>
+    </div>
+</div>

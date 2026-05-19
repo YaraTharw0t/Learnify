@@ -1,1 +1,127 @@
-<p>settings works!</p>
+<div class="settings-container">
+    <div class="settings-header">
+        <h1>{{ t('settings_title') || 'Dashboard Settings' }}</h1>
+        <p>{{ t('settings_desc') || 'Manage your account preferences and display options.' }}</p>
+    </div>
+
+    <div class="settings-grid">
+        <!-- Account Card -->
+        <div class="settings-card profile-card" [class.expanded]="showProfileDetails()" (click)="toggleProfile()">
+            <div class="card-header">
+                <div class="avatar">
+                    <i class="bi bi-person-badge-fill"></i>
+                </div>
+                <div class="card-info">
+                    <h3>{{ t('account_info') || 'Account Profile' }}</h3>
+                    <p>{{ t('account_info_desc') || 'View your academic profile details.' }}</p>
+                </div>
+                <i class="bi" [class.bi-chevron-down]="!showProfileDetails()" [class.bi-chevron-up]="showProfileDetails()"></i>
+            </div>
+            
+            <div class="card-content" *ngIf="showProfileDetails()" (click)="$event.stopPropagation()">
+                <div class="profile-details">
+                    <div class="profile-image-upload" *ngIf="isEditing()">
+                        <div class="image-preview">
+                            <img [src]="selectedFilePreview() || service.getProfileImageUrl(doctorProfile().image)" alt="Profile">
+                            <label for="profileImg" class="upload-btn">
+                                <i class="bi bi-camera"></i>
+                            </label>
+                        </div>
+                        <input type="file" id="profileImg" (change)="onFileSelected($event)" accept="image/*" hidden>
+                    </div>
+
+                    <div class="info-group">
+                        <span class="label">{{ t('full_name') }}</span>
+                        <input type="text" class="edit-input" [(ngModel)]="doctorProfile().fullName" *ngIf="isEditing()">
+                        <span class="value" *ngIf="!isEditing()">{{ doctorProfile().fullName }}</span>
+                    </div>
+                    <div class="info-group">
+                        <span class="label">{{ t('email') }}</span>
+                        <span class="value">{{ doctorProfile().email }}</span>
+                    </div>
+                    <div class="info-group">
+                        <span class="label">{{ t('phone_number') || 'Phone Number' }}</span>
+                        <input type="text" class="edit-input" [(ngModel)]="doctorProfile().phoneNumber" *ngIf="isEditing()">
+                        <span class="value" *ngIf="!isEditing()">{{ doctorProfile().phoneNumber || 'N/A' }}</span>
+                    </div>
+                    <div class="info-group">
+                        <span class="label">{{ t('role') }}</span>
+                        <span class="badge">{{ doctorProfile().role }}</span>
+                    </div>
+                    <div class="info-group">
+                        <span class="label">{{ t('department') }}</span>
+                        <span class="value">{{ doctorProfile().department }}</span>
+                    </div>
+                    <div class="info-group">
+                        <span class="label">{{ t('user_id') }}</span>
+                        <span class="value">#{{ doctorProfile().userId }}</span>
+                    </div>
+
+                    <div class="profile-actions">
+                        <button class="btn-edit" (click)="$event.stopPropagation(); toggleEdit()" *ngIf="!isEditing()">
+                            <i class="bi bi-pencil"></i> {{ t('edit') || 'Edit' }}
+                        </button>
+                        <div class="edit-buttons" *ngIf="isEditing()">
+                            <button class="btn-cancel" (click)="$event.stopPropagation(); toggleEdit()">{{ t('cancel') || 'Cancel' }}</button>
+                            <button class="btn-save" (click)="$event.stopPropagation(); updateProfile()" [disabled]="isSubmitting()">
+                                <i class="bi bi-check-lg" *ngIf="!isSubmitting()"></i>
+                                <i class="bi bi-arrow-repeat spinning" *ngIf="isSubmitting()"></i>
+                                {{ t('save') || 'Save' }}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Appearance Card -->
+        <div class="settings-card clickable" (click)="toggleDarkMode()">
+            <div class="card-header">
+                <div class="icon-wrapper theme-icon">
+                    <i class="bi" [class.bi-moon-stars-fill]="isDarkMode()" [class.bi-sun-fill]="!isDarkMode()"></i>
+                </div>
+                <div class="card-info">
+                    <h3>{{ t('appearance') || 'Appearance' }}</h3>
+                    <p>{{ isDarkMode() ? (t('dark_mode') || 'Dark Mode Active') : (t('light_mode') || 'Light Mode Active') }}</p>
+                </div>
+            </div>
+            <div class="card-action">
+                <div class="toggle-switch" [class.active]="isDarkMode()">
+                    <div class="switch-dot"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Language Card -->
+        <div class="settings-card">
+            <div class="card-header">
+                <div class="icon-wrapper lang-icon">
+                    <i class="bi bi-translate"></i>
+                </div>
+                <div class="card-info">
+                    <h3>{{ t('language') || 'Language' }}</h3>
+                    <p>{{ t('language_desc') || 'Choose your preferred display language.' }}</p>
+                </div>
+            </div>
+            <div class="card-action">
+                <div class="lang-selector">
+                    <button [class.active]="currentLang() === 'en'" (click)="changeLanguage('en')">EN</button>
+                    <button [class.active]="currentLang() === 'ar'" (click)="changeLanguage('ar')">AR</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Security Placeholder (Optional) -->
+        <div class="settings-card disabled">
+            <div class="card-header">
+                <div class="icon-wrapper security-icon">
+                    <i class="bi bi-shield-lock"></i>
+                </div>
+                <div class="card-info">
+                    <h3>Security</h3>
+                    <p>Password management (Coming Soon)</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

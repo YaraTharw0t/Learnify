@@ -1,40 +1,94 @@
 <section class="lectures-page">
+    <div class="page-background"></div>
+    
     <div class="container py-5">
-        <div class="page-header mb-5 text-center">
-            <h1 class="display-4 fw-bold"> Lectures</h1>
-            <p class="text-muted">Master the material step by step with our structured lessons.</p>
+        <!-- Header Section -->
+        <div class="page-header mb-5">
+            <div class="row align-items-center">
+                <div class="col-lg-8 text-lg-start text-center">
+                    <span class="badge rounded-pill bg-primary-soft text-primary mb-3 px-3 py-2">
+                        <i class="bi bi-journal-bookmark-fill me-2"></i> Course Content
+                    </span>
+                    <h1 class="display-5 fw-bold text-gradient">Course Lectures</h1>
+                    <p class="lead text-muted-premium">Master your skills with our step-by-step video lessons and resources.</p>
+                </div>
+                <div class="col-lg-4 d-none d-lg-flex justify-content-end">
+                    <div class="header-stats">
+                        <div class="stat-item">
+                            <span class="stat-value">{{ lectures().length }}</span>
+                            <span class="stat-label">Total Lessons</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
 
+        <!-- Lectures List Section -->
         @if (isLoading()) {
-        <div class="text-center py-5">
-            <!-- Global loader or spinner -->
-            <p>Loading lectures...</p>
+        <div class="loading-state">
+            <div class="premium-spinner"></div>
+            <p>Loading your curriculum...</p>
         </div>
         } @else {
-        <div class="lectures-list">
+        <div class="lectures-container">
             @for (lecture of lectures(); track lecture.id; let i = $index) {
-            <div class="lecture-card">
-                <div class="lecture-number">{{ i + 1 }}</div>
-                <div class="lecture-info">
-                    <h3 class="lecture-title">{{ lecture.title }}</h3>
-                    <p class="lecture-desc text-muted mb-0">
-                        {{ lecture.description || 'Watch and learn the core concepts of this chapter.' }}
-                    </p>
-                </div>
-                <div class="lecture-actions">
-                    <div class="duration me-3 d-none d-md-flex">
-                        <i class="bi bi-clock me-2"></i> {{ lecture.video?.duration || lecture.duration || '15:00' }}
+            <div class="lecture-item-wrapper" [style.animation-delay.ms]="i * 100">
+                <div class="lecture-card-premium" [class.watched]="lecture.video?.isWatched">
+                    <!-- Image Section -->
+                    <div class="lecture-image-container">
+                        <img [src]="courseService.getFullImageUrl(lecture.thumbnailUrl || lecture.imageUrl || lecture.image || lecture.thumbnail)" 
+                             (error)="courseService.handleImageError($event)"
+                             [alt]="lecture.title || lecture.name">
+                        <div class="lecture-index-overlay">
+                            <span class="number">{{ lecture.orderIndex || (i + 1) }}</span>
+                        </div>
+                        @if (lecture.hasVideo) {
+                            <div class="play-indicator">
+                                <i class="bi bi-play-fill"></i>
+                            </div>
+                        }
                     </div>
-                    <a [routerLink]="['/lecture-details', courseId(), lecture.id]" class="btn btn-view">
-                        View Details <i class="bi bi-play-fill ms-2"></i>
-                    </a>
+                    
+                    <div class="lecture-body">
+                        <div class="title-row">
+                            <h3 class="lecture-title">{{ lecture.title || lecture.name }}</h3>
+                            @if (lecture.video?.isWatched) {
+                                <span class="watched-tag"><i class="bi bi-check-all"></i> {{ dashboardService.translate('completed') || 'Completed' }}</span>
+                            }
+                        </div>
+                        <p class="lecture-description">
+                            {{ lecture.description || 'Explore the core concepts and practical applications in this comprehensive session.' }}
+                        </p>
+                        
+                        <div class="lecture-meta">
+                            @if (lecture.hasVideo) {
+                                <span class="meta-item video"><i class="bi bi-play-circle"></i> Video</span>
+                            }
+                            @if (lecture.hasPdf) {
+                                <span class="meta-item pdf"><i class="bi bi-file-earmark-text"></i> PDF</span>
+                            }
+                            @if (lecture.hasAssignment) {
+                                <span class="meta-item task"><i class="bi bi-pencil-square"></i> Task</span>
+                            }
+                        </div>
+                    </div>
+
+                    <div class="lecture-footer">
+                        <a [routerLink]="['/lecture-details', courseId(), lecture.id]" class="btn-premium-action">
+                            <span>View Details</span>
+                            <i class="bi bi-arrow-right"></i>
+                        </a>
+                    </div>
                 </div>
             </div>
             } @empty {
-            <div class="no-data text-center py-5">
-                <i class="bi bi-folder2-open display-1 mb-3 text-muted"></i>
-                <h3>No lectures found</h3>
-                <p>Stay tuned! the content is coming soon.</p>
+            <div class="empty-state-premium">
+                <div class="empty-icon">
+                    <i class="bi bi-journal-x"></i>
+                </div>
+                <h3>No Lectures Yet</h3>
+                <p>The instructor is currently preparing the content for this course. Please check back soon!</p>
+                <a routerLink="/home" class="btn btn-outline-primary mt-3">Browse Other Courses</a>
             </div>
             }
         </div>

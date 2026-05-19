@@ -1,1 +1,24 @@
-<p>grading-queue works!</p>
+<div class="grading-queue-card">
+    <div class="card-header">
+        <h3>Grading Queue</h3>
+        <button class="view-all" routerLink="/Doctor-dashboard/grades">View All</button>
+    </div>
+
+    <div class="queue-list">
+        @for (item of studentsQueue(); track item.id) {
+            <div class="queue-item">
+                <div class="student-info">
+                    <span class="student-name">{{ item.name }}</span>
+                    <span class="student-status" [class]="item.status.toLowerCase()">
+                        Score: <strong>{{ item.total }}</strong> / 200 — {{ item.status }}
+                    </span>
+                </div>
+                <button class="btn-grade" routerLink="/Doctor-dashboard/grades">Grade</button>
+            </div>
+        } @empty {
+            <div class="empty-state">
+                <p>No students in the grading queue.</p>
+            </div>
+        }
+    </div>
+</div>

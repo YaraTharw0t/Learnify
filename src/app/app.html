@@ -1,11 +1,7 @@
 <p-toast />
 <router-outlet></router-outlet>
 
-<!-- 1. Full Screen Loader (Shown on initial page load / route navigation) -->
+<!-- Global Screen Loader -->
 @if(loadingService.loadingType() === 'full-screen') {
-<div class="loading-screen">
-    <img src="./Logo.png" alt="Logo">
-</div>
+    <app-loader [isGlobal]="true"></app-loader>
 }
-
-

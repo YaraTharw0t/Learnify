@@ -146,9 +146,7 @@ export class Login implements OnInit, AfterViewInit {
       // 5. استدعاء خدمة تسجيل الدخول
       this.authservice.Login(this.LoginForm.getRawValue() as loginform).pipe(
         finalize(() => {
-          setTimeout(() => {
-            this.isLoading.set(false);
-          }, 2000);
+          this.isLoading.set(false);
         })
       ).subscribe({
         next: (res: AuthResponse) => {
@@ -165,11 +163,11 @@ export class Login implements OnInit, AfterViewInit {
           if (isRememberMeChecked) {
             localStorage.setItem('usertoken', res.accessToken);
             localStorage.setItem('refreshToken', res.refreshToken); // حفظ الـ Refresh Token دائم
-            localStorage.setItem('roles', res.roles[0]);
+            localStorage.setItem('roles', JSON.stringify(res.roles));
           } else {
             sessionStorage.setItem('usertoken', res.accessToken);
             sessionStorage.setItem('refreshToken', res.refreshToken); // حفظ الـ Refresh Token مؤقت
-            sessionStorage.setItem('roles', res.roles[0]);
+            sessionStorage.setItem('roles', JSON.stringify(res.roles));
           }
 
           setTimeout(() => {
@@ -181,7 +179,7 @@ export class Login implements OnInit, AfterViewInit {
             } else {
               this.router.navigate(['/home']); // الافتراضي للطلاب
             }
-          }, 3500);
+          }, 200);
         },
         error: (err) => {
           /**

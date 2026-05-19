@@ -12,33 +12,33 @@
         </tr>
       </thead>
       <tbody>
-        <!-- Skeleton Loading -->
+        <!-- Premium Skeleton Loading -->
         @if (isLoading()) {
-          @for (item of [1,2,3,4,5]; track $index) {
-            <tr>
+          @for (item of [1,2,3,4,5,6,7,8]; track $index) {
+            <tr class="skeleton-row">
               <td>
-                <div class="user-cell-skeleton">
-                  <div class="avatar-skeleton skeleton-shimmer"></div>
-                  <div class="text-skeleton">
-                    <div class="line-skeleton skeleton-shimmer" style="width: 120px;"></div>
-                    <div class="line-skeleton skeleton-shimmer" style="width: 80px; height: 10px;"></div>
+                <div class="user-cell">
+                  <div class="skeleton-box avatar-skeleton"></div>
+                  <div class="info">
+                    <div class="skeleton-box line-skeleton" style="width: 140px;"></div>
+                    <div class="skeleton-box line-skeleton" style="width: 90px; height: 10px;"></div>
                   </div>
                 </div>
               </td>
-              <td><div class="line-skeleton skeleton-shimmer" style="width: 180px;"></div></td>
-              <td><div class="badge-skeleton skeleton-shimmer"></div></td>
-              <td><div class="badge-skeleton skeleton-shimmer"></div></td>
-              <td><div class="line-skeleton skeleton-shimmer" style="width: 100px;"></div></td>
-              <td class="text-end"><div class="icon-skeleton skeleton-shimmer ms-auto"></div></td>
+              <td><div class="skeleton-box line-skeleton" style="width: 180px;"></div></td>
+              <td><div class="skeleton-box badge-skeleton"></div></td>
+              <td><div class="skeleton-box badge-skeleton" style="width: 70px;"></div></td>
+              <td><div class="skeleton-box line-skeleton" style="width: 100px;"></div></td>
+              <td class="text-end"><div class="skeleton-box icon-skeleton ms-auto"></div></td>
             </tr>
           }
         }
         @else {
           @for (user of users(); track user.userId) {
-            <tr>
+            <tr [class.clickable-row]="isStudent(user)" (click)="isStudent(user) ? viewReport(user) : null">
               <td>
                 <div class="user-cell">
-                  <div class="avatar">{{ user.fullName.charAt(0) }}</div>
+                  <div class="avatar">{{ user.fullName.trim().charAt(0) }}</div>
                   <div class="info">
                     <span class="name">{{ user.fullName }}</span>
                     <span class="id">ID: #{{ user.userId.split('-')[0].toUpperCase() }}</span>
@@ -76,6 +76,10 @@
                       <button (click)="toggleUserStatus(user)">
                         <i class="bi" [ngClass]="user.isActivated ? 'bi-person-x' : 'bi-person-check'"></i>
                         {{ user.isActivated ? t('inactive') : t('active') }}
+                      </button>
+                      <button (click)="openChangeRoleModal(user)">
+                        <i class="bi bi-shield-lock"></i>
+                        {{ t('change_role') || 'Change Role' }}
                       </button>
                       <button class="text-danger" (click)="deleteUser(user)">
                         <i class="bi bi-trash"></i>
@@ -126,6 +130,56 @@
   </div>
 </div>
 
+<!-- Change Role Modal -->
+@if (showRoleModal()) {
+  <div class="report-modal-overlay animate-in" (click)="closeRoleModal()">
+    <div class="report-modal" style="max-width: 500px;" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <div class="header-content">
+          <i class="bi bi-shield-lock icon"></i>
+          <div>
+            <h3>{{ t('change_role') || 'Change User Role' }}</h3>
+            <p>{{ selectedUserForRole()?.fullName }}</p>
+          </div>
+        </div>
+        <button class="close-btn" (click)="closeRoleModal()">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div class="form-field">
+          <label style="display: block; margin-bottom: 0.75rem; font-weight: 600;">Select New Role</label>
+          <p-select 
+            [options]="availableRoles" 
+            [(ngModel)]="newRole" 
+            placeholder="Select a role"
+            appendTo="body"
+            class="w-full">
+            <ng-template #item let-role>
+              <div class="flex items-center gap-2">
+                <span class="badge" [ngClass]="getRoleClass(role.value)">{{ role.label }}</span>
+              </div>
+            </ng-template>
+          </p-select>
+          <p style="margin-top: 1rem; font-size: 0.85rem; color: #64748b; line-height: 1.5;">
+            <i class="bi bi-info-circle"></i>
+            {{ t('role_change_warning') || 'Warning: Changing a user\'s role may affect their access to certain features and dashboard views.' }}
+          </p>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-cancel" (click)="closeRoleModal()">{{ t('cancel') || 'Cancel' }}</button>
+        <button class="btn-print" (click)="confirmRoleChange()" [disabled]="!newRole() || isUpdatingRole()">
+          <i class="bi" [class.bi-check2]="!isUpdatingRole()" [class.bi-arrow-repeat]="isUpdatingRole()" [class.spinning]="isUpdatingRole()"></i>
+          {{ isUpdatingRole() ? 'Updating...' : (t('update_btn') || 'Update Role') }}
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
 <!-- Student Report Modal -->
 @if (showReportModal()) {
   <div class="report-modal-overlay animate-in" (click)="closeReportModal()">
@@ -153,7 +207,7 @@
           <div class="report-grid">
             <!-- Student Profile Summary -->
             <div class="report-section full-width profile-banner">
-              <div class="student-avatar">{{ selectedStudentReport().fullName.charAt(0) }}</div>
+              <div class="student-avatar">{{ selectedStudentReport().fullName.trim().charAt(0) }}</div>
               <div class="student-meta">
                 <h2>{{ selectedStudentReport().fullName }}</h2>
                 <span class="student-id">ID: #{{ selectedStudentReport().userId?.split('-')[0].toUpperCase() }}</span>
@@ -171,7 +225,7 @@
                 </div>
                 <div class="stat-item">
                   <span class="stat-label">Total Courses</span>
-                  <span class="stat-value text-success">{{ selectedStudentReport().enrolledCourses?.length || 0 }}</span>
+                  <span class="stat-value text-success">{{ selectedStudentReport().totalEnrolledCourses || (selectedStudentReport().enrolledCourses || selectedStudentReport().courses)?.length || 0 }}</span>
                 </div>
               </div>
             </div>
@@ -179,8 +233,8 @@
             <div class="report-section">
               <label>Attendance Rate</label>
               <div class="stats-card-mini">
-                <div class="circular-progress" [style.background]="'conic-gradient(#4f46e5 ' + (selectedStudentReport().attendanceRate || 0) + '%, #e2e8f0 0)'">
-                  <span class="progress-value">{{ selectedStudentReport().attendanceRate || 0 }}%</span>
+                <div class="circular-progress" [style.background]="'conic-gradient(#4f46e5 ' + (selectedStudentReport().overallAttendancePercentage || selectedStudentReport().attendanceRate || 0) + '%, #e2e8f0 0)'">
+                  <span class="progress-value">{{ selectedStudentReport().overallAttendancePercentage ?? selectedStudentReport().attendanceRate ?? 0 }}%</span>
                 </div>
               </div>
             </div>
@@ -189,20 +243,20 @@
             <div class="report-section full-width">
               <label>Enrolled Courses & Performance</label>
               <div class="courses-list">
-                @for (course of selectedStudentReport().enrolledCourses; track course.courseId) {
+                @for (course of selectedStudentReport().courses || selectedStudentReport().enrolledCourses; track course.courseId || course.id) {
                   <div class="course-item">
                     <div class="course-info">
-                      <span class="course-name">{{ course.courseName }}</span>
-                      <span class="course-code">ID: {{ course.courseId }}</span>
+                      <span class="course-name">{{ course.courseName || course.name || course.title }}</span>
+                      <span class="course-code">ID: {{ course.courseId || course.id }}</span>
                     </div>
                     <div class="course-stats">
                       <div class="course-stat">
                         <span class="label">Attendance</span>
-                        <span class="value">{{ course.attendancePercentage }}%</span>
+                        <span class="value">{{ course.attendancePercentage ?? course.attendanceRate ?? course.attendance ?? 0 }}%</span>
                       </div>
                       <div class="course-stat">
-                        <span class="label">Grade</span>
-                        <span class="value badge" [ngClass]="course.grade === 'A' ? 'role-doctor' : 'role-student'">{{ course.grade || 'N/A' }}</span>
+                        <span class="label">Performance</span>
+                        <span class="value badge" [ngClass]="(course.performanceLabel === 'No Data') ? 'role-student' : 'role-doctor'">{{ course.performanceLabel || course.grade || 'N/A' }}</span>
                       </div>
                     </div>
                   </div>
@@ -223,7 +277,7 @@
 
       <div class="modal-footer">
         <button class="btn-cancel" (click)="closeReportModal()">Close</button>
-        <button class="btn-print" (click)="closeReportModal()">
+        <button class="btn-print" (click)="printReport()">
           <i class="bi bi-printer"></i>
           Print Report
         </button>

@@ -1,6 +1,5 @@
 @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@200..1000&display=swap');
 
-
 * {
   margin: 0;
   padding: 0;
@@ -11,196 +10,194 @@
   font-style: normal;
 }
 
-
-
+/* --- Premium Design Tokens --- */
 :root {
-  --background-color: white;
+  --background-color: #ffffff;
   --main-color: #5047E4;
+  --main-color-rgb: 80, 71, 228;
   --secound-color: #2a2a83;
   --color: #212121;
-  --font-primary: "Tajawal", sans-serif;
-  --blur-background: rgba(255, 255, 255, 0.10);
-  --filter-bac: blur(15px);
   --card-bg: #ffffff;
-  --subtle-bg: #f3f6f9;
+  --subtle-bg: #f8fafc;
+  --border-color: rgba(0, 0, 0, 0.08);
+  --glass-bg: rgba(255, 255, 255, 0.7);
+  --glass-border: rgba(255, 255, 255, 0.3);
+  --shadow-sm: 0 2px 4px rgba(0,0,0,0.05);
+  --shadow-md: 0 10px 15px -3px rgba(0,0,0,0.1);
 }
 
-/* Dark Mode Overrides */
-.dark-mode, :root.dark-mode, body.dark-mode {
-  --background-color: #0f172a !important;
-  --card-bg: #1e293b !important;
-  --color: #f8fafc !important;
-  --secound-color: #6366f1 !important;
-  --subtle-bg: rgba(255, 255, 255, 0.05) !important;
+/* --- Dark Mode Premium --- */
+.dark-mode, body.dark-mode {
+  --background-color: #0b0f19;
+  --card-bg: #151b2c;
+  --color: #f8fafc;
+  --secound-color: #818cf8;
+  --subtle-bg: #1e293b;
+  --border-color: rgba(255, 255, 255, 0.1);
+  --glass-bg: rgba(21, 27, 44, 0.8);
+  --glass-border: rgba(255, 255, 255, 0.05);
   
   background-color: var(--background-color) !important;
   color: var(--color) !important;
+
+  /* Glassmorphism Overrides */
+  .card, .p-card, .stat-card, .course-card, .notification-card, .messaging-container {
+    background: var(--glass-bg) !important;
+    backdrop-filter: blur(12px) !important;
+    border: 1px solid var(--glass-border) !important;
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3) !important;
+  }
+
+  /* Input Overrides */
+  input, select, textarea, .p-inputtext, .p-dropdown {
+    background: rgba(15, 23, 42, 0.6) !important;
+    border-color: var(--border-color) !important;
+    color: var(--color) !important;
+    
+    &:focus {
+      border-color: var(--main-color) !important;
+      box-shadow: 0 0 0 2px rgba(var(--main-color-rgb), 0.2) !important;
+    }
+  }
 }
 
+/* --- Premium Loading Spinner --- */
+.premium-loader-container {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 3rem;
+  
+  .spinner-rings {
+    position: relative;
+    width: 60px;
+    height: 60px;
+    
+    .ring {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      border: 3px solid transparent;
+      border-top-color: var(--main-color);
+      border-radius: 50%;
+      animation: spin-ring 1.2s cubic-bezier(0.5, 0, 0.5, 1) infinite;
+      
+      &:nth-child(2) {
+        width: 80%;
+        height: 80%;
+        top: 10%;
+        left: 10%;
+        border-top-color: var(--secound-color);
+        animation-delay: -0.3s;
+      }
+      
+      &:nth-child(3) {
+        width: 60%;
+        height: 60%;
+        top: 20%;
+        left: 20%;
+        border-top-color: #818cf8;
+        animation-delay: -0.6s;
+      }
+    }
+  }
+
+  .loading-text {
+    font-weight: 600;
+    font-size: 1.1rem;
+    background: linear-gradient(90deg, var(--main-color), #818cf8, var(--main-color));
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: shine-text 2s linear infinite;
+  }
+}
+
+@keyframes spin-ring {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes shine-text {
+  to { background-position: 200% center; }
+}
+
+/* --- Skeleton Pulse Animation --- */
+.skeleton-box {
+  background-color: var(--subtle-bg);
+  border-radius: 8px;
+  position: relative;
+  overflow: hidden;
+  
+  &::after {
+    content: "";
+    position: absolute;
+    top: 0; right: 0; bottom: 0; left: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(90deg, transparent, rgba(var(--main-color-rgb), 0.05), transparent);
+    animation: skeleton-shimmer 1.5s infinite;
+  }
+}
+
+@keyframes skeleton-shimmer {
+  100% { transform: translateX(100%); }
+}
+
+/* --- Global Utilities --- */
 body {
   background-color: var(--background-color);
   color: var(--color);
-  transition: background-color 0.3s ease, color 0.3s ease;
+  transition: all 0.3s ease;
+  overflow-x: hidden;
 }
 
-// Global Dark Mode Force Visibility (Final Solution)
-body.dark-mode {
-  background-color: #0f172a !important;
-  color: #f8fafc !important;
-
-  // Icons visibility
-  i, .bi, .material-icons, [class^="pi-"], .p-icon {
-    color: #f8fafc !important;
-    opacity: 1 !important;
-  }
-
-  // Badges and Status Pills (Fixing the invisible text)
-  .badge, .status-pill, .role-badge, [class*="badge-"] {
-    background-color: #1e293b !important;
-    color: #f8fafc !important;
-    border: 1px solid rgba(255, 255, 255, 0.1) !important;
-    
-    span, p, b, strong {
-      color: #f8fafc !important;
-    }
-  }
-
-  // Modal Specific Fixes
-  .modal-container, .modal-content, .p-dialog {
-    background-color: #1e293b !important;
-    
-    // Force all icons in modals to be bright
-    i, .bi, .material-icons, .input-icon, .icon-wrapper i {
-      color: #f8fafc !important;
-      opacity: 1 !important;
-    }
-
-    // Force header icon wrapper to be dark
-    .icon-wrapper {
-      background-color: rgba(255, 255, 255, 0.1) !important;
-      border: 1px solid rgba(255, 255, 255, 0.1) !important;
-    }
-
-    // Force close button to be bright white and clean
-    .btn-close, .p-dialog-header-close {
-      background-image: none !important; // Remove bootstrap default X
-      background-color: rgba(255, 255, 255, 0.05) !important;
-      color: #ffffff !important;
-      opacity: 0.8 !important;
-      border-radius: 50% !important;
-      display: flex !important;
-      align-items: center !important;
-      justify-content: center !important;
-      transition: all 0.2s ease !important;
-      padding: 0 !important;
-      width: 32px !important;
-      height: 32px !important;
-
-      i {
-        color: #ffffff !important;
-        font-size: 1rem !important;
-      }
-
-      &:hover {
-        background-color: #ef4444 !important;
-        color: #ffffff !important;
-        opacity: 1 !important;
-        transform: rotate(90deg) !important;
-      }
-    }
-    
-    h2, h3, h4, h5, p, label, span {
-      color: #f8fafc !important;
-    }
-  }
-
-  // Input icons and placeholders
-  .input-icon, .p-input-icon, .input-wrapper i {
-    color: #f8fafc !important;
-    opacity: 0.9 !important;
-    z-index: 10 !important;
-  }
+html[dir="rtl"] {
+  font-family: "Cairo", "Tajawal", sans-serif !important;
   
-  input::placeholder, textarea::placeholder {
-    color: #cbd5e1 !important;
-    opacity: 0.6 !important;
-  }
+  .ms-auto { margin-right: auto !important; margin-left: 0 !important; }
+  .me-auto { margin-left: auto !important; margin-right: 0 !important; }
 }
 
-/* Force Global Dark Mode Overrides */
-.dark-mode {
-  .filters-bar, 
-  .course-list-container,
-  .course-card,
-  .courses-banner,
-  .notification-card,
-  .stat-card,
-  .modal-container,
-  .modal-header,
-  .users-card {
-    background: #1e293b !important;
-    color: #f8fafc !important;
-    border-color: rgba(255, 255, 255, 0.1) !important;
-  }
-
-  .search-input,
-  .filter-dropdown,
-  .filter-select,
-  .p-select,
-  .p-inputtext,
-  .input-wrapper input,
-  .input-wrapper select,
-  .input-wrapper textarea {
-    background: #0f172a !important;
-    color: #f8fafc !important;
-    border-color: rgba(255, 255, 255, 0.1) !important;
-  }
-
-  h1, h2, h3, h4, h5, h6, p, span, label, i, .bi, .material-icons {
-    color: #f8fafc !important;
-  }
+/* --- Smooth Transitions for Mode Switching --- */
+* {
+  transition: background-color 0.2s ease-in-out, border-color 0.2s ease-in-out;
 }
 
-/* Custom Scrollbar */
+/* --- Premium Custom Scrollbar --- */
 ::-webkit-scrollbar {
   width: 10px;
+  height: 10px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #f1f1f1;
+  background: var(--background-color);
+  border-radius: 10px;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: linear-gradient(var(--secound-color), var(--main-color));
+  background: rgba(var(--main-color-rgb), 0.2);
+  border: 2px solid var(--background-color);
   border-radius: 10px;
-  border: 2px solid #f1f1f1;
+  transition: all 0.3s ease;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--secound-color);
+  background: rgba(var(--main-color-rgb), 0.6);
 }
-/* --- Global Language & RTL Support --- */
-html[dir="rtl"], .rtl-mode {
-  font-family: 'Tajawal', sans-serif !important;
-  
-  .me-auto { margin-left: auto !important; margin-right: 0 !important; }
-  .ms-auto { margin-right: auto !important; margin-left: 0 !important; }
-  
-  .text-start { text-align: right !important; }
-  .text-end { text-align: left !important; }
 
-  .p-input-icon-left > i, .p-input-icon-left > .p-icon-wrapper {
-    left: auto !important;
-    right: 0.75rem !important;
-  }
-  
-  .p-input-icon-left > .p-inputtext {
-    padding-left: 0.75rem !important;
-    padding-right: 2.5rem !important;
-  }
+/* Dark Mode Scrollbar refinement */
+.dark-mode ::-webkit-scrollbar-track {
+  background: #0b0f19;
+}
 
-  .ps-2 { padding-right: 0.5rem !important; padding-left: 0 !important; }
-  .pe-2 { padding-left: 0.5rem !important; padding-right: 0 !important; }
-  .ms-2 { margin-right: 0.5rem !important; margin-left: 0 !important; }
-  .me-2 { margin-left: 0.5rem !important; margin-right: 0 !important; }
+.dark-mode ::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.1);
+  border: 2px solid #0b0f19;
+}
+
+.dark-mode ::-webkit-scrollbar-thumb:hover {
+  background: var(--main-color);
 }

@@ -1,1 +1,50 @@
-<p>stats-card works!</p>
+@if (stats) {
+<div class="stats-grid">
+    <!-- My Courses -->
+    <div class="stat-card">
+        <div class="stat-info">
+            <span class="label">{{ service.translate('my_courses') }}</span>
+            <span class="value">{{ stats.totalCourses || 0 }}</span>
+        </div>
+        <div class="stat-icon courses">
+            <i class="bi bi-book"></i>
+        </div>
+    </div>
+
+    <!-- Total Students -->
+    <div class="stat-card">
+        <div class="stat-info">
+            <span class="label">{{ service.translate('total_students') }}</span>
+            <span class="value">{{ stats.totalStudents || 0 }}</span>
+        </div>
+        <div class="stat-icon students">
+            <i class="bi bi-people"></i>
+        </div>
+    </div>
+
+    <!-- Avg Attendance -->
+    <div class="stat-card">
+        <div class="stat-info">
+            <span class="label">{{ service.translate('avg_attendance') }}</span>
+            <span class="value">{{ stats.overallAttendanceAverage || 0 }}%</span>
+            <div class="progress-mini">
+                <div class="progress-bar" [style.width.%]="stats.overallAttendanceAverage || 0"></div>
+            </div>
+        </div>
+        <div class="stat-icon attendance">
+            <i class="bi bi-calendar-check"></i>
+        </div>
+    </div>
+
+    <!-- Pending Essays -->
+    <div class="stat-card pending">
+        <div class="stat-info">
+            <span class="label">{{ service.translate('pending_essays') }}</span>
+            <span class="value danger">{{ stats.pendingEssaysToGrade || 0 }}</span>
+        </div>
+        <div class="stat-icon essays">
+            <i class="bi bi-pencil-square"></i>
+        </div>
+    </div>
+</div>
+}

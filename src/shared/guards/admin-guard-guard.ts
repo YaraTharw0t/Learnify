@@ -8,12 +8,22 @@ export const adminGuardGuard: CanActivateFn = (route, state) => {
   
   if (isPlatformBrowser(platformId)) {
     // بنشوف الـ localStorage والـ sessionStorage على حسب هو اختار "Remember Me" ولا لأ
-    const role = localStorage.getItem('roles') || sessionStorage.getItem('roles');
+    const rolesStr = localStorage.getItem('roles') || sessionStorage.getItem('roles');
+    let role = '';
+    
+    if (rolesStr) {
+      try {
+        const parsed = JSON.parse(rolesStr);
+        role = Array.isArray(parsed) ? parsed[0] : parsed;
+      } catch {
+        role = rolesStr;
+      }
+    }
     
     if (role === 'SuperAdmin' || role === 'Admin') {
       return true;
     } else {
-      router.navigate(['/login']);
+      router.navigate(['/']); // ارجع للرئيسية لو مش أدمن
       return false;
     }
   }

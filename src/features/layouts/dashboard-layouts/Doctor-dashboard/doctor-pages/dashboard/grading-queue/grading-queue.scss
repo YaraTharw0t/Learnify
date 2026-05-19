@@ -1,0 +1,141 @@
+.grading-queue-card {
+    background: var(--surface-card, #ffffff);
+    border-radius: 1.25rem;
+    padding: 1.5rem;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    margin-bottom: 1.5rem;
+    border: 1px solid rgba(226, 232, 240, 0.5);
+
+    .card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+        width: 100%;
+
+        h3 {
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: #1e293b;
+            margin: 0;
+            white-space: nowrap;
+        }
+
+        .view-all {
+            font-size: 0.8125rem;
+            color: #3b82f6;
+            text-decoration: none;
+            font-weight: 600;
+            padding: 0.5rem 1rem;
+            border-radius: 0.75rem;
+            background: rgba(59, 130, 246, 0.08);
+            border: 1px solid rgba(59, 130, 246, 0.15);
+            cursor: pointer;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            outline: none;
+
+            &:hover { 
+                background: rgba(59, 130, 246, 0.15);
+                color: #2563eb;
+                transform: translateY(-1px);
+                box-shadow: 0 4px 12px rgba(59, 130, 246, 0.1);
+            }
+
+            &:active {
+                transform: translateY(0);
+            }
+        }
+    }
+
+    .queue-list {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+
+        .queue-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #f1f5f9;
+
+            @media (max-width: 480px) {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+
+                .btn-grade {
+                    width: 100%;
+                    text-align: center;
+                }
+            }
+
+            &:last-child {
+                border-bottom: none;
+                padding-bottom: 0;
+            }
+
+            .student-info {
+                display: flex;
+                flex-direction: column;
+                gap: 0.25rem;
+
+                .student-name {
+                    font-size: 0.9375rem;
+                    font-weight: 600;
+                    color: #1e293b;
+                }
+
+                .student-status {
+                    font-size: 0.8rem;
+                    color: #64748b;
+                    display: block;
+                    margin-top: 0.2rem;
+
+                    &.passed { color: #10b981; font-weight: 700; }
+                    &.failed { color: #ef4444; font-weight: 700; }
+
+                    strong { color: #1e293b; }
+                }
+
+                .assignment-details {
+                    font-size: 0.8125rem;
+                    color: #64748b;
+                }
+            }
+
+            .btn-grade {
+                padding: 0.5rem 1rem;
+                border-radius: 0.5rem;
+                background: #3b82f6;
+                color: white;
+                border: none;
+                font-size: 0.8125rem;
+                font-weight: 600;
+                cursor: pointer;
+                transition: background 0.2s;
+
+                &:hover {
+                    background: #2563eb;
+                }
+            }
+        }
+    }
+}
+
+:host-context(.dark-mode) {
+    .grading-queue-card {
+        background: #1e293b;
+        border-color: rgba(51, 65, 85, 0.5);
+
+        .card-header h3 { color: #f1f5f9; }
+        
+        .queue-list .queue-item {
+            border-color: #334155;
+            .student-info {
+                .student-name { color: #f1f5f9; }
+                .student-status { color: #94a3b8; }
+            }
+        }
+    }
+}

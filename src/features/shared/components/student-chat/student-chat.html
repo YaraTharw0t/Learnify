@@ -1,0 +1,88 @@
+<p-toast></p-toast>
+<div class="floating-chat-container">
+  
+  <!-- Chat FAB Button -->
+  <button class="chat-fab" (click)="toggleChat()" [class.active]="isOpen()">
+    <i class="bi bi-person-badge-fill"></i>
+    <!-- <span class="unread-badge">3</span> -->
+  </button>
+
+  <!-- Chat Window -->
+  @if (isOpen()) {
+    <div class="chat-window">
+      <div class="chat-header">
+        <div class="doctor-info">
+          <div class="avatar">
+            {{ instructorName.substring(0, 2).toUpperCase() }}
+          </div>
+          <div class="details">
+            <h4>{{ instructorName }}</h4>
+            <span class="status">Online</span>
+          </div>
+        </div>
+        <button class="close-btn" (click)="toggleChat()">
+          <i class="bi bi-dash-lg"></i>
+        </button>
+      </div>
+
+      <div class="chat-messages" #scrollContainer>
+        @if (isLoading()) {
+          <div class="text-center p-5">
+            <i class="bi bi-arrow-repeat spin"></i>
+          </div>
+        } @else if (messages().length === 0) {
+          <div class="empty-state text-center p-5">
+            <i class="bi bi-chat-heart mb-3 d-block opacity-50" style="font-size: 3rem;"></i>
+            <p class="text-muted small">Start a conversation with your instructor!</p>
+          </div>
+        } @else {
+          @for (msg of messages(); track msg.id) {
+            <div class="message-bubble" [class.mine]="msg.isMine" [class.doctor]="!msg.isMine">
+              @if (msg.type === 'text') {
+                <div class="text-content">{{ msg.content }}</div>
+              } @else {
+                <div class="file-content">
+                  @if (isImage(msg.fileUrl)) {
+                    <img [src]="getFileUrl(msg.fileUrl)" class="chat-image" alt="Uploaded image">
+                  } @else {
+                    <a [href]="getFileUrl(msg.fileUrl)" target="_blank" class="file-link">
+                      <i class="bi bi-file-earmark-arrow-down"></i>
+                      <span>{{ msg.fileName || 'Download File' }}</span>
+                    </a>
+                  }
+                </div>
+              }
+              <span class="time">{{ msg.timestamp | date:'shortTime' }}</span>
+            </div>
+          }
+        }
+      </div>
+
+      <div class="chat-input-area">
+        <div class="input-wrapper">
+          <input type="text" 
+                 placeholder="Type a message..." 
+                 [(ngModel)]="newMessage" 
+                 (keyup.enter)="sendMessage()"
+                 [disabled]="isSending() || isUploading()">
+          
+          <input type="file" #fileInput (change)="onFileSelected($event)" style="display: none">
+          <button class="file-btn" (click)="fileInput.click()" [disabled]="isSending() || isUploading()">
+            @if (isUploading()) {
+              <i class="bi bi-arrow-repeat spin"></i>
+            } @else {
+              <i class="bi bi-paperclip"></i>
+            }
+          </button>
+        </div>
+        <button class="send-btn" (click)="sendMessage()" [disabled]="!newMessage().trim() || isSending() || isUploading()">
+          @if (isSending()) {
+            <i class="bi bi-arrow-repeat spin"></i>
+          } @else {
+            <i class="bi bi-send-fill"></i>
+          }
+        </button>
+      </div>
+    </div>
+  }
+</div>

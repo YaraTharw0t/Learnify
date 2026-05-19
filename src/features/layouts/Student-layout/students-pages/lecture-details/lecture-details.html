@@ -1,106 +1,377 @@
-<section class="lecture-details-page">
-    <div class="container py-5">
-        @if (isLoading()) {
-        <div class="text-center py-5">
-            <p>Loading lecture materials...</p>
-        </div>
-        } @else if (lecture()) {
-        <div class="page-header mb-5 position-relative d-flex align-items-center justify-content-center">
-            <a [routerLink]="['/lectures', courseId()]" class="btn-back">
-                <i class="bi bi-arrow-left"></i> Back to Lectures
-            </a>
-            <div class="text-center">
-                <h1 class="page-title mb-0">Lecture Details</h1>
-                @if (lecture()?.attendance) {
-                <span class="badge rounded-pill mt-2" [class.bg-success]="lecture()?.attendance?.isAttended"
-                    [class.bg-secondary]="!lecture()?.attendance?.isAttended">
-                    <i class="bi" [class.bi-check-circle-fill]="lecture()?.attendance?.isAttended"
-                        [class.bi-x-circle]="!lecture()?.attendance?.isAttended"></i>
-                    {{ lecture()?.attendance?.isAttended ? 'Attended' : 'Not Attended' }}
-                </span>
-                }
-            </div>
-        </div>
+<div class="learning-center-page" [class.loading]="isLoading()">
+  <p-toast></p-toast>
+  
+  <div class="page-background-glow"></div>
 
-        <div class="materials-list">
-            <!-- Video Resource Card -->
-            @if (lecture()?.video) {
-            <div class="material-card" [class.completed]="lecture()?.video?.isWatched">
-                <div class="icon-box video">
-                    <i class="bi bi-camera-video"></i>
-                </div>
-                <div class="content-box">
-                    <h3>Lecture Video</h3>
-                    <p class="text-muted">Duration: {{ lecture()?.video?.duration }} mins</p>
-                </div>
-                <div class="action-box">
-                    <a [href]="lecture()?.video?.url" target="_blank" class="btn btn-action video" (click)="markAsWatched()">
-                        Watch Video <i class="bi bi-play-fill ms-2"></i>
-                    </a>
-                </div>
-            </div>
-            }
-
-            <!-- PDF Resource Card -->
-            @if (lecture()?.pdf) {
-            <div class="material-card">
-                <div class="icon-box pdf">
-                    <i class="bi bi-file-earmark-pdf"></i>
-                </div>
-                <div class="content-box">
-                    <h3>{{ lecture()?.pdf?.title || 'Lecture PDF' }}</h3>
-                    <p class="text-muted">Review the slides and notes.</p>
-                </div>
-                <div class="action-box">
-                    <a [href]="lecture()?.pdf?.url" target="_blank" class="btn btn-action pdf">
-                        Download PDF <i class="bi bi-download ms-2"></i>
-                    </a>
-                </div>
-            </div>
-            }
-
-            <!-- Assignment Card -->
-            @if (lecture()?.assignment) {
-            <div class="material-card" [class.completed]="lecture()?.assignment?.isSubmitted">
-                <div class="icon-box assignment">
-                    <i class="bi bi-journal-check"></i>
-                </div>
-                <div class="content-box">
-                    <h3>Assignment: {{ lecture()?.assignment?.title }}</h3>
-                    <p class="text-muted">Test your knowledge with this task.</p>
-                </div>
-                <div class="action-box">
-                    <button class="btn btn-action notes">
-                        {{ lecture()?.assignment?.isSubmitted ? 'View Submission' : 'Start Assignment' }}
-                    </button>
-                </div>
-            </div>
-            }
-
-            <!-- Quiz Card -->
-            @if (lecture()?.quiz) {
-            <div class="material-card" [class.completed]="lecture()?.quiz?.isCompleted">
-                <div class="icon-box quiz">
-                    <i class="bi bi-question-circle"></i>
-                </div>
-                <div class="content-box">
-                    <h3>Quiz: {{ lecture()?.quiz?.title }}</h3>
-                    <p class="text-muted">Quick evaluation for this chapter.</p>
-                </div>
-                <div class="action-box">
-                    <button class="btn btn-action notes">
-                        {{ lecture()?.quiz?.isCompleted ? 'View Result' : 'Take Quiz' }}
-                    </button>
-                </div>
-            </div>
-            }
+  <div class="container py-4">
+    <!-- Premium Header & Breadcrumb -->
+    <div class="header-section mb-5">
+      <nav class="learning-breadcrumb mb-3">
+        <a [routerLink]="['/lectures', courseId()]" class="back-link">
+          <i class="bi bi-arrow-left-short"></i>
+          Back to Course Modules
+        </a>
+      </nav>
+      <div class="d-flex justify-content-between align-items-end flex-wrap gap-3">
+        <div class="title-area">
+          <span class="course-badge">{{ lecture()?.courseName || 'LEARNIFY MODULE' }}</span>
+          <h1 class="lecture-title">{{ lecture()?.title }}</h1>
         </div>
-        } @else {
-        <div class="no-data text-center py-5">
-            <h3>Lecture not found</h3>
-            <p>The content you are looking for might have been moved.</p>
-            <a [routerLink]="['/courses']" class="btn btn-primary mt-3">Back to Courses</a>
+        <div class="completion-status" [class.done]="isCompleted()" pTooltip="This indicates if you have completed the learning materials for this module.">
+          <i class="bi" [class.bi-check-circle-fill]="isCompleted()" [class.bi-clock-history]="!isCompleted()"></i>
+          {{ isCompleted() ? 'Completed' : 'In Progress' }}
         </div>
-        }
+      </div>
     </div>
-</section>
+
+    <div class="learning-grid-premium">
+      <!-- Main Content: Video & Tabs -->
+      <div class="main-content-column">
+        
+        <!-- Video Player Hero Area -->
+        <div class="video-hero-container" [class.audio-only]="isAudio()">
+          @if (isLoading()) {
+            <div class="media-loader">
+              <div class="spinner-border text-primary" role="status"></div>
+            </div>
+          } @else if (getVideoUrl()) {
+            <div class="media-wrapper">
+              @if (isAudio()) {
+                <div class="audio-visualizer-premium">
+                  <div class="wave-container">
+                    @for (i of [1,2,3,4,5,6,7,8,9,10]; track i) {
+                      <div class="bar"></div>
+                    }
+                  </div>
+                  <audio class="native-audio-player" #audioPlayer [src]="getVideoUrl() | safeUrl"></audio>
+                  <div class="audio-controls-glass">
+                    <button class="play-btn" (click)="togglePlay()">
+                      <i class="bi" [class.bi-play-fill]="!isPlaying()" [class.bi-pause-fill]="isPlaying()"></i>
+                    </button>
+                    <div class="audio-meta">
+                      <span class="time">{{ formatTime(currentTime()) }} / {{ formatTime(duration()) }}</span>
+                      <input type="range" class="audio-range w-100" [value]="audioProgress()" (input)="seekAudio($event)">
+                    </div>
+                  </div>
+                </div>
+              } @else {
+                <video class="premium-video-player" controls (ended)="markAsWatched()" [poster]="formatFileUrl(lecture()?.image)">
+                  <source [src]="getVideoUrl() | safeUrl" type="video/mp4">
+                  Your browser does not support the video tag.
+                </video>
+              }
+            </div>
+          } @else {
+            <div class="no-media-placeholder p-5 text-center text-white">
+              <i class="bi bi-camera-video-off fs-1 opacity-50"></i>
+              <p class="mt-3">No media material available for this lecture.</p>
+            </div>
+          }
+        </div>
+
+        <!-- Interactive Tabs Section -->
+        <div class="tabs-container-premium mt-5">
+          <div class="tabs-nav">
+            <button class="tab-trigger" [class.active]="activeTab === 'overview'" (click)="activeTab = 'overview'">
+              Overview
+            </button>
+            <button class="tab-trigger" [class.active]="activeTab === 'notes'" (click)="activeTab = 'notes'">
+              Discussion
+            </button>
+            <button class="tab-trigger" [class.active]="activeTab === 'resources'" (click)="activeTab = 'resources'">
+              Resources
+            </button>
+          </div>
+
+          <div class="tab-body-glass">
+            @if (activeTab === 'overview') {
+              <div class="overview-content animate-fade-in">
+                <h3>About This Module</h3>
+                <p class="description">{{ lecture()?.description || 'This lecture provides an in-depth exploration of the current topic, helping you master key concepts and practical applications.' }}</p>
+                
+                <div class="learning-points mt-4">
+                  <div class="point-item">
+                    <i class="bi bi-check2-circle"></i>
+                    <span>Master core principles of the subject</span>
+                  </div>
+                  <div class="point-item">
+                    <i class="bi bi-check2-circle"></i>
+                    <span>Apply theoretical knowledge to practice</span>
+                  </div>
+                </div>
+              </div>
+            }
+
+            @if (activeTab === 'notes') {
+              <div class="notes-content animate-fade-in">
+                <div class="empty-state text-center py-5">
+                  <i class="bi bi-chat-left-dots fs-1 text-muted mb-3 d-block"></i>
+                  <p>No discussion points yet. Start a conversation!</p>
+                  <button class="btn btn-primary btn-sm rounded-pill px-4">Post a Note</button>
+                </div>
+              </div>
+            }
+
+            @if (activeTab === 'resources') {
+               <div class="resources-grid animate-fade-in">
+                  @if (pdfData() || lecture()?.pdf) {
+                    <div class="resource-card" (click)="triggerDownload(pdfData()?.processedUrl || lecture()?.pdf?.url, 'Lecture-Notes')">
+                      <div class="icon-box pdf"><i class="bi bi-file-earmark-pdf"></i></div>
+                      <div class="info">
+                        <h5>Lecture Notes</h5>
+                        <p>Detailed PDF summary</p>
+                      </div>
+                      <i class="bi bi-download"></i>
+                    </div>
+                  }
+                  @if (assignmentData() || lecture()?.assignment) {
+                    <div class="resource-card" (click)="openAssignment()">
+                      <div class="icon-box task"><i class="bi bi-journal-check"></i></div>
+                      <div class="info">
+                        <h5>Assignment</h5>
+                        <p>Practice tasks</p>
+                      </div>
+                      <i class="bi bi-link-45deg"></i>
+                    </div>
+                  }
+                  @if (!pdfData() && !lecture()?.pdf && !assignmentData() && !lecture()?.assignment) {
+                    <div class="text-center py-4 text-muted">No resources available for this module.</div>
+                  }
+               </div>
+            }
+          </div>
+        </div>
+      </div>
+
+      <!-- Sidebar Area -->
+      <div class="sidebar-column">
+        
+        <!-- Instructor Card -->
+        <div class="glass-card instructor-card-v2">
+          <div class="card-header-mini">INSTRUCTOR</div>
+          <div class="instructor-profile">
+            <div class="avatar-glow">
+              <img [src]="'https://ui-avatars.com/api/?name=' + (instructor()?.name || 'Instructor') + '&background=5047E4&color=fff'" alt="">
+            </div>
+            <div class="meta">
+              <h4>{{ instructor()?.name || instructor()?.fullName || 'Course Instructor' }}</h4>
+              <span class="badge-verified"><i class="bi bi-patch-check-fill"></i> Verified Expert</span>
+            </div>
+          </div>
+          <button class="btn-message-doctor" (click)="talkToDoctor()">
+            <i class="bi bi-chat-dots-fill"></i>
+            Direct Message
+          </button>
+        </div>
+
+        <!-- Attendance Card -->
+        <div class="glass-card attendance-card-v2" [class.done]="attendanceStatus()?.isAttended || attendanceStatus()?.isManual">
+          <div class="card-header-mini">ATTENDANCE</div>
+          <div class="status-indicator">
+            @if (attendanceStatus()?.isAttended || attendanceStatus()?.isManual) {
+              <div class="attendance-success-box animate-fade-in">
+                <div class="check-icon-circle">
+                  <i class="bi bi-patch-check-fill"></i>
+                </div>
+                <div class="success-text">
+                  <span class="main">Attendance Verified</span>
+                  <span class="sub">{{ attendanceStatus()?.isManual ? 'Registered by Instructor' : 'Successfully Registered' }}</span>
+                </div>
+              </div>
+            } @else {
+              <p class="instruction-text">Enter the 6-digit code shared by your instructor.</p>
+              <div class="code-input-premium">
+                <input type="text" maxlength="6" placeholder="000000" [(ngModel)]="attendanceCode" (keyup.enter)="submitAttendanceCode()">
+                <button (click)="submitAttendanceCode()" [disabled]="isSubmittingAttendance()" class="btn-submit-code">
+                  <i class="bi" [class.bi-send-fill]="!isSubmittingAttendance()" [class.bi-arrow-repeat]="isSubmittingAttendance() && 'spinner-spin'"></i>
+                </button>
+              </div>
+            }
+          </div>
+        </div>
+
+        <!-- Quick Actions / Progress -->
+        <div class="glass-card progress-card-v2">
+          <div class="card-header-mini">OVERALL PROGRESS</div>
+          <div class="progress-details">
+            <div class="d-flex justify-content-between align-items-center">
+              <div class="percent">{{ courseProgress() }}%</div>
+              <i class="bi bi-graph-up-arrow text-primary"></i>
+            </div>
+            <div class="progress-bar-premium mt-2">
+              <div class="fill" [style.width.%]="courseProgress()"></div>
+            </div>
+          </div>
+          <div class="quick-links mt-4">
+             @if (quizStatus()?.isSubmitted) {
+               <div class="quiz-completed-banner animate-fade-in">
+                  <div class="status-msg">
+                    <i class="bi bi-check-circle-fill"></i>
+                    <div>
+                      <strong>Quiz Completed</strong>
+                      <p>No more attempts allowed</p>
+                    </div>
+                  </div>
+                  <button class="btn-review-dashboard mt-2" (click)="fetchQuizResult()">
+                    <i class="bi bi-clipboard-data"></i> Review Your Result
+                  </button>
+               </div>
+             } @else {
+               <button class="btn-action" (click)="startQuiz()" [disabled]="!quizData() && !lecture()?.quiz">
+                  <i class="bi bi-lightning-charge-fill"></i>
+                  Take Module Quiz
+               </button>
+             }
+             <button class="btn-action-outline" (click)="markAsWatched()" [disabled]="isCompleted()">
+                <i class="bi" [class.bi-check2-all]="isCompleted()" [class.bi-check2]="!isCompleted()"></i>
+                {{ isCompleted() ? 'Completed' : 'Mark as Watched' }}
+             </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Quiz Modal Overlay -->
+@if (isQuizOpen() || quizResult()) {
+  <div class="quiz-modal-overlay-v2" (click)="quizResult() ? quizResult.set(null) : closeQuiz()">
+    <div class="quiz-container-premium" (click)="$event.stopPropagation()">
+      
+      @if (quizResult()) {
+        <!-- RESULTS VIEW -->
+        <div class="quiz-header result-header">
+          <div class="title-box">
+            <i class="bi bi-trophy-fill text-warning"></i>
+            <div>
+              <h3>Quiz Performance</h3>
+              <p>You scored {{ quizResult().score }}/{{ quizResult().totalPoints }} ({{ quizResult().percentage }}%)</p>
+            </div>
+          </div>
+          <button class="close-btn" (click)="quizResult.set(null)"><i class="bi bi-x-lg"></i></button>
+        </div>
+
+        <div class="quiz-body scroll-custom">
+          <!-- Already Submitted Alert -->
+          <div class="alert-premium-info animate-in mb-4">
+             <div class="icon-box"><i class="bi bi-info-circle-fill"></i></div>
+             <div class="msg-content">
+                <strong>عفواً، لا يمكن حل هذا الامتحان مجدداً</strong>
+                <p>لقد قمت بتسليم إجاباتك مسبقاً أو استنفدت المحاولات المتاحة. يمكنك مراجعة الأسئلة وإجاباتك بالأسفل.</p>
+             </div>
+          </div>
+
+          <!-- Premium Results Dashboard -->
+          <div class="results-dashboard mb-4">
+             <div class="circular-chart-container">
+                <div class="circular-chart" [style.background]="'conic-gradient(#6c5ce7 ' + quizResult().percentage + '%, #e2e8f0 ' + quizResult().percentage + '%)'">
+                   <div class="inner-circle">
+                      <h2>{{ quizResult().percentage }}<small>%</small></h2>
+                      <span>Score</span>
+                   </div>
+                </div>
+             </div>
+             
+             <div class="stats-cards">
+                 <div class="stat-card correct">
+                     <div class="icon-box"><i class="bi bi-check-lg"></i></div>
+                     <div class="stat-info">
+                        <span class="value">{{ quizResult().correctAnswers }}</span>
+                        <span class="label">Correct</span>
+                     </div>
+                 </div>
+                 <div class="stat-card incorrect">
+                     <div class="icon-box"><i class="bi bi-x-lg"></i></div>
+                     <div class="stat-info">
+                        <span class="value">{{ quizResult().incorrectAnswers }}</span>
+                        <span class="label">Incorrect</span>
+                     </div>
+                 </div>
+                 <div class="stat-card total">
+                     <div class="icon-box"><i class="bi bi-list-task"></i></div>
+                     <div class="stat-info">
+                        <span class="value">{{ quizResult().totalPoints }}</span>
+                        <span class="label">Questions</span>
+                     </div>
+                 </div>
+             </div>
+          </div>
+
+          <div class="review-section">
+            <h4 class="mb-4">Question Review</h4>
+            @for (q of quizReview(); track $index) {
+              <div class="review-item" [class.correct]="q.isCorrect || q.IsCorrect" [class.incorrect]="!(q.isCorrect || q.IsCorrect)">
+                <div class="d-flex justify-content-between align-items-center">
+                  <span class="q-num">Question {{ $index + 1 }}</span>
+                  <span class="status-badge">
+                    <i class="bi" [class.bi-check-circle]="q.isCorrect || q.IsCorrect" [class.bi-x-circle]="!(q.isCorrect || q.IsCorrect)"></i>
+                    {{ (q.isCorrect || q.IsCorrect) ? 'Correct' : 'Incorrect' }}
+                  </span>
+                </div>
+                <p class="q-text mt-3">{{ q.text || q.Text || q.questionText }}</p>
+                
+                <div class="answer-compare mt-3 p-3 rounded-3 bg-light-subtle">
+                  <div class="user-ans d-flex gap-2">
+                    <span class="fw-bold">Your Answer:</span>
+                    <span class="ans-val" [class.text-danger]="!(q.isCorrect || q.IsCorrect)" [class.text-success]="q.isCorrect || q.IsCorrect">
+                      {{ q.userAnswer || q.UserAnswer || q.answerText || 'No Answer' }}
+                    </span>
+                  </div>
+                  @if (!(q.isCorrect || q.IsCorrect)) {
+                    <div class="correct-ans d-flex gap-2 mt-2">
+                      <span class="fw-bold">Correct Answer:</span>
+                      <span class="ans-val text-success">{{ q.correctAnswer || q.CorrectAnswer || q.correctOptionText }}</span>
+                    </div>
+                  }
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+
+        <div class="quiz-footer">
+          <button class="btn-submit-premium w-100" (click)="quizResult.set(null)">Done</button>
+        </div>
+
+      } @else {
+        <!-- QUESTION VIEW -->
+        <div class="quiz-header">
+          <div class="title-box">
+            <i class="bi bi-patch-question-fill"></i>
+            <div>
+              <h3>Quiz</h3>
+              <p>{{ quizData()?.questions?.length || 0 }} Questions • Multiple Choice</p>
+            </div>
+          </div>
+          <button class="close-btn" (click)="closeQuiz()"><i class="bi bi-x-lg"></i></button>
+        </div>
+        
+        <div class="quiz-body scroll-custom">
+          @for (q of quizData()?.questions; track $index; let i = $index) {
+            <div class="question-item">
+              <div class="q-label">QUESTION {{ i + 1 }}</div>
+              <p class="q-text">{{ q.text }}</p>
+              <div class="options-grid">
+                @for (opt of q.options; track $index; let i_opt = $index) {
+                  <label class="option-pill" [class.selected]="selectedAnswers[q.id]?.id === getOptionId(opt)">
+                    <input type="radio" 
+                           [name]="q.id" 
+                           [checked]="selectedAnswers[q.id]?.id === getOptionId(opt)"
+                           (change)="onSelectOption(q.id, opt)">
+                    <span class="label-text">{{ getOptionText(opt, i_opt) }}</span>
+                  </label>
+                }
+              </div>
+            </div>
+          }
+        </div>
+
+        <div class="quiz-footer">
+          <button class="btn btn-link text-muted text-decoration-none" (click)="closeQuiz()">Discard</button>
+          <button class="btn-submit-premium" (click)="submitQuiz()">Finish Quiz</button>
+        </div>
+      }
+    </div>
+  </div>
+}
