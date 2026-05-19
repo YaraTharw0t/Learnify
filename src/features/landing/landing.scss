@@ -267,3 +267,20 @@ footer {
     .hero-section { height: auto; padding: 120px 0 80px; }
     .display-2 { font-size: 3.5rem; }
 }
+
+@media (max-width: 576px) {
+    .btn-nav-primary, .btn-nav-outline {
+        padding: 0.4rem 0.8rem !important;
+        font-size: 0.8rem !important;
+    }
+    .landing-nav .brand span {
+        font-size: 1.2rem !important;
+    }
+    .landing-nav .brand img {
+        width: 35px !important;
+    }
+    .landing-nav .container {
+        padding-left: 10px;
+        padding-right: 10px;
+    }
+}
