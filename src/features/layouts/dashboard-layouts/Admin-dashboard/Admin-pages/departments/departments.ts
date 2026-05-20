@@ -57,24 +57,37 @@ export class Departments implements OnInit {
         switchMap(depts => {
           if (depts.length === 0) return of([]);
 
-          // Fetch details for each department to populate stats
-          const detailRequests = depts.map((dept: any) => 
-            this.adminService.getDepartmentDetails(dept.id).pipe(
-              map(detailRes => {
-                const detailData = detailRes.data || detailRes;
+          // Fetch all courses once and count them per department
+          return this.adminService.getAllCourses().pipe(
+            map(coursesRes => {
+              const coursesData = coursesRes.data || coursesRes;
+              let allCourses: any[] = [];
+              if (coursesData && Array.isArray(coursesData.courses)) {
+                allCourses = coursesData.courses;
+              } else if (Array.isArray(coursesData)) {
+                allCourses = coursesData;
+              } else if (coursesData && Array.isArray(coursesData.items)) {
+                allCourses = coursesData.items;
+              }
+
+              return depts.map((dept: any) => {
+                const deptCourses = allCourses.filter((c: any) => c.departmentId === dept.id);
                 return {
                   ...dept,
-                  studentsCount: detailData.studentsCount ?? detailData.studentCount ?? detailData.enrolledStudents ?? 0,
-                  courseCount: detailData.courseCount ?? detailData.courses?.length ?? 0
+                  courseCount: deptCourses.length,
+                  studentsCount: this.studentCountMap.get(dept.id) || 0
                 };
-              }),
-              catchError(() => of({ ...dept, studentsCount: 0, courseCount: 0 }))
-            )
-          );
-
-          // Return forkJoin but emit original depts immediately so UI doesn't block
-          return forkJoin(detailRequests).pipe(
-            startWith(depts)
+              });
+            }),
+            catchError(() => {
+              // If getAllCourses fails, return depts with default counts
+              return of(depts.map((dept: any) => ({
+                ...dept,
+                courseCount: 0,
+                studentsCount: this.studentCountMap.get(dept.id) || 0
+              })));
+            }),
+            startWith(depts) // Emit immediately so UI doesn't block while fetching courses
           );
         }),
         tap(() => {

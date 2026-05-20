@@ -47,6 +47,19 @@ export class LectureDetails implements OnInit {
   isLoading = signal(true);
   isAudio = signal(false);
   
+  // Assignment Submission State
+  isAssignmentModalOpen = signal(false);
+  assignmentSubmissionMode = signal<'file' | 'url'>('file');
+  assignmentFile = signal<File | null>(null);
+  assignmentUrl = signal<string>('');
+  isSubmittingAssignment = signal(false);
+  assignmentStatusObj = signal<any>(null); // Details of submission
+  
+  // Quiz Attempts State
+  quizAttemptsUsed = signal<number>(0);
+  quizMaxAttempts = signal<number>(1);
+  canAttemptQuiz = signal<boolean>(true);
+  
   // Quiz State
   isQuizOpen = signal(false);
   selectedAnswers: { [questionId: string]: any } = {};
@@ -180,6 +193,7 @@ export class LectureDetails implements OnInit {
       if (res) {
         const url = res.fileUrl || res.url;
         this.assignmentData.set({ ...res, processedUrl: this.formatFileUrl(url) });
+        this.fetchAssignmentStatus();
       }
     });
 
@@ -296,6 +310,10 @@ export class LectureDetails implements OnInit {
   // --- Quiz Functions ---
   startQuiz() {
     if (this.quizData()) {
+      if (!this.canAttemptQuiz()) {
+        this.messageService.add({ severity: 'error', summary: 'Max Attempts Reached', detail: 'You have exhausted all your attempts for this quiz.' });
+        return;
+      }
       this.isQuizOpen.set(true);
       this.selectedAnswers = {}; // Reset answers
     } else {
@@ -386,16 +404,23 @@ export class LectureDetails implements OnInit {
     const lId = this.lectureId();
     if (!lId) return;
     
-    // محاولة جلب الحالة والنتيجة في نفس الوقت لضمان أقصى دقة
     this.courseService.getQuizStatus(lId).subscribe({
       next: (res) => {
         console.log('📝 [QUIZ DEBUG] Status API Response:', res);
-        const hasSubmitted = !!(res?.isSubmitted || res?.IsSubmitted || res?.isSolved || res?.submitted);
         
-        if (hasSubmitted) {
+        // Attempt tracking logic
+        const attemptsUsed = res?.attemptsUsed || res?.attempts || res?.AttemptsUsed || 0;
+        const maxAttempts = res?.maxAttempts || res?.MaxAttempts || 1;
+        this.quizAttemptsUsed.set(attemptsUsed);
+        this.quizMaxAttempts.set(maxAttempts);
+        
+        const hasSubmitted = !!(res?.isSubmitted || res?.IsSubmitted || res?.isSolved || res?.submitted);
+        const exhausted = attemptsUsed >= maxAttempts;
+        this.canAttemptQuiz.set(!exhausted);
+
+        if (hasSubmitted || exhausted) {
           this.quizStatus.set({ isSubmitted: true, ...res });
         } else {
-          // إذا قالت الحالة "لا"، نتأكد من الـ Result كخطة بديلة
           this.checkResultAsFallback(lId);
         }
       },
@@ -507,13 +532,85 @@ export class LectureDetails implements OnInit {
   }
 
   openAssignment() {
-    const aData = this.assignmentData();
-    const url = aData?.processedUrl;
-    if (url) {
-      this.triggerDownload(url, 'assignment-file');
-    } else {
-      this.messageService.add({ severity: 'error', summary: 'Error', detail: 'No assignment file available.' });
+    this.isAssignmentModalOpen.set(true);
+  }
+
+  closeAssignment() {
+    this.isAssignmentModalOpen.set(false);
+    this.assignmentFile.set(null);
+    this.assignmentUrl.set('');
+  }
+
+  fetchAssignmentStatus() {
+    const lId = this.lectureId();
+    if (!lId) return;
+    
+    this.courseService.getAssignmentStatus(lId).pipe(catchError(() => of(null))).subscribe(res => {
+      console.log('📝 [ASSIGNMENT DEBUG] Status Response:', res);
+      if (res) {
+        this.assignmentStatusObj.set(res);
+      }
+    });
+  }
+
+  onAssignmentFileSelected(event: any) {
+    const file = event.target.files[0];
+    if (file) {
+      this.assignmentFile.set(file);
     }
+  }
+
+  submitAssignment() {
+    const lId = this.lectureId();
+    if (!lId) return;
+
+    const mode = this.assignmentSubmissionMode();
+    this.isSubmittingAssignment.set(true);
+
+    if (mode === 'file') {
+      const file = this.assignmentFile();
+      if (!file) {
+        this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Please select a file to upload.' });
+        this.isSubmittingAssignment.set(false);
+        return;
+      }
+      this.courseService.submitAssignmentFile(lId, file).subscribe({
+        next: (res) => {
+          this.handleAssignmentSuccess();
+        },
+        error: (err) => {
+          this.handleAssignmentError(err);
+        }
+      });
+    } else {
+      const url = this.assignmentUrl();
+      if (!url) {
+        this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Please enter a valid URL.' });
+        this.isSubmittingAssignment.set(false);
+        return;
+      }
+      this.courseService.submitAssignmentUrl(lId, url).subscribe({
+        next: (res) => {
+          this.handleAssignmentSuccess();
+        },
+        error: (err) => {
+          this.handleAssignmentError(err);
+        }
+      });
+    }
+  }
+
+  private handleAssignmentSuccess() {
+    this.isSubmittingAssignment.set(false);
+    this.messageService.add({ severity: 'success', summary: 'Success', detail: 'Assignment submitted successfully!' });
+    this.closeAssignment();
+    this.fetchAssignmentStatus(); // Refresh status
+  }
+
+  private handleAssignmentError(err: any) {
+    this.isSubmittingAssignment.set(false);
+    console.error('Assignment submission error', err);
+    this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Failed to submit assignment. Please try again.' });
   }
 
   // Custom Audio Player State

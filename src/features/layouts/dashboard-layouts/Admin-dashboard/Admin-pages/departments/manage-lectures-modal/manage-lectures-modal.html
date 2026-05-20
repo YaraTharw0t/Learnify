@@ -17,7 +17,107 @@
         </div>
 
         <div class="modal-body">
+            <!-- Assignment Form -->
+            @if (isAssignmentMode()) {
+            <section class="add-lecture-section assignment-form-section">
+                <h3>Create Assignment for Lecture</h3>
+                <form [formGroup]="assignmentForm" (ngSubmit)="submitAssignment()" class="lecture-form">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="assign_title">Assignment Title</label>
+                            <div class="input-wrapper">
+                                <i class="bi bi-fonts input-icon"></i>
+                                <input type="text" id="assign_title" formControlName="title" placeholder="e.g. Chapter 1 Review">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="deadline">Deadline</label>
+                            <div class="input-wrapper">
+                                <i class="bi bi-calendar-event input-icon"></i>
+                                <input type="datetime-local" id="deadline" formControlName="deadline">
+                            </div>
+                        </div>
+                        <div class="form-group full-width">
+                            <label for="description">Description / Instructions</label>
+                            <div class="input-wrapper textarea-wrapper">
+                                <textarea id="description" formControlName="description" rows="3" placeholder="Explain what students need to do..."></textarea>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group toggle-group compact mt-2">
+                            <label class="toggle-label mb-2">
+                                <input type="checkbox" formControlName="requiresFile">
+                                <span class="toggle-text">Requires File Upload (PDF/Zip)</span>
+                            </label>
+                            <label class="toggle-label">
+                                <input type="checkbox" formControlName="requiresUrl">
+                                <span class="toggle-text">Requires URL Submission</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="form-actions gap-2 mt-4">
+                        <button type="button" class="btn-secondary" (click)="cancelAssignment()" [disabled]="isSubmitting()">
+                            {{ t('cancel') }}
+                        </button>
+                        <button type="submit" class="btn-primary" [disabled]="assignmentForm.invalid || isSubmitting()">
+                            @if (isSubmitting()) {
+                                <i class="bi bi-arrow-repeat spinning"></i>
+                                <span>Saving...</span>
+                            } @else {
+                                <i class="bi bi-journal-plus"></i>
+                                <span>Create Assignment</span>
+                            }
+                        </button>
+                    </div>
+                </form>
+            </section>
+            <hr class="divider">
+            }
+
+            <!-- Quiz Form -->
+            @if (isQuizMode()) {
+            <section class="add-lecture-section assignment-form-section">
+                <h3>Create Quiz Config</h3>
+                <form [formGroup]="quizForm" (ngSubmit)="submitQuiz()" class="lecture-form">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="timeLimit">Time Limit (Minutes)</label>
+                            <div class="input-wrapper">
+                                <i class="bi bi-clock-history input-icon"></i>
+                                <input type="number" id="timeLimit" formControlName="timeLimitInMinutes" min="1">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="maxAttempts">Max Attempts</label>
+                            <div class="input-wrapper">
+                                <i class="bi bi-arrow-repeat input-icon"></i>
+                                <input type="number" id="maxAttempts" formControlName="maxAttempts" min="1">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-actions gap-2 mt-4">
+                        <button type="button" class="btn-secondary" (click)="cancelQuiz()" [disabled]="isSubmitting()">
+                            {{ t('cancel') }}
+                        </button>
+                        <button type="submit" class="btn-primary" [disabled]="quizForm.invalid || isSubmitting()">
+                            @if (isSubmitting()) {
+                                <i class="bi bi-arrow-repeat spinning"></i>
+                                <span>Saving...</span>
+                            } @else {
+                                <i class="bi bi-lightning-charge"></i>
+                                <span>Save Quiz</span>
+                            }
+                        </button>
+                    </div>
+                </form>
+            </section>
+            <hr class="divider">
+            }
+
             <!-- Add New Lecture Form -->
+            @if (!isAssignmentMode() && !isQuizMode()) {
             <section class="add-lecture-section">
                 <h3>{{ isEditMode() ? t('edit_lecture') : t('add_lecture') }}</h3>
                 <form [formGroup]="lectureForm" (ngSubmit)="onSubmit()" class="lecture-form">
@@ -81,6 +181,7 @@
                     </div>
                 </form>
             </section>
+            }
 
             <hr class="divider">
 
@@ -124,10 +225,16 @@
                                         </span>
                                     </div>
                                     <div class="lecture-actions">
-                                        <button class="btn-icon edit" (click)="editLecture(lecture)" title="Edit">
+                                        <button class="btn-icon add-assignment" (click)="openAssignmentForm(lecture)" title="Add Assignment">
+                                            <i class="bi bi-journal-plus"></i>
+                                        </button>
+                                        <button class="btn-icon add-quiz" (click)="openQuizForm(lecture)" title="Manage Quiz">
+                                            <i class="bi bi-patch-question"></i>
+                                        </button>
+                                        <button class="btn-icon edit" (click)="editLecture(lecture)" title="Edit Lecture">
                                             <i class="bi bi-pencil-square"></i>
                                         </button>
-                                        <button class="btn-icon delete" (click)="deleteLecture(lecture.id)" title="Delete">
+                                        <button class="btn-icon delete" (click)="deleteLecture(lecture.id)" title="Delete Lecture">
                                             <i class="bi bi-trash3"></i>
                                         </button>
                                     </div>

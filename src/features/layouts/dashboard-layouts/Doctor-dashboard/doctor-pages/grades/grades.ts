@@ -3,7 +3,8 @@ import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { DoctorDashboardService } from '../../../../../Services/doctor-dashboard.service';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
-import { forkJoin } from 'rxjs';
+import { forkJoin, of } from 'rxjs';
+import { catchError } from 'rxjs/operators';
 
 @Component({
   selector: 'app-grades',
@@ -61,8 +62,8 @@ export class Grades implements OnInit {
   fetchStudents() {
     this.isLoading.set(true);
     forkJoin({
-      details: this.service.getCourseStudentsDetails(this.selectedCourseId),
-      grades: this.service.getCourseGrades(this.selectedCourseId)
+      details: this.service.getCourseStudentsDetails(this.selectedCourseId).pipe(catchError(() => of([]))),
+      grades: this.service.getCourseGrades(this.selectedCourseId).pipe(catchError(() => of([])))
     }).subscribe({
       next: (res: any) => {
         const studentDetails = Array.isArray(res.details) ? res.details : (res.details?.data || []);
