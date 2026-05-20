@@ -32,6 +32,13 @@ export class ManageLecturesModal implements OnInit {
   isEditMode = signal(false);
   editingLectureId = signal<string | null>(null);
 
+  // Assignment mode state
+  isAssignmentMode = signal(false);
+  activeLectureId = signal<string | null>(null);
+
+  // Quiz mode state
+  isQuizMode = signal(false);
+
   t(key: string): string {
     return this.adminService.translate(key);
   }
@@ -41,6 +48,21 @@ export class ManageLecturesModal implements OnInit {
     title: new FormControl('', [Validators.required]),
     orderIndex: new FormControl(0, [Validators.required, Validators.min(0)]),
     isPublished: new FormControl(true)
+  });
+
+  // Form for adding an assignment
+  assignmentForm = new FormGroup({
+    title: new FormControl('', [Validators.required]),
+    description: new FormControl(''),
+    deadline: new FormControl('', [Validators.required]),
+    requiresFile: new FormControl(true),
+    requiresUrl: new FormControl(false)
+  });
+
+  // Form for adding a quiz
+  quizForm = new FormGroup({
+    timeLimitInMinutes: new FormControl(30, [Validators.required, Validators.min(1)]),
+    maxAttempts: new FormControl(1, [Validators.required, Validators.min(1)])
   });
 
   selectedFile = signal<File | null>(null);
@@ -157,5 +179,82 @@ export class ManageLecturesModal implements OnInit {
 
   closeModal() {
     this.close.emit();
+  }
+
+  // --- Assignment Management ---
+  openAssignmentForm(lecture: any) {
+    this.isAssignmentMode.set(true);
+    this.isQuizMode.set(false);
+    this.activeLectureId.set(lecture.id);
+    this.assignmentForm.reset({ requiresFile: true, requiresUrl: false });
+    // Scroll to top to see the form
+    document.querySelector('.modal-body')?.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  cancelAssignment() {
+    this.isAssignmentMode.set(false);
+    this.activeLectureId.set(null);
+  }
+
+  submitAssignment() {
+    if (this.assignmentForm.invalid || this.isSubmitting()) return;
+    this.isSubmitting.set(true);
+
+    const payload = {
+      lectureId: this.activeLectureId()!,
+      title: this.assignmentForm.value.title || '',
+      description: this.assignmentForm.value.description || '',
+      deadline: new Date(this.assignmentForm.value.deadline || '').toISOString(),
+      requiresFile: this.assignmentForm.value.requiresFile || false,
+      requiresUrl: this.assignmentForm.value.requiresUrl || false
+    };
+
+    this.adminService.createAssignment(payload).subscribe({
+      next: () => {
+        this.isSubmitting.set(false);
+        this.messageService.add({ severity: 'success', summary: 'Success', detail: 'Assignment created successfully' });
+        this.cancelAssignment();
+        this.fetchLectures();
+      },
+      error: (err) => {
+        this.isSubmitting.set(false);
+        this.errorMessage.set(err.error?.message || 'Failed to create assignment');
+      }
+    });
+  }
+
+  // --- Quiz Management ---
+  openQuizForm(lecture: any) {
+    this.isQuizMode.set(true);
+    this.isAssignmentMode.set(false);
+    this.activeLectureId.set(lecture.id);
+    this.quizForm.reset({ timeLimitInMinutes: 30, maxAttempts: 1 });
+    document.querySelector('.modal-body')?.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  cancelQuiz() {
+    this.isQuizMode.set(false);
+    this.activeLectureId.set(null);
+  }
+
+  submitQuiz() {
+    if (this.quizForm.invalid || this.isSubmitting()) return;
+    this.isSubmitting.set(true);
+
+    const timeLimit = this.quizForm.value.timeLimitInMinutes || 30;
+    const maxAttempts = this.quizForm.value.maxAttempts || 1;
+
+    this.adminService.createQuiz(this.activeLectureId()!, this.courseId, timeLimit, maxAttempts).subscribe({
+      next: () => {
+        this.isSubmitting.set(false);
+        this.messageService.add({ severity: 'success', summary: 'Success', detail: 'Quiz config created successfully' });
+        this.cancelQuiz();
+        this.fetchLectures();
+      },
+      error: (err) => {
+        this.isSubmitting.set(false);
+        this.errorMessage.set(err.error?.message || 'Failed to create quiz');
+      }
+    });
   }
 }

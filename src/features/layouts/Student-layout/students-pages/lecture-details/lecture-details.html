@@ -203,24 +203,44 @@
             </div>
           </div>
           <div class="quick-links mt-4">
-             @if (quizStatus()?.isSubmitted) {
+             @if (!canAttemptQuiz()) {
                <div class="quiz-completed-banner animate-fade-in">
                   <div class="status-msg">
-                    <i class="bi bi-check-circle-fill"></i>
+                    <i class="bi bi-x-circle-fill text-danger"></i>
                     <div>
-                      <strong>Quiz Completed</strong>
-                      <p>No more attempts allowed</p>
+                      <strong>Attempts Exhausted</strong>
+                      <p>{{ quizAttemptsUsed() }} / {{ quizMaxAttempts() }} Used</p>
                     </div>
                   </div>
                   <button class="btn-review-dashboard mt-2" (click)="fetchQuizResult()">
-                    <i class="bi bi-clipboard-data"></i> Review Your Result
+                    <i class="bi bi-clipboard-data"></i> Review Result
+                  </button>
+               </div>
+             } @else if (quizStatus()?.isSubmitted) {
+               <div class="quiz-completed-banner animate-fade-in mb-2">
+                  <div class="status-msg">
+                    <i class="bi bi-check-circle-fill text-success"></i>
+                    <div>
+                      <strong>Quiz Submitted</strong>
+                      <p>Attempt {{ quizAttemptsUsed() }} of {{ quizMaxAttempts() }}</p>
+                    </div>
+                  </div>
+                  <button class="btn-review-dashboard mt-2 mb-2" (click)="fetchQuizResult()">
+                    <i class="bi bi-clipboard-data"></i> Review Result
+                  </button>
+                  <button class="btn-action w-100" (click)="startQuiz()">
+                     <i class="bi bi-arrow-repeat"></i>
+                     Try Again
                   </button>
                </div>
              } @else {
-               <button class="btn-action" (click)="startQuiz()" [disabled]="!quizData() && !lecture()?.quiz">
+               <button class="btn-action mb-2" (click)="startQuiz()" [disabled]="!quizData() && !lecture()?.quiz">
                   <i class="bi bi-lightning-charge-fill"></i>
                   Take Module Quiz
                </button>
+               @if (quizData() || lecture()?.quiz) {
+                 <small class="d-block text-center text-muted mb-3">Attempts: {{ quizAttemptsUsed() }} / {{ quizMaxAttempts() }}</small>
+               }
              }
              <button class="btn-action-outline" (click)="markAsWatched()" [disabled]="isCompleted()">
                 <i class="bi" [class.bi-check2-all]="isCompleted()" [class.bi-check2]="!isCompleted()"></i>
@@ -372,6 +392,94 @@
           <button class="btn-submit-premium" (click)="submitQuiz()">Finish Quiz</button>
         </div>
       }
+    </div>
+  </div>
+}
+
+<!-- Assignment Modal Overlay -->
+@if (isAssignmentModalOpen()) {
+  <div class="quiz-modal-overlay-v2" (click)="closeAssignment()">
+    <div class="quiz-container-premium" (click)="$event.stopPropagation()">
+      <div class="quiz-header">
+        <div class="title-box">
+          <i class="bi bi-journal-text text-primary"></i>
+          <div>
+            <h3>Course Assignment</h3>
+            <p>Submit your work for review</p>
+          </div>
+        </div>
+        <button class="close-btn" (click)="closeAssignment()"><i class="bi bi-x-lg"></i></button>
+      </div>
+
+      <div class="quiz-body scroll-custom">
+        <!-- Assignment Info -->
+        <div class="mb-4">
+          <p class="text-muted">{{ assignmentData()?.description || 'Please complete the assignment tasks and upload your solution below.' }}</p>
+          @if (assignmentData()?.processedUrl) {
+            <button class="btn btn-outline-primary btn-sm rounded-pill mt-2" (click)="triggerDownload(assignmentData()?.processedUrl, 'Assignment-Instructions')">
+              <i class="bi bi-download me-1"></i> Download Instructions
+            </button>
+          }
+        </div>
+
+        <!-- Assignment Status -->
+        @if (assignmentStatusObj()?.isSubmitted || assignmentStatusObj()?.IsSubmitted) {
+          <div class="alert-premium-info mb-4">
+             <div class="icon-box"><i class="bi bi-check-circle-fill text-success"></i></div>
+             <div class="msg-content">
+                <strong>Assignment Submitted</strong>
+                <p>You have successfully submitted your work. 
+                  @if (assignmentStatusObj()?.grade) {
+                    <br><span class="badge bg-success mt-1">Grade: {{ assignmentStatusObj()?.grade }}/100</span>
+                  }
+                </p>
+             </div>
+          </div>
+        }
+
+        <!-- Submission Form -->
+        <div class="submission-form p-4 rounded-4 bg-light-subtle">
+          <h5 class="mb-3">Submit Solution</h5>
+          
+          <div class="d-flex gap-3 mb-3">
+            <label class="form-check-label d-flex align-items-center gap-2 cursor-pointer">
+              <input type="radio" class="form-check-input" name="submissionMode" value="file" 
+                     [checked]="assignmentSubmissionMode() === 'file'" 
+                     (change)="assignmentSubmissionMode.set('file')">
+              Upload File (PDF/Zip)
+            </label>
+            <label class="form-check-label d-flex align-items-center gap-2 cursor-pointer">
+              <input type="radio" class="form-check-input" name="submissionMode" value="url" 
+                     [checked]="assignmentSubmissionMode() === 'url'" 
+                     (change)="assignmentSubmissionMode.set('url')">
+              Submit URL Link
+            </label>
+          </div>
+
+          @if (assignmentSubmissionMode() === 'file') {
+            <div class="file-upload-box text-center p-4 border rounded-3 border-dashed" style="border-style: dashed !important; cursor: pointer" onclick="document.getElementById('assign-file').click()">
+               <i class="bi bi-cloud-arrow-up fs-1 text-primary"></i>
+               <p class="mt-2 mb-0">{{ assignmentFile()?.name || 'Click to select a file (PDF, Zip, Doc)' }}</p>
+               <input type="file" id="assign-file" class="d-none" (change)="onAssignmentFileSelected($event)" accept=".pdf,.doc,.docx,.zip,.rar">
+            </div>
+          } @else {
+            <div class="url-input-box">
+              <input type="url" class="form-control form-control-lg premium-input" 
+                     placeholder="https://github.com/..." 
+                     [(ngModel)]="assignmentUrl">
+              <small class="text-muted mt-1 d-block">Enter the URL to your project repository or hosted file.</small>
+            </div>
+          }
+        </div>
+      </div>
+
+      <div class="quiz-footer">
+        <button class="btn btn-link text-muted text-decoration-none" (click)="closeAssignment()">Cancel</button>
+        <button class="btn-submit-premium" [disabled]="isSubmittingAssignment() || (assignmentSubmissionMode() === 'file' && !assignmentFile()) || (assignmentSubmissionMode() === 'url' && !assignmentUrl())" (click)="submitAssignment()">
+          <i class="bi" [class.bi-send-fill]="!isSubmittingAssignment()" [class.bi-arrow-repeat]="isSubmittingAssignment() && 'spinner-spin'"></i> 
+          {{ isSubmittingAssignment() ? 'Submitting...' : 'Submit Assignment' }}
+        </button>
+      </div>
     </div>
   </div>
 }

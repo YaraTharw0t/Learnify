@@ -619,6 +619,22 @@ export class AdminDashboardService {
     return this.http.delete<any>(`${this.academicUrl}${AdminEndpoints.LECTURES}/${lectureId}`);
   }
 
+  // --- Assignment Management (Admin) ---
+  createAssignment(payload: { lectureId: string, title: string, description: string, deadline: string, requiresFile: boolean, requiresUrl: boolean }): Observable<any> {
+    return this.http.post<any>(`${this.academicUrl}/api/v1/academic/admin/assignments`, payload);
+  }
+
+  toggleAssignmentStatus(assignmentId: string): Observable<any> {
+    return this.http.put<any>(`${this.academicUrl}/api/v1/academic/admin/assignments/${assignmentId}/toggle`, {});
+  }
+
+  // --- Exam Management (Admin) ---
+  private examUrl = 'https://exam.learnefy.tech'; // Or inject EXAM_URL
+
+  createQuiz(lectureId: string, courseId: string, timeLimitInMinutes: number, maxAttempts: number): Observable<any> {
+    return this.http.post<any>(`${this.examUrl}/api/v1/exam/admin/lectures/${lectureId}/quiz`, { courseId, timeLimitInMinutes, maxAttempts });
+  }
+
   // --- Schedule Management (Admin) ---
   uploadSchedule(formData: FormData): Observable<any> {
     return this.http.post<any>(`${this.academicUrl}/api/v1/academic/admin/schedule`, formData);
