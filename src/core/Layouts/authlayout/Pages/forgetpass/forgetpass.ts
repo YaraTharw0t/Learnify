@@ -39,6 +39,7 @@ export class Forgetpass implements OnInit, AfterViewInit {
   errorMessage = signal('');
   successMessage = signal('');
   isLoading = signal(false);
+  generatedOtpCode = signal<string | null>(null);
 
   // متغيرات التايمر
   retryTime: number = 0;
@@ -260,7 +261,8 @@ export class Forgetpass implements OnInit, AfterViewInit {
           const actCode = res.data?.resetCode || res.resetCode || res.data?.activationCode || res.activationCode || res.data?.otp || res.otp;
           
           if (actCode) {
-              this.successMessage.set(`OTP Code is: ${actCode} (Email sending is currently delayed)`);
+              this.generatedOtpCode.set(actCode);
+              this.successMessage.set(`OTP generated successfully!`);
           } else {
               this.successMessage.set(res.message || 'OTP Sent Successfully');
           }
@@ -270,7 +272,7 @@ export class Forgetpass implements OnInit, AfterViewInit {
           // تأخير التنقل لشاشة الـ OTP عشان اليوزر يلحق يقرا الـ Success Message
           setTimeout(() => {
             this.goTOotp();
-          }, 500);
+          }, 1000);
 
           const retrySeconds = res.data?.retryAfterSeconds || res.retryAfterSeconds || 30;
           this.startCountdown(retrySeconds);
@@ -354,7 +356,8 @@ export class Forgetpass implements OnInit, AfterViewInit {
         const actCode = res.data?.resetCode || res.resetCode || res.data?.activationCode || res.activationCode || res.data?.otp || res.otp;
         
         if (actCode) {
-            this.successMessage.set(`OTP Code is: ${actCode} (Email sending is currently delayed)`);
+            this.generatedOtpCode.set(actCode);
+            this.successMessage.set(`OTP generated successfully!`);
         } else {
             this.successMessage.set(res.message || 'OTP code sent to your email!');
         }

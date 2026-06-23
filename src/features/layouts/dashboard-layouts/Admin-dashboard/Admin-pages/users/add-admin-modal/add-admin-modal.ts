@@ -22,6 +22,7 @@ export class AddAdminModal {
   isLoading = signal(false);
   errorMessage = signal('');
   showpass = signal(false); // To toggle password visibility
+  generatedCode = signal<string | null>(null);
 
   // البيانات المطابقة للـ Swagger للأدمن
   adminForm = new FormGroup({
@@ -54,12 +55,8 @@ export class AddAdminModal {
         const actCode = (res as any).data?.activationCode || (res as any).activationCode;
         
         if (actCode) {
-            this.messageService.add({ 
-                severity: 'info', 
-                summary: 'Admin Added / Code Generated', 
-                detail: `Admin created successfully! Activation Code: ${actCode} (Please copy this code and share it with the admin, as email delivery may be delayed).`,
-                sticky: true 
-            });
+            this.generatedCode.set(actCode);
+            this.success.emit(); // update table
         } else {
             this.messageService.add({ 
                 severity: 'success', 
@@ -67,9 +64,9 @@ export class AddAdminModal {
                 detail: 'Admin added successfully',
                 life: 3000 
             });
+            this.success.emit();
+            this.closeModal();
         }
-        this.success.emit(); // يطلب تحديث الجدول
-        this.closeModal();
       },
       error: (err) => {
         this.isLoading.set(false);

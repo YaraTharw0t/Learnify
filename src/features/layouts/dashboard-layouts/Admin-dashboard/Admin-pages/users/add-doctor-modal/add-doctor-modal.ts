@@ -21,6 +21,7 @@ export class AddDoctorModal implements OnInit {
 
   isLoading = signal(false);
   errorMessage = signal('');
+  generatedCode = signal<string | null>(null);
 
   // البيانات المطابقة للـ Swagger
   doctorForm = new FormGroup({
@@ -72,12 +73,8 @@ export class AddDoctorModal implements OnInit {
         const actCode = (res as any).data?.activationCode || (res as any).activationCode;
         
         if (actCode) {
-            this.messageService.add({ 
-                severity: 'info', 
-                summary: 'Doctor Added / Code Generated', 
-                detail: `Doctor created successfully! Activation Code: ${actCode} (Please copy this code and share it with the doctor, as email delivery may be delayed).`,
-                sticky: true 
-            });
+            this.generatedCode.set(actCode);
+            this.success.emit(); // update table
         } else {
             this.messageService.add({ 
                 severity: 'success', 
@@ -85,9 +82,9 @@ export class AddDoctorModal implements OnInit {
                 detail: 'Doctor added successfully',
                 life: 3000 
             });
+            this.success.emit();
+            this.closeModal();
         }
-        this.success.emit(); // يطلب تحديث الجدول
-        this.closeModal();
       },
       error: (err) => {
         this.isLoading.set(false);

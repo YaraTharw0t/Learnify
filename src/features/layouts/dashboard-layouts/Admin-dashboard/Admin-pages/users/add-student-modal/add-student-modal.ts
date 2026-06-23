@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Output, inject, signal, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { MessageService } from 'primeng/api';
+import { MessageService, ConfirmationService } from 'primeng/api';
 import { AdminDashboardService } from '../../../../../../Services/admin-dashboard.service';
 import { CreateStudentPayload } from '../../../../../../interfaces/admin-dashboard';
 
@@ -18,9 +18,11 @@ export class AddStudentModal implements OnInit {
 
   private adminService = inject(AdminDashboardService);
   private messageService = inject(MessageService);
+  private confirmationService = inject(ConfirmationService);
 
   isLoading = signal(false);
   errorMessage = signal('');
+  generatedCode = signal<string | null>(null);
 
   // البيانات المطابقة للـ Swagger
   studentForm = new FormGroup({
@@ -72,12 +74,8 @@ export class AddStudentModal implements OnInit {
         const actCode = (res as any).data?.activationCode || (res as any).activationCode;
         
         if (actCode) {
-            this.messageService.add({ 
-                severity: 'info', 
-                summary: 'Student Added / Code Generated', 
-                detail: `Student created successfully! Activation Code: ${actCode} (Please copy this code and share it with the student, as email delivery may be delayed).`,
-                sticky: true 
-            });
+            this.generatedCode.set(actCode);
+            this.success.emit(); // update table
         } else {
             this.messageService.add({ 
                 severity: 'success', 
@@ -85,9 +83,9 @@ export class AddStudentModal implements OnInit {
                 detail: 'Student added successfully',
                 life: 3000 
             });
+            this.success.emit();
+            this.closeModal();
         }
-        this.success.emit(); // يطلب تحديث الجدول
-        this.closeModal();
       },
       error: (err) => {
         this.isLoading.set(false);
