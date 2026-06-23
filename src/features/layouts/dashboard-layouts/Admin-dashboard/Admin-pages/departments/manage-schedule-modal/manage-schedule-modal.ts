@@ -28,7 +28,7 @@ export class ManageScheduleModal {
   selectedFilePreview = signal<string | null>(null);
 
   scheduleForm = new FormGroup({
-    type: new FormControl('ClassSchedule', [Validators.required]),
+    type: new FormControl('0', [Validators.required]),
     academicYear: new FormControl('2025/2026', [Validators.required]),
   });
 
@@ -57,7 +57,7 @@ export class ManageScheduleModal {
 
     this.isSubmitting.set(true);
     const formData = new FormData();
-    formData.append('type', this.scheduleForm.get('type')?.value || '');
+    formData.append('type', this.scheduleForm.get('type')?.value || '0');
     formData.append('departmentId', this.departmentId);
     formData.append('academicYear', this.scheduleForm.get('academicYear')?.value || '');
     formData.append('image', this.selectedFile()!, this.selectedFile()!.name);
