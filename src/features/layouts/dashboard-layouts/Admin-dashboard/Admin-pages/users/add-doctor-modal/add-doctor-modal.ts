@@ -51,6 +51,9 @@ export class AddDoctorModal implements OnInit {
   }
 
   closeModal() {
+    if (this.generatedCode()) {
+        this.success.emit(); // Emit success to refresh table when closing
+    }
     this.close.emit();
   }
 
@@ -74,7 +77,7 @@ export class AddDoctorModal implements OnInit {
         
         if (actCode) {
             this.generatedCode.set(actCode);
-            this.success.emit(); // update table
+            // DO NOT emit success here, otherwise the parent will close the modal instantly
         } else {
             this.messageService.add({ 
                 severity: 'success', 

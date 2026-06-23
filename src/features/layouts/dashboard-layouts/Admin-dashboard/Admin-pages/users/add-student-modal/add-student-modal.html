@@ -24,10 +24,12 @@
           <span style="font-size: 2.5rem; color: #4f46e5; font-weight: 800; letter-spacing: 4px; font-family: monospace;">{{ generatedCode() }}</span>
         </div>
         
-        <button class="btn-submit" style="width: 100%; justify-content: center; padding: 0.8rem;" (click)="closeModal()">
-          <span>Done</span>
-          <i class="bi bi-check2"></i>
-        </button>
+        <div class="modal-footer" style="justify-content: center; border-top: none; margin-top: 0; padding-top: 0; width: 100%;">
+          <button class="btn-submit" style="width: 100%; justify-content: center; padding: 0.8rem;" (click)="closeModal()">
+            <span>Done</span>
+            <i class="bi bi-check2"></i>
+          </button>
+        </div>
       </div>
     } @else {
     <form [formGroup]="studentForm" (ngSubmit)="onSubmit()" class="modal-body">

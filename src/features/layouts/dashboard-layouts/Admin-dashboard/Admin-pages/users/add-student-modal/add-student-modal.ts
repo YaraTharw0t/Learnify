@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Output, inject, signal, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { MessageService, ConfirmationService } from 'primeng/api';
+import { MessageService } from 'primeng/api';
 import { AdminDashboardService } from '../../../../../../Services/admin-dashboard.service';
 import { CreateStudentPayload } from '../../../../../../interfaces/admin-dashboard';
 
@@ -18,7 +18,6 @@ export class AddStudentModal implements OnInit {
 
   private adminService = inject(AdminDashboardService);
   private messageService = inject(MessageService);
-  private confirmationService = inject(ConfirmationService);
 
   isLoading = signal(false);
   errorMessage = signal('');
@@ -52,6 +51,9 @@ export class AddStudentModal implements OnInit {
   }
 
   closeModal() {
+    if (this.generatedCode()) {
+        this.success.emit(); // Emit success to refresh table when closing
+    }
     this.close.emit();
   }
 
@@ -75,7 +77,7 @@ export class AddStudentModal implements OnInit {
         
         if (actCode) {
             this.generatedCode.set(actCode);
-            this.success.emit(); // update table
+            // DO NOT emit success here, otherwise the parent will close the modal instantly
         } else {
             this.messageService.add({ 
                 severity: 'success', 
