@@ -137,21 +137,21 @@ export class CourseService {
     return this.http.get<any>(url).pipe(map(res => res?.data || res));
   }
 
-  submitAssignmentFile(lectureId: string, file: File): Observable<any> {
-    const url = `${this.baseUrl}${AcademicEndpoints.ASSIGNMENT_SUBMIT.replace('{lectureId}', lectureId)}`;
+  submitAssignmentFile(assignmentId: string, file: File): Observable<any> {
+    const url = `/api/v1/academic/assignments/${assignmentId}/submit`;
     const formData = new FormData();
     formData.append('file', file);
-    return this.http.post<any>(url, formData).pipe(map(res => res?.data || res));
+    return this.http.post<any>(`${this.baseUrl}${url}`, formData).pipe(map(res => res?.data || res));
   }
 
-  submitAssignmentUrl(lectureId: string, projectUrl: string): Observable<any> {
-    const url = `${this.baseUrl}${AcademicEndpoints.ASSIGNMENT_SUBMIT_URL.replace('{lectureId}', lectureId)}`;
-    return this.http.post<any>(url, { url: projectUrl }).pipe(map(res => res?.data || res));
+  submitAssignmentUrl(assignmentId: string, projectUrl: string): Observable<any> {
+    const url = `/api/v1/academic/assignments/${assignmentId}/submit-url`;
+    return this.http.post<any>(`${this.baseUrl}${url}`, { url: projectUrl }).pipe(map(res => res?.data || res));
   }
 
-  getAssignmentStatus(lectureId: string): Observable<any> {
-    const url = `${this.baseUrl}${AcademicEndpoints.ASSIGNMENT_STATUS.replace('{lectureId}', lectureId)}`;
-    return this.http.get<any>(url).pipe(map(res => res?.data || res));
+  getAssignmentStatus(assignmentId: string): Observable<any> {
+    const url = `/api/v1/academic/assignments/${assignmentId}/status`;
+    return this.http.get<any>(`${this.baseUrl}${url}`).pipe(map(res => res?.data || res));
   }
 
   downloadFile(fileUrl: string): Observable<Blob> {
@@ -185,6 +185,11 @@ export class CourseService {
 
   getQuizStatus(lectureId: string): Observable<any> {
     const url = `${this.examUrl}${ExamEndpoints.QUIZ_STATUS.replace('{lectureId}', lectureId)}`;
+    return this.http.get<any>(url).pipe(map(res => res?.data || res));
+  }
+
+  getQuizStatusById(quizId: string): Observable<any> {
+    const url = `${this.examUrl}${ExamEndpoints.QUIZ_STATUS_BY_ID.replace('{quizId}', quizId)}`;
     return this.http.get<any>(url).pipe(map(res => res?.data || res));
   }
 

@@ -90,13 +90,17 @@ export class Messages implements OnInit {
             rawDate = rawDate.replace(' ', 'T') + 'Z';
           }
 
-          return {
-            id: c.conversationId || c.id,
-            otherParticipant: {
-              id: c.otherUserId || c.participantId,
-              name: (c.otherUserName && c.otherUserName !== 'User') ? c.otherUserName : `Student (${(c.otherUserId || '').substring(0, 5)})`,
-              avatar: c.otherUserAvatar || null
-            },
+            let name = c.otherUserFullName || c.fullName || c.participantName || c.otherUserName;
+            if (!name || name === 'User' || name === c.otherUserId || name === c.participantId || /^[0-9a-fA-F]{8}-/.test(name)) {
+                name = `Student`;
+            }
+            return {
+              id: c.conversationId || c.id,
+              otherParticipant: {
+                id: c.otherUserId || c.participantId,
+                name: name,
+                avatar: c.otherUserAvatar || null
+              },
             lastMessage: {
               content: c.lastMessage || 'Click to view messages',
               createdAt: rawDate || new Date().toISOString()

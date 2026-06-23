@@ -56,10 +56,14 @@ export class Messages implements OnInit, AfterViewChecked, OnDestroy {
             rawDate = rawDate.replace(' ', 'T') + 'Z';
           }
           
-          return {
-            id: c.conversationId || c.id,
-            participantId: c.otherUserId || c.participantId,
-            participantName: (c.otherUserName && c.otherUserName !== 'User') ? c.otherUserName : `Instructor (${(c.otherUserId || '').substring(0, 5)})`,
+            let name = c.otherUserFullName || c.fullName || c.participantName || c.otherUserName;
+            if (!name || name === 'User' || name === c.otherUserId || name === c.participantId || /^[0-9a-fA-F]{8}-/.test(name)) {
+                name = `Instructor`;
+            }
+            return {
+              id: c.conversationId || c.id,
+              participantId: c.otherUserId || c.participantId,
+              participantName: name,
             lastMessage: c.lastMessage || 'Click to view messages',
             lastMessageDate: rawDate || new Date().toISOString(),
             unreadCount: c.unreadCount || c.unread_count || c.unReadCount || c.unread || 0

@@ -1,5 +1,5 @@
 import { Component, inject, OnInit, signal, PLATFORM_ID } from '@angular/core';
-import { CommonModule, isPlatformBrowser } from '@angular/common';
+import { CommonModule, isPlatformBrowser, DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { CourseService } from '../../../../Services/course.service';
@@ -59,6 +59,7 @@ export class LectureDetails implements OnInit {
   quizAttemptsUsed = signal<number>(0);
   quizMaxAttempts = signal<number>(1);
   canAttemptQuiz = signal<boolean>(true);
+  serverBlockedQuiz = signal<boolean>(false);
   
   // Quiz State
   isQuizOpen = signal(false);
@@ -103,7 +104,6 @@ export class LectureDetails implements OnInit {
 
     if (this.courseId() && this.lectureId()) {
       this.fetchFullLectureData();
-      this.fetchQuizStatus();
     } else {
       this.isLoading.set(false);
     }
@@ -137,6 +137,7 @@ export class LectureDetails implements OnInit {
           }
         }
         this.fetchAdditionalMaterials(lId);
+        this.fetchQuizStatus(); // Fetch status after lecture is populated to use quizId
         this.isLoading.set(false);
       },
       error: (err) => {
@@ -188,12 +189,17 @@ export class LectureDetails implements OnInit {
       }
     });
 
-    // Assignment
+    // Assignment - fetch by lectureId to get the assignmentId
     this.courseService.getLectureAssignment(lId).pipe(catchError(() => of(null))).subscribe(res => {
       if (res) {
         const url = res.fileUrl || res.url;
         this.assignmentData.set({ ...res, processedUrl: this.formatFileUrl(url) });
-        this.fetchAssignmentStatus();
+        console.log('📋 [ASSIGNMENT] Assignment data loaded:', res);
+        // Use assignmentId (id field) for status check
+        const assignmentId = res.id || res.assignmentId;
+        if (assignmentId) {
+          this.fetchAssignmentStatus(assignmentId);
+        }
       }
     });
 
@@ -309,7 +315,7 @@ export class LectureDetails implements OnInit {
 
   // --- Quiz Functions ---
   startQuiz() {
-    if (this.quizData()) {
+    if (this.quizData() || this.lecture()?.quiz) {
       if (!this.canAttemptQuiz()) {
         this.messageService.add({ severity: 'error', summary: 'Max Attempts Reached', detail: 'You have exhausted all your attempts for this quiz.' });
         return;
@@ -317,7 +323,28 @@ export class LectureDetails implements OnInit {
       this.isQuizOpen.set(true);
       this.selectedAnswers = {}; // Reset answers
     } else {
-      this.messageService.add({ severity: 'warn', summary: 'Info', detail: 'No quiz available for this module.' });
+      this.isLoading.set(true);
+      this.courseService.getLectureQuiz(this.lectureId()!).subscribe({
+        next: (res) => {
+          this.isLoading.set(false);
+          if (res && res.questions) {
+            this.quizData.set(res);
+            this.isQuizOpen.set(true);
+            this.selectedAnswers = {};
+          } else {
+            this.messageService.add({ severity: 'warn', summary: 'Info', detail: 'No quiz available for this module.' });
+          }
+        },
+        error: (err) => {
+          this.isLoading.set(false);
+          if (err.status === 403) {
+            this.serverBlockedQuiz.set(true);
+            this.messageService.add({ severity: 'error', summary: 'Access Denied', detail: 'The server has locked this quiz and will not provide the questions.' });
+          } else {
+            this.messageService.add({ severity: 'warn', summary: 'Info', detail: 'No quiz available for this module.' });
+          }
+        }
+      });
     }
   }
 
@@ -326,9 +353,14 @@ export class LectureDetails implements OnInit {
   }
 
   checkQuizStatus(lId: string) {
-    this.courseService.getQuizStatus(lId).pipe(catchError(() => of(null))).subscribe(res => {
+    const quizId = this.lecture()?.quiz?.id || this.quizData()?.id;
+    const statusApi = quizId 
+      ? this.courseService.getQuizStatusById(quizId)
+      : this.courseService.getQuizStatus(lId);
+      
+    statusApi.pipe(catchError(() => of(null))).subscribe(res => {
       // لو فيه محاولة (Attempt) ناجحة أو موجودة، نحمل النتيجة فوراً
-      if (res && (res.hasAttempt || res.isSolved || res.data?.hasAttempt)) {
+      if (res && (res.hasAttempt || res.isSolved || res.data?.hasAttempt || res.isSubmitted)) {
         console.log('📝 Student already solved this quiz, fetching results...');
         this.fetchQuizResult();
       }
@@ -404,40 +436,65 @@ export class LectureDetails implements OnInit {
     const lId = this.lectureId();
     if (!lId) return;
     
-    this.courseService.getQuizStatus(lId).subscribe({
+    // Check if we have quizId from lecture details
+    const quizId = this.lecture()?.quiz?.id;
+    const statusApi = quizId 
+      ? this.courseService.getQuizStatusById(quizId)
+      : this.courseService.getQuizStatus(lId);
+
+    statusApi.subscribe({
       next: (res) => {
         console.log('📝 [QUIZ DEBUG] Status API Response:', res);
         
         // Attempt tracking logic
-        const attemptsUsed = res?.attemptsUsed || res?.attempts || res?.AttemptsUsed || 0;
-        const maxAttempts = res?.maxAttempts || res?.MaxAttempts || 1;
+        let attemptsUsed = res?.attemptsUsed ?? res?.attempts ?? res?.AttemptsUsed ?? res?.attemptCount ?? res?.AttemptCount ?? res?.usedAttempts ?? res?.studentAttempts ?? res?.currentAttempt ?? 0;
+        
+        // BACKEND OVERRIDE: The backend developer insists on only allowing 1 attempt.
+        // Even if the backend sends maxAttempts = 3, we force it to 1 so the UI isn't confusing.
+        const maxAttempts = 1; 
+        
+        let hasSubmitted = !!(res?.isSubmitted || res?.IsSubmitted || res?.isSolved || res?.submitted || res?.hasAttempt);
+        
+        // If we know they submitted but attemptsUsed is 0, bump it to 1
+        if (hasSubmitted && attemptsUsed === 0) {
+            attemptsUsed = 1;
+        }
+
         this.quizAttemptsUsed.set(attemptsUsed);
         this.quizMaxAttempts.set(maxAttempts);
         
-        const hasSubmitted = !!(res?.isSubmitted || res?.IsSubmitted || res?.isSolved || res?.submitted);
         const exhausted = attemptsUsed >= maxAttempts;
         this.canAttemptQuiz.set(!exhausted);
 
         if (hasSubmitted || exhausted) {
           this.quizStatus.set({ isSubmitted: true, ...res });
         } else {
-          this.checkResultAsFallback(lId);
+          this.checkResultAsFallback(lId, maxAttempts);
         }
       },
       error: (err) => {
         console.warn('⚠️ [QUIZ DEBUG] Status API Failed, trying Result API...', err);
-        this.checkResultAsFallback(lId);
+        this.checkResultAsFallback(lId, 1);
       }
     });
   }
 
-  private checkResultAsFallback(lId: string) {
+  private checkResultAsFallback(lId: string, maxAttempts: number = 1) {
     this.courseService.getQuizResult(lId).subscribe({
       next: (resultRes) => {
         console.log('📊 [QUIZ DEBUG] Result API Response:', resultRes);
         if (resultRes && (resultRes.score !== undefined || resultRes.totalScore !== undefined || resultRes.id)) {
           console.log('✅ [QUIZ DEBUG] Found existing result, force-locking the quiz');
           this.quizStatus.set({ isSubmitted: true });
+          
+          // If we found a result, they used at least 1 attempt
+          let attempts = this.quizAttemptsUsed();
+          if (attempts === 0) {
+              this.quizAttemptsUsed.set(1);
+              if (maxAttempts === 1) {
+                  this.canAttemptQuiz.set(false); // exhausted
+              }
+          }
         } else {
           this.quizStatus.set({ isSubmitted: false });
         }
@@ -541,11 +598,18 @@ export class LectureDetails implements OnInit {
     this.assignmentUrl.set('');
   }
 
-  fetchAssignmentStatus() {
+  fetchAssignmentStatus(assignmentId?: string) {
     const lId = this.lectureId();
     if (!lId) return;
-    
-    this.courseService.getAssignmentStatus(lId).pipe(catchError(() => of(null))).subscribe(res => {
+
+    // Use provided assignmentId or get from already-loaded assignmentData
+    const aId = assignmentId || this.assignmentData()?.id || this.assignmentData()?.assignmentId;
+    if (!aId) {
+      console.warn('⚠️ [ASSIGNMENT] No assignmentId found, skipping status fetch');
+      return;
+    }
+
+    this.courseService.getAssignmentStatus(aId).pipe(catchError(() => of(null))).subscribe(res => {
       console.log('📝 [ASSIGNMENT DEBUG] Status Response:', res);
       if (res) {
         this.assignmentStatusObj.set(res);
@@ -564,40 +628,33 @@ export class LectureDetails implements OnInit {
     const lId = this.lectureId();
     if (!lId) return;
 
+    // Get the assignmentId from loaded assignment data
+    const assignmentId = this.assignmentData()?.id || this.assignmentData()?.assignmentId;
+    if (!assignmentId) {
+      this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Assignment ID not found. Please refresh and try again.' });
+      return;
+    }
+
     const mode = this.assignmentSubmissionMode();
     this.isSubmittingAssignment.set(true);
 
-    if (mode === 'file') {
-      const file = this.assignmentFile();
-      if (!file) {
-        this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Please select a file to upload.' });
-        this.isSubmittingAssignment.set(false);
-        return;
-      }
-      this.courseService.submitAssignmentFile(lId, file).subscribe({
-        next: (res) => {
-          this.handleAssignmentSuccess();
-        },
-        error: (err) => {
-          this.handleAssignmentError(err);
-        }
-      });
-    } else {
-      const url = this.assignmentUrl();
-      if (!url) {
-        this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Please enter a valid URL.' });
-        this.isSubmittingAssignment.set(false);
-        return;
-      }
-      this.courseService.submitAssignmentUrl(lId, url).subscribe({
-        next: (res) => {
-          this.handleAssignmentSuccess();
-        },
-        error: (err) => {
-          this.handleAssignmentError(err);
-        }
-      });
+    // API only accepts file upload
+    const file = this.assignmentFile();
+    if (!file) {
+      this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Please select a file to upload.' });
+      this.isSubmittingAssignment.set(false);
+      return;
     }
+
+    console.log('📤 [ASSIGNMENT] Submitting file for assignmentId:', assignmentId);
+    this.courseService.submitAssignmentFile(assignmentId, file).subscribe({
+      next: (res) => {
+        this.handleAssignmentSuccess();
+      },
+      error: (err) => {
+        this.handleAssignmentError(err);
+      }
+    });
   }
 
   private handleAssignmentSuccess() {
