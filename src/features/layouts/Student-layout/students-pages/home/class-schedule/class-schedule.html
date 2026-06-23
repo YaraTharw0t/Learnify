@@ -3,7 +3,7 @@
         @for (schedule of schedules(); track schedule.id) {
             <div class="schedule-section">
                 <div class="schedule-header">
-                    <h2>{{ schedule.type === 'ClassSchedule' ? 'الجدول الدراسي العام' : 'جدول امتحانات الميدترم' }}</h2>
+                    <h2>{{ schedule.type === 0 ? 'الجدول الدراسي العام' : 'جدول امتحانات الميدترم' }}</h2>
                     <span class="academic-year">{{ schedule.academicYear }}</span>
                 </div>
                 
