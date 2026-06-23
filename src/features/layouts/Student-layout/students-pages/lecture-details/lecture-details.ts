@@ -6,8 +6,9 @@ import { CourseService } from '../../../../Services/course.service';
 import { Lecture } from '../../../../interfaces/lecture';
 import { SafeUrlPipe } from '../../../../../shared/pipes/safe-url.pipe';
 import { catchError, map, of, switchMap } from 'rxjs';
-import { MessageService } from 'primeng/api';
+import { MessageService, ConfirmationService } from 'primeng/api';
 import { ToastModule } from 'primeng/toast';
+import { ConfirmDialogModule } from 'primeng/confirmdialog';
 
 /**
  * Component to display lecture details and manage interactive content like quizzes and downloads.
@@ -15,8 +16,8 @@ import { ToastModule } from 'primeng/toast';
 @Component({
   selector: 'app-lecture-details',
   standalone: true,
-  imports: [CommonModule, RouterLink, SafeUrlPipe, FormsModule, ToastModule],
-  providers: [MessageService],
+  imports: [CommonModule, RouterLink, SafeUrlPipe, FormsModule, ToastModule, ConfirmDialogModule],
+  providers: [MessageService, ConfirmationService],
   templateUrl: './lecture-details.html',
   styleUrl: './lecture-details.scss',
 })
@@ -25,6 +26,7 @@ export class LectureDetails implements OnInit {
   private router = inject(Router);
   private courseService = inject(CourseService);
   private messageService = inject(MessageService);
+  private confirmationService = inject(ConfirmationService);
   private platformId = inject(PLATFORM_ID);
 
   courseId = signal<string | null>(null);
@@ -371,10 +373,6 @@ export class LectureDetails implements OnInit {
     const totalQuestions = this.quizData()?.questions?.length || 0;
     const answeredCount = Object.keys(this.selectedAnswers).length;
 
-    if (answeredCount < totalQuestions) {
-      if (!confirm('You haven\'t answered all questions. Submit anyway?')) return;
-    }
-
     const mappedAnswers = Object.keys(this.selectedAnswers).map(qId => ({
       questionId: qId,
       selectedOptionId: this.selectedAnswers[qId].id,
@@ -385,6 +383,20 @@ export class LectureDetails implements OnInit {
       answers: mappedAnswers 
     };
 
+    if (answeredCount < totalQuestions) {
+      this.confirmationService.confirm({
+        message: 'You haven\'t answered all questions. Submit anyway?',
+        header: 'Incomplete Quiz',
+        icon: 'bi bi-exclamation-triangle-fill',
+        accept: () => this._performQuizSubmission(payload)
+      });
+      return;
+    }
+
+    this._performQuizSubmission(payload);
+  }
+
+  private _performQuizSubmission(payload: any) {
     console.log('🚀 [STUDENT] Submitting Quiz Payload (Strict Swagger Mode):', JSON.stringify(payload));
     
     this.courseService.submitQuiz(this.lectureId()!, payload).subscribe({

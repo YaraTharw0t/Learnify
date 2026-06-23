@@ -51,12 +51,23 @@ export class AddAdminModal {
     this.adminService.createAdmin(formData).subscribe({
       next: (res) => {
         this.isLoading.set(false);
-        this.messageService.add({ 
-            severity: 'success', 
-            summary: 'Success', 
-            detail: 'Admin added successfully',
-            life: 3000 
-        });
+        const actCode = (res as any).data?.activationCode || (res as any).activationCode;
+        
+        if (actCode) {
+            this.messageService.add({ 
+                severity: 'info', 
+                summary: 'Admin Added / Code Generated', 
+                detail: `Admin created successfully! Activation Code: ${actCode} (Please copy this code and share it with the admin, as email delivery may be delayed).`,
+                sticky: true 
+            });
+        } else {
+            this.messageService.add({ 
+                severity: 'success', 
+                summary: 'Success', 
+                detail: 'Admin added successfully',
+                life: 3000 
+            });
+        }
         this.success.emit(); // يطلب تحديث الجدول
         this.closeModal();
       },

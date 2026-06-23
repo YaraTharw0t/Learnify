@@ -3,11 +3,14 @@ import { CommonModule } from '@angular/common';
 import { NotificationService } from '../../../../Services/notification.service';
 import { DoctorDashboardService } from '../../../../Services/doctor-dashboard.service';
 import { Router, RouterLink } from '@angular/router';
+import { ConfirmationService } from 'primeng/api';
+import { ConfirmDialogModule } from 'primeng/confirmdialog';
 
 @Component({
   selector: 'app-notifications',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, ConfirmDialogModule],
+  providers: [ConfirmationService],
   template: `
     <div class="notifications-page">
       <div class="container py-5">
@@ -84,6 +87,7 @@ import { Router, RouterLink } from '@angular/router';
         </div>
       </div>
     </div>
+    <p-confirmDialog></p-confirmDialog>
   `,
   styles: [`
     .notifications-page {
@@ -281,6 +285,7 @@ export class NotificationsComponent implements OnInit {
   public notificationService = inject(NotificationService);
   public dashboardService = inject(DoctorDashboardService);
   private router = inject(Router);
+  private confirmationService = inject(ConfirmationService);
 
   ngOnInit() {
     this.notificationService.getNotifications().subscribe();
@@ -295,9 +300,16 @@ export class NotificationsComponent implements OnInit {
   }
 
   deleteNotification(id: string) {
-    if (confirm('Are you sure you want to delete this notification?')) {
-      this.notificationService.deleteNotification(id).subscribe();
-    }
+    this.confirmationService.confirm({
+      message: 'Are you sure you want to delete this notification?',
+      header: 'Delete Confirmation',
+      icon: 'bi bi-exclamation-triangle-fill',
+      acceptButtonStyleClass: 'p-button-danger',
+      rejectButtonStyleClass: 'p-button-text',
+      accept: () => {
+        this.notificationService.deleteNotification(id).subscribe();
+      }
+    });
   }
 
   navigateTo(link: string) {

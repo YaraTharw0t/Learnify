@@ -69,12 +69,23 @@ export class AddDoctorModal implements OnInit {
     this.adminService.createDoctor(formData).subscribe({
       next: (res) => {
         this.isLoading.set(false);
-        this.messageService.add({ 
-            severity: 'success', 
-            summary: 'Success', 
-            detail: 'Doctor added successfully',
-            life: 3000 
-        });
+        const actCode = (res as any).data?.activationCode || (res as any).activationCode;
+        
+        if (actCode) {
+            this.messageService.add({ 
+                severity: 'info', 
+                summary: 'Doctor Added / Code Generated', 
+                detail: `Doctor created successfully! Activation Code: ${actCode} (Please copy this code and share it with the doctor, as email delivery may be delayed).`,
+                sticky: true 
+            });
+        } else {
+            this.messageService.add({ 
+                severity: 'success', 
+                summary: 'Success', 
+                detail: 'Doctor added successfully',
+                life: 3000 
+            });
+        }
         this.success.emit(); // يطلب تحديث الجدول
         this.closeModal();
       },

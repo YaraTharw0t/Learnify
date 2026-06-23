@@ -3,7 +3,8 @@ import { CommonModule } from '@angular/common';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AdminDashboardService } from '../../../../../Services/admin-dashboard.service';
 import { User, SendNotificationPayload } from '../../../../../interfaces/admin-dashboard';
-import { MessageService } from 'primeng/api';
+import { MessageService, ConfirmationService } from 'primeng/api';
+import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { SelectModule } from 'primeng/select';
 import { InputTextModule } from 'primeng/inputtext';
 import { TextareaModule } from 'primeng/textarea';
@@ -22,14 +23,17 @@ import { InputIconModule } from 'primeng/inputicon';
     TextareaModule, 
     ButtonModule,
     IconFieldModule,
-    InputIconModule
+    InputIconModule,
+    ConfirmDialogModule
   ],
+  providers: [ConfirmationService],
   templateUrl: './notifications.html',
   styleUrl: './notifications.scss',
 })
 export class Notifications implements OnInit {
   private adminService = inject(AdminDashboardService);
   private messageService = inject(MessageService);
+  private confirmationService = inject(ConfirmationService);
 
   t(key: string): string {
     return this.adminService.translate(key);
@@ -102,12 +106,19 @@ export class Notifications implements OnInit {
   }
 
   deleteReceivedNotification(notificationId: string) {
-    if (!confirm('Are you sure you want to delete this notification?')) return;
-    
-    this.adminService.deleteNotification(notificationId).subscribe({
-      next: () => {
-        this.receivedNotifications.update(list => list.filter(n => n.notificationId !== notificationId));
-        this.messageService.add({ severity: 'success', summary: 'Deleted', detail: 'Notification deleted' });
+    this.confirmationService.confirm({
+      message: 'Are you sure you want to delete this notification?',
+      header: 'Delete Confirmation',
+      icon: 'bi bi-exclamation-triangle-fill',
+      acceptButtonStyleClass: 'p-button-danger',
+      rejectButtonStyleClass: 'p-button-text',
+      accept: () => {
+        this.adminService.deleteNotification(notificationId).subscribe({
+          next: () => {
+            this.receivedNotifications.update(list => list.filter(n => n.notificationId !== notificationId));
+            this.messageService.add({ severity: 'success', summary: 'Deleted', detail: 'Notification deleted' });
+          }
+        });
       }
     });
   }

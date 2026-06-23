@@ -4,18 +4,21 @@ import { FormsModule } from '@angular/forms';
 import { SelectModule } from 'primeng/select';
 import { AdminDashboardService } from '../../../../../../Services/admin-dashboard.service';
 import { User } from '../../../../../../interfaces/admin-dashboard';
-import { MessageService } from 'primeng/api';
+import { MessageService, ConfirmationService } from 'primeng/api';
+import { ConfirmDialogModule } from 'primeng/confirmdialog';
 
 @Component({
   selector: 'app-user-table',
   standalone: true,
-  imports: [CommonModule, FormsModule, SelectModule],
+  imports: [CommonModule, FormsModule, SelectModule, ConfirmDialogModule],
+  providers: [ConfirmationService],
   templateUrl: './user-table.html',
   styleUrl: './user-table.scss',
 })
 export class UserTable implements OnInit {
   private adminService = inject(AdminDashboardService);
   private messageService = inject(MessageService);
+  private confirmationService = inject(ConfirmationService);
 
   // --- Change Role State ---
   showRoleModal = signal<boolean>(false);
@@ -153,25 +156,30 @@ export class UserTable implements OnInit {
   }
 
   deleteUser(user: User) {
-    const confirmed = window.confirm(`Are you sure you want to delete user ${user.fullName}? This action cannot be undone.`);
-    
-    if (confirmed) {
-      this.adminService.deleteUser(user.userId).subscribe({
-        next: () => {
-          // مسح اليوزر من اللستة محلياً
-          this.allLoadedUsers.update(allUsers => 
-            allUsers.filter(u => u.userId !== user.userId)
-          );
-          this.totalUsers.update(total => total - 1);
-          this.activeActionMenu.set(null);
-          this.messageService.add({ severity: 'success', summary: 'Deleted', detail: 'User has been deleted successfully' });
-        },
-        error: (err) => {
-          console.error('Error deleting user:', err);
-          this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Failed to delete user' });
-        }
-      });
-    }
+    this.confirmationService.confirm({
+      message: `Are you sure you want to delete user ${user.fullName}? This action cannot be undone.`,
+      header: 'Delete Confirmation',
+      icon: 'bi bi-exclamation-triangle-fill',
+      acceptButtonStyleClass: 'p-button-danger',
+      rejectButtonStyleClass: 'p-button-text',
+      accept: () => {
+        this.adminService.deleteUser(user.userId).subscribe({
+          next: () => {
+            // مسح اليوزر من اللستة محلياً
+            this.allLoadedUsers.update(allUsers => 
+              allUsers.filter(u => u.userId !== user.userId)
+            );
+            this.totalUsers.update(total => total - 1);
+            this.activeActionMenu.set(null);
+            this.messageService.add({ severity: 'success', summary: 'Deleted', detail: 'User has been deleted successfully' });
+          },
+          error: (err) => {
+            console.error('Error deleting user:', err);
+            this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Failed to delete user' });
+          }
+        });
+      }
+    });
   }
 
   isStudent(user: User): boolean {

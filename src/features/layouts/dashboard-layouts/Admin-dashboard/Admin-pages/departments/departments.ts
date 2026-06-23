@@ -7,7 +7,8 @@ import { CreateCourseModal } from './create-course-modal/create-course-modal';
 import { CreateDepartmentModal } from './create-department-modal/create-department-modal';
 import { EnrollStudentModal } from './enroll-student-modal/enroll-student-modal';
 import { CommonModule } from '@angular/common';
-import { MessageService } from 'primeng/api';
+import { MessageService, ConfirmationService } from 'primeng/api';
+import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ACADEMIC_URL } from '../../../../../../Tokens/API-Token';
 import { ManageLecturesModal } from './manage-lectures-modal/manage-lectures-modal';
 import { ManageScheduleModal } from './manage-schedule-modal/manage-schedule-modal';
@@ -26,8 +27,10 @@ import { CourseStudentsModal } from './course-students-modal/course-students-mod
     ManageLecturesModal,
     ManageScheduleModal,
     CourseStatsModal,
-    CourseStudentsModal
+    CourseStudentsModal,
+    ConfirmDialogModule
   ],
+  providers: [ConfirmationService],
   templateUrl: './departments.html',
   styleUrl: './departments.scss',
 })
@@ -35,6 +38,7 @@ export class Departments implements OnInit {
   private adminService = inject(AdminDashboardService);
   private messageService = inject(MessageService);
   private academicUrl = inject(ACADEMIC_URL);
+  private confirmationService = inject(ConfirmationService);
 
   // Scene 1: Departments
   private refreshTrigger = new Subject<void>();
@@ -221,15 +225,22 @@ export class Departments implements OnInit {
   }
 
   deleteCourse(course: any) {
-    if (confirm(`Are you sure you want to delete ${course.name}?`)) {
-      this.adminService.deleteCourse(course.id || course.courseId).subscribe({
-        next: () => {
-          this.messageService.add({ severity: 'success', summary: 'Success', detail: 'Course deleted successfully' });
-          this.fetchDepartmentDetails(this.selectedDepartmentId()!);
-        },
-        error: (err) => console.error('Delete failed', err)
-      });
-    }
+    this.confirmationService.confirm({
+      message: `Are you sure you want to delete ${course.name}?`,
+      header: 'Delete Confirmation',
+      icon: 'bi bi-exclamation-triangle-fill',
+      acceptButtonStyleClass: 'p-button-danger',
+      rejectButtonStyleClass: 'p-button-text',
+      accept: () => {
+        this.adminService.deleteCourse(course.id || course.courseId).subscribe({
+          next: () => {
+            this.messageService.add({ severity: 'success', summary: 'Success', detail: 'Course deleted successfully' });
+            this.fetchDepartmentDetails(this.selectedDepartmentId()!);
+          },
+          error: (err) => console.error('Delete failed', err)
+        });
+      }
+    });
   }
 
   openEnrollModal(course: any) {
