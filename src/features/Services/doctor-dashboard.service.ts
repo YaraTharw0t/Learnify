@@ -202,24 +202,24 @@ export class DoctorDashboardService {
   uploadLectureVideo(lectureId: string, file: File): Observable<any> {
     const url = AcademicEndpoints.ADMIN_LECTURE_VIDEO.replace('{lectureId}', lectureId);
     const formData = new FormData();
-    formData.append('video', file);
-    
-    const targetUrl = this.academicUrl;
-    // بنسيب الـ HttpClient هو اللي يحدد الـ Content-Type لـ FormData
-    return this.http.post<any>(`${targetUrl}${url}`, formData);
-  }
-
-  // Upload Assignment for a lecture
-  // NOTE: This endpoint is currently returning 405/404 from backend. 
-  // It is prepared to match the PDF/Video upload pattern (/admin/lectures/{id}/assignment)
-  uploadLectureAssignment(lectureId: string, file: File): Observable<any> {
-    const url = AcademicEndpoints.ADMIN_LECTURE_ASSIGNMENT.replace('{lectureId}', lectureId);
-    const formData = new FormData();
-    formData.append('file', file);
+    formData.append('file', file); // Changed from 'video' to 'file' to match backend expectation
     
     const targetUrl = this.academicUrl;
     // تم التجهيز بـ POST لتطابق نمط الرفع الإداري الناجح في باقي الملفات
     return this.http.post<any>(`${targetUrl}${url}`, formData);
+  }
+
+  // Create Assignment for a lecture using the correct endpoint
+  createAssignment(payload: {
+    lectureId: string;
+    courseId: string;
+    title: string;
+    instructions: string;
+    deadline: string;
+    isOpen: boolean;
+  }): Observable<any> {
+    const url = `/api/v1/academic/admin/assignments`;
+    return this.http.post<any>(`${this.academicUrl}${url}`, payload);
   }
 
   // Upload Thumbnail for a lecture

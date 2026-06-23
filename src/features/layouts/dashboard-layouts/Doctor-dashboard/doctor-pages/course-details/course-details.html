@@ -43,7 +43,6 @@
                         <div class="badges">
                             <span class="badge pdf" *ngIf="lecture.hasPdf"><i class="bi bi-file-earmark-check-fill"></i> PDF</span>
                             <span class="badge video" *ngIf="lecture.hasVideo"><i class="bi bi-play-btn-fill"></i> Video</span>
-                            <span class="badge image" *ngIf="lecture.thumbnailUrl"><i class="bi bi-image"></i> Image</span>
                             <span class="badge assignment" *ngIf="lecture.hasAssignment"><i class="bi bi-journal-check"></i> Assignment</span>
                         </div>
                     </div>
@@ -58,25 +57,24 @@
                     </label>
 
                     <!-- Video Upload -->
-                    <label class="btn-upload video" [class.uploaded]="lecture.hasVideo" [class.disabled]="isUploading() === lecture.id" pTooltip="Video Lecture">
-                        <i class="bi" [class.bi-play-circle-fill]="lecture.hasVideo" [class.bi-camera-video]="!lecture.hasVideo"></i>
+                    <label class="btn-upload video" [class.uploaded]="lecture.hasVideo" [class.disabled]="isUploading() === lecture.id" pTooltip="Upload Video">
+                        <i class="bi" [class.bi-camera-video-fill]="lecture.hasVideo" [class.bi-camera-video]="!lecture.hasVideo"></i>
                         <span>{{ lecture.hasVideo ? (service.currentLang() === 'ar' ? 'تعديل' : 'Update') : (service.currentLang() === 'ar' ? 'إضافة' : 'Add') }} Video</span>
-                        <input type="file" (change)="onFileSelected($event, 'video', lecture.id)" accept="video/*" [disabled]="isUploading() === lecture.id" />
+                        <input type="file" (change)="onFileSelected($event, 'video', lecture.id)" accept="video/*,.mp4,.mkv,.avi,.mov,.wmv,.flv,.webm" [disabled]="isUploading() === lecture.id" />
                     </label>
 
-                    <!-- Assignment Upload -->
-                    <label class="btn-upload assignment" [class.uploaded]="lecture.hasAssignment" [class.disabled]="isUploading() === lecture.id" pTooltip="Assignment File">
+
+                    <!-- Assignment - Opens Form Modal -->
+                    <button class="btn-upload assignment" 
+                            [class.uploaded]="lecture.hasAssignment" 
+                            [class.disabled]="isUploading() === lecture.id"
+                            [disabled]="isUploading() === lecture.id"
+                            (click)="openAssignmentModal(lecture.id)"
+                            pTooltip="Create Assignment">
                         <i class="bi" [class.bi-journal-check]="lecture.hasAssignment" [class.bi-journal-plus]="!lecture.hasAssignment"></i>
                         <span>{{ lecture.hasAssignment ? (service.currentLang() === 'ar' ? 'تعديل' : 'Update') : (service.currentLang() === 'ar' ? 'إضافة' : 'Add') }} Task</span>
-                        <input type="file" (change)="onFileSelected($event, 'assignment', lecture.id)" [disabled]="isUploading() === lecture.id" />
-                    </label>
+                    </button>
 
-                    <!-- Thumbnail Upload -->
-                    <label class="btn-upload thumb" [class.uploaded]="lecture.thumbnailUrl" [class.disabled]="isUploading() === lecture.id" pTooltip="Lecture Image">
-                        <i class="bi" [class.bi-image-fill]="lecture.thumbnailUrl" [class.bi-image-alt]="!lecture.thumbnailUrl"></i>
-                        <span>{{ lecture.thumbnailUrl ? (service.currentLang() === 'ar' ? 'تعديل' : 'Update') : (service.currentLang() === 'ar' ? 'إضافة' : 'Add') }} Image</span>
-                        <input type="file" (change)="onFileSelected($event, 'thumb', lecture.id)" accept="image/*" [disabled]="isUploading() === lecture.id" />
-                    </label>
                 </div>
 
                 <div class="upload-overlay" *ngIf="isUploading() === lecture.id">
@@ -187,6 +185,96 @@
             <div class="skeleton-loader">
                 <div class="skeleton-item" *ngFor="let i of [1,2,3]"></div>
             </div>
+        </div>
+    </div>
+</div>
+<!-- ===================== ASSIGNMENT MODAL ===================== -->
+<div class="assignment-modal-overlay" *ngIf="isAssignmentModalOpen()" (click)="closeAssignmentModal()">
+    <div class="assignment-modal" (click)="$event.stopPropagation()">
+
+        <div class="modal-header">
+            <div class="modal-icon"><i class="bi bi-journal-plus"></i></div>
+            <div>
+                <h2>{{ service.currentLang() === 'ar' ? 'إنشاء تكليف جديد' : 'Create Assignment' }}</h2>
+                <p>{{ service.currentLang() === 'ar' ? 'أدخل تفاصيل التكليف للمحاضرة المختارة.' : 'Fill in the assignment details for the selected lecture.' }}</p>
+            </div>
+            <button class="modal-close" (click)="closeAssignmentModal()"><i class="bi bi-x-lg"></i></button>
+        </div>
+
+        <div class="modal-body">
+            <!-- Title -->
+            <div class="form-group">
+                <label for="assign-title">
+                    <i class="bi bi-type"></i>
+                    {{ service.currentLang() === 'ar' ? 'عنوان التكليف' : 'Assignment Title' }}
+                    <span class="required">*</span>
+                </label>
+                <input id="assign-title"
+                       type="text"
+                       class="form-control"
+                       [placeholder]="service.currentLang() === 'ar' ? 'مثال: تكليف الفصل الأول' : 'e.g. Chapter 1 Assignment'"
+                       [ngModel]="assignmentTitle()"
+                       (ngModelChange)="assignmentTitle.set($event)" />
+            </div>
+
+            <!-- Instructions -->
+            <div class="form-group">
+                <label for="assign-instructions">
+                    <i class="bi bi-card-text"></i>
+                    {{ service.currentLang() === 'ar' ? 'التعليمات' : 'Instructions' }}
+                </label>
+                <textarea id="assign-instructions"
+                          class="form-control"
+                          rows="4"
+                          [placeholder]="service.currentLang() === 'ar' ? 'اكتب تعليمات التكليف هنا...' : 'Describe what students need to do...'"
+                          [ngModel]="assignmentInstructions()"
+                          (ngModelChange)="assignmentInstructions.set($event)"></textarea>
+            </div>
+
+            <!-- Deadline -->
+            <div class="form-group">
+                <label for="assign-deadline">
+                    <i class="bi bi-calendar-event"></i>
+                    {{ service.currentLang() === 'ar' ? 'الموعد النهائي' : 'Deadline' }}
+                    <span class="required">*</span>
+                </label>
+                <input id="assign-deadline"
+                       type="datetime-local"
+                       class="form-control"
+                       [ngModel]="assignmentDeadline()"
+                       (ngModelChange)="assignmentDeadline.set($event)" />
+            </div>
+
+            <!-- isOpen Toggle -->
+            <div class="form-group toggle-group">
+                <label>
+                    <i class="bi bi-unlock"></i>
+                    {{ service.currentLang() === 'ar' ? 'مفتوح للطلاب الآن' : 'Open for students now' }}
+                </label>
+                <button class="toggle-btn" 
+                        [class.active]="assignmentIsOpen()" 
+                        (click)="assignmentIsOpen.set(!assignmentIsOpen())">
+                    <span class="toggle-knob"></span>
+                    <span class="toggle-label">{{ assignmentIsOpen() ? 'Open' : 'Closed' }}</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="modal-footer">
+            <button class="btn-cancel" (click)="closeAssignmentModal()" [disabled]="isSubmittingAssignment()">
+                <i class="bi bi-x"></i>
+                {{ service.currentLang() === 'ar' ? 'إلغاء' : 'Cancel' }}
+            </button>
+            <button class="btn-submit" (click)="submitAssignment()" [disabled]="isSubmittingAssignment()">
+                <span *ngIf="!isSubmittingAssignment()">
+                    <i class="bi bi-check2-circle"></i>
+                    {{ service.currentLang() === 'ar' ? 'إنشاء التكليف' : 'Create Assignment' }}
+                </span>
+                <span *ngIf="isSubmittingAssignment()">
+                    <i class="bi bi-hourglass-split"></i>
+                    {{ service.currentLang() === 'ar' ? 'جاري الإنشاء...' : 'Creating...' }}
+                </span>
+            </button>
         </div>
     </div>
 </div>

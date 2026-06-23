@@ -44,6 +44,7 @@ export class AcademicEndpoints {
 export class ExamEndpoints {
     static LECTURE_QUIZ = `/api/v1/exam/lectures/{lectureId}/quiz`;
     static QUIZ_STATUS = `/api/v1/exam/lectures/{lectureId}/quiz/status`;
+    static QUIZ_STATUS_BY_ID = `/api/v1/exam/quizzes/{quizId}/status`;
     static QUIZ_SUBMIT = `/api/v1/exam/lectures/{lectureId}/quiz/submit`;
     static QUIZ_RESULT = `/api/v1/exam/lectures/{lectureId}/quiz/result`;
     static QUIZ_REVIEW = `/api/v1/exam/lectures/{lectureId}/quiz/review`;

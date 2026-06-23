@@ -203,7 +203,20 @@
             </div>
           </div>
           <div class="quick-links mt-4">
-             @if (!canAttemptQuiz()) {
+             @if (serverBlockedQuiz()) {
+               <div class="quiz-completed-banner animate-fade-in">
+                  <div class="status-msg">
+                    <i class="bi bi-lock-fill text-danger"></i>
+                    <div>
+                      <strong>Quiz Locked</strong>
+                      <p>System is currently preventing access to this quiz.</p>
+                    </div>
+                  </div>
+                  <button class="btn-review-dashboard mt-2" (click)="fetchQuizResult()">
+                    <i class="bi bi-clipboard-data"></i> Review Result
+                  </button>
+               </div>
+             } @else if (!canAttemptQuiz()) {
                <div class="quiz-completed-banner animate-fade-in">
                   <div class="status-msg">
                     <i class="bi bi-x-circle-fill text-danger"></i>
@@ -412,13 +425,20 @@
       </div>
 
       <div class="quiz-body scroll-custom">
-        <!-- Assignment Info -->
-        <div class="mb-4">
-          <p class="text-muted">{{ assignmentData()?.description || 'Please complete the assignment tasks and upload your solution below.' }}</p>
-          @if (assignmentData()?.processedUrl) {
-            <button class="btn btn-outline-primary btn-sm rounded-pill mt-2" (click)="triggerDownload(assignmentData()?.processedUrl, 'Assignment-Instructions')">
-              <i class="bi bi-download me-1"></i> Download Instructions
-            </button>
+        <!-- Assignment Info - Dynamic from doctor's data -->
+        <div class="assignment-info-block mb-4">
+          <h4 class="assign-title">{{ assignmentData()?.title || 'Course Assignment' }}</h4>
+          @if (assignmentData()?.instructions || assignmentData()?.description) {
+            <div class="assign-instructions">
+              <span class="instructions-label"><i class="bi bi-info-circle"></i> Instructions</span>
+              <p>{{ assignmentData()?.instructions || assignmentData()?.description }}</p>
+            </div>
+          }
+          @if (assignmentData()?.deadline) {
+            <div class="assign-deadline">
+              <i class="bi bi-calendar-event"></i>
+              <span>Deadline: <strong>{{ assignmentData()?.deadline | date:'MMM d, y - h:mm a' }}</strong></span>
+            </div>
           }
         </div>
 
@@ -437,45 +457,23 @@
           </div>
         }
 
-        <!-- Submission Form -->
+        <!-- Submission Form (File Only - as per API) -->
         <div class="submission-form p-4 rounded-4 bg-light-subtle">
-          <h5 class="mb-3">Submit Solution</h5>
-          
-          <div class="d-flex gap-3 mb-3">
-            <label class="form-check-label d-flex align-items-center gap-2 cursor-pointer">
-              <input type="radio" class="form-check-input" name="submissionMode" value="file" 
-                     [checked]="assignmentSubmissionMode() === 'file'" 
-                     (change)="assignmentSubmissionMode.set('file')">
-              Upload File (PDF/Zip)
-            </label>
-            <label class="form-check-label d-flex align-items-center gap-2 cursor-pointer">
-              <input type="radio" class="form-check-input" name="submissionMode" value="url" 
-                     [checked]="assignmentSubmissionMode() === 'url'" 
-                     (change)="assignmentSubmissionMode.set('url')">
-              Submit URL Link
-            </label>
+          <h5 class="mb-3"><i class="bi bi-cloud-arrow-up"></i> Submit Your Solution</h5>
+          <div class="file-upload-box text-center p-4 border rounded-3 border-dashed" style="border-style: dashed !important; cursor: pointer" onclick="document.getElementById('assign-file').click()">
+             <i class="bi bi-cloud-arrow-up fs-1 text-primary"></i>
+             <p class="mt-2 mb-0">{{ assignmentFile()?.name || 'Click to select a file (PDF, Zip, Doc)' }}</p>
+             <small class="text-muted">Supported: PDF, DOC, DOCX, ZIP, RAR</small>
+             <input type="file" id="assign-file" class="d-none" (change)="onAssignmentFileSelected($event)" accept=".pdf,.doc,.docx,.zip,.rar">
           </div>
-
-          @if (assignmentSubmissionMode() === 'file') {
-            <div class="file-upload-box text-center p-4 border rounded-3 border-dashed" style="border-style: dashed !important; cursor: pointer" onclick="document.getElementById('assign-file').click()">
-               <i class="bi bi-cloud-arrow-up fs-1 text-primary"></i>
-               <p class="mt-2 mb-0">{{ assignmentFile()?.name || 'Click to select a file (PDF, Zip, Doc)' }}</p>
-               <input type="file" id="assign-file" class="d-none" (change)="onAssignmentFileSelected($event)" accept=".pdf,.doc,.docx,.zip,.rar">
-            </div>
-          } @else {
-            <div class="url-input-box">
-              <input type="url" class="form-control form-control-lg premium-input" 
-                     placeholder="https://github.com/..." 
-                     [(ngModel)]="assignmentUrl">
-              <small class="text-muted mt-1 d-block">Enter the URL to your project repository or hosted file.</small>
-            </div>
-          }
         </div>
       </div>
 
       <div class="quiz-footer">
         <button class="btn btn-link text-muted text-decoration-none" (click)="closeAssignment()">Cancel</button>
-        <button class="btn-submit-premium" [disabled]="isSubmittingAssignment() || (assignmentSubmissionMode() === 'file' && !assignmentFile()) || (assignmentSubmissionMode() === 'url' && !assignmentUrl())" (click)="submitAssignment()">
+        <button class="btn-submit-premium" 
+                [disabled]="isSubmittingAssignment() || !assignmentFile()" 
+                (click)="submitAssignment()">
           <i class="bi" [class.bi-send-fill]="!isSubmittingAssignment()" [class.bi-arrow-repeat]="isSubmittingAssignment() && 'spinner-spin'"></i> 
           {{ isSubmittingAssignment() ? 'Submitting...' : 'Submit Assignment' }}
         </button>

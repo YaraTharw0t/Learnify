@@ -1,5 +1,6 @@
 import { Component, inject, OnInit, signal, PLATFORM_ID } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { DoctorDashboardService } from '../../../../../Services/doctor-dashboard.service';
 import { MessageService } from 'primeng/api';
@@ -11,7 +12,7 @@ import { catchError, forkJoin, map, of } from 'rxjs';
 @Component({
   selector: 'app-course-details',
   standalone: true,
-  imports: [CommonModule, ToastModule, ProgressBarModule, TooltipModule],
+  imports: [CommonModule, FormsModule, ToastModule, ProgressBarModule, TooltipModule],
   templateUrl: './course-details.html',
   styleUrl: './course-details.scss',
   providers: [MessageService]
@@ -30,6 +31,15 @@ export class CourseDetails implements OnInit {
   isLoading = signal(true);
   isLoadingStudents = signal(false);
   isUploading = signal<string | null>(null); // lectureId if uploading
+
+  // Assignment Modal State
+  isAssignmentModalOpen = signal(false);
+  selectedLectureId = signal<string>('');
+  assignmentTitle = signal('');
+  assignmentInstructions = signal('');
+  assignmentDeadline = signal('');
+  assignmentIsOpen = signal(true);
+  isSubmittingAssignment = signal(false);
 
   ngOnInit() {
     this.route.params.subscribe(params => {
@@ -158,7 +168,7 @@ export class CourseDetails implements OnInit {
     });
   }
 
-  onFileSelected(event: any, type: 'pdf' | 'video' | 'thumb' | 'assignment', lectureId: string) {
+  onFileSelected(event: any, type: 'pdf' | 'video' | 'thumb', lectureId: string) {
     const file: File = event.target.files[0];
     if (file) {
       this.isUploading.set(lectureId);
@@ -168,8 +178,6 @@ export class CourseDetails implements OnInit {
         upload$ = this.service.uploadLecturePdf(lectureId, file);
       } else if (type === 'video') {
         upload$ = this.service.uploadLectureVideo(lectureId, file);
-      } else if (type === 'assignment') {
-        upload$ = this.service.uploadLectureAssignment(lectureId, file);
       } else {
         upload$ = this.service.uploadLectureThumb(lectureId, file);
       }
@@ -203,7 +211,6 @@ export class CourseDetails implements OnInit {
                   const update: any = { ...l };
                   if (type === 'pdf') update.hasPdf = true;
                   else if (type === 'video') update.hasVideo = true;
-                  else if (type === 'assignment') update.hasAssignment = true;
                   return update;
                 }
                 return l;
@@ -223,6 +230,78 @@ export class CourseDetails implements OnInit {
         }
       });
     }
+  }
+
+  // --- Assignment Modal Methods ---
+  openAssignmentModal(lectureId: string) {
+    this.selectedLectureId.set(lectureId);
+    this.assignmentTitle.set('');
+    this.assignmentInstructions.set('');
+    // Default deadline: 7 days from now
+    const defaultDeadline = new Date();
+    defaultDeadline.setDate(defaultDeadline.getDate() + 7);
+    this.assignmentDeadline.set(defaultDeadline.toISOString().slice(0, 16));
+    this.assignmentIsOpen.set(true);
+    this.isAssignmentModalOpen.set(true);
+  }
+
+  closeAssignmentModal() {
+    this.isAssignmentModalOpen.set(false);
+    this.isSubmittingAssignment.set(false);
+  }
+
+  submitAssignment() {
+    const title = this.assignmentTitle().trim();
+    const instructions = this.assignmentInstructions().trim();
+    const deadline = this.assignmentDeadline();
+    const lectureId = this.selectedLectureId();
+
+    if (!title) {
+      this.messageService.add({ severity: 'warn', summary: 'Missing Field', detail: 'Please enter an assignment title.' });
+      return;
+    }
+    if (!deadline) {
+      this.messageService.add({ severity: 'warn', summary: 'Missing Field', detail: 'Please set a deadline.' });
+      return;
+    }
+
+    this.isSubmittingAssignment.set(true);
+
+    const payload = {
+      lectureId,
+      courseId: this.courseId(),
+      title,
+      instructions,
+      deadline: new Date(deadline).toISOString(),
+      isOpen: this.assignmentIsOpen()
+    };
+
+    console.log('📤 [ASSIGNMENT] Submitting payload:', payload);
+
+    this.service.createAssignment(payload).subscribe({
+      next: (res) => {
+        console.log('✅ [ASSIGNMENT] Created successfully:', res);
+        this.messageService.add({
+          severity: 'success',
+          summary: 'Assignment Created',
+          detail: `"${title}" has been created successfully.`
+        });
+        // Update lecture badge in UI
+        this.lectures.update(lecs => lecs.map(l =>
+          l.id === lectureId ? { ...l, hasAssignment: true } : l
+        ));
+        this.closeAssignmentModal();
+      },
+      error: (err) => {
+        console.error('❌ [ASSIGNMENT] Error:', err);
+        this.isSubmittingAssignment.set(false);
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Failed',
+          detail: err.error?.message || err.error?.title || 'Failed to create assignment. Please try again.'
+        });
+      }
+    });
   }
 
   goBack() {
