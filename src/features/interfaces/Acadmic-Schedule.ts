@@ -15,6 +15,6 @@ export interface BaseResponse<T> {
 export interface Schedule {
     id: string;
     imageUrl: string;
-    type: 'ClassSchedule' | 'Midterm';
+    type: 0 | 1;
     academicYear: string;
 }
