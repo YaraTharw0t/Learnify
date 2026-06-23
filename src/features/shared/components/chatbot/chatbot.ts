@@ -2,6 +2,8 @@ import { Component, OnInit, signal, ElementRef, ViewChild, AfterViewChecked, Inp
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MessageService } from '../../../Services/message.service';
+import { ConfirmationService } from 'primeng/api';
+import { ConfirmDialogModule } from 'primeng/confirmdialog';
 
 interface ChatMessage {
   id: string;
@@ -13,7 +15,8 @@ interface ChatMessage {
 @Component({
   selector: 'app-chatbot',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, ConfirmDialogModule],
+  providers: [ConfirmationService],
   templateUrl: './chatbot.html',
   styleUrl: './chatbot.scss'
 })
@@ -22,6 +25,7 @@ export class Chatbot implements OnInit, AfterViewChecked {
   @ViewChild('scrollContainer') private scrollContainer!: ElementRef;
 
   private messageService = inject(MessageService);
+  private confirmationService = inject(ConfirmationService);
   
   isOpen = signal(false);
   messages = signal<ChatMessage[]>([]);
@@ -128,11 +132,18 @@ export class Chatbot implements OnInit, AfterViewChecked {
   }
 
   clearHistory() {
-    if (confirm('Are you sure you want to delete all AI history?')) {
-      this.messageService.deleteAiHistory().subscribe({
-        next: () => this.messages.set([])
-      });
-    }
+    this.confirmationService.confirm({
+      message: 'Are you sure you want to delete all AI history?',
+      header: 'Delete History',
+      icon: 'bi bi-exclamation-triangle-fill',
+      acceptButtonStyleClass: 'p-button-danger',
+      rejectButtonStyleClass: 'p-button-text',
+      accept: () => {
+        this.messageService.deleteAiHistory().subscribe({
+          next: () => this.messages.set([])
+        });
+      }
+    });
   }
 
   private scrollToBottom(): void {

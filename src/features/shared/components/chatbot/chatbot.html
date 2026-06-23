@@ -31,7 +31,6 @@
           </button>
         </div>
       </div>
-
       <div class="chatbot-messages" #scrollContainer>
         @for (msg of messages(); track $index) {
           <div class="message-bubble" [class.user]="msg.sender === 'user'" [class.ai]="msg.sender === 'ai'">
@@ -70,3 +69,5 @@
     </div>
   }
 </div>
+
+<p-confirmDialog></p-confirmDialog>

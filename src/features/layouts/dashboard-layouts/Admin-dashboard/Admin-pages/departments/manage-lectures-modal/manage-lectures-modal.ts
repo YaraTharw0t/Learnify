@@ -1,7 +1,8 @@
 import { Component, EventEmitter, Input, Output, inject, signal, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { MessageService } from 'primeng/api';
+import { MessageService, ConfirmationService } from 'primeng/api';
+import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { AdminDashboardService } from '../../../../../../Services/admin-dashboard.service';
 import { ACADEMIC_URL } from '../../../../../../../Tokens/API-Token';
 import { forkJoin, of, catchError } from 'rxjs';
@@ -10,7 +11,8 @@ import { HttpClient } from '@angular/common/http';
 @Component({
   selector: 'app-manage-lectures-modal',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, ConfirmDialogModule],
+  providers: [ConfirmationService],
   templateUrl: './manage-lectures-modal.html',
   styleUrl: './manage-lectures-modal.scss',
 })
@@ -22,6 +24,7 @@ export class ManageLecturesModal implements OnInit {
   public adminService = inject(AdminDashboardService);
   private messageService = inject(MessageService);
   private academicUrl = inject(ACADEMIC_URL);
+  private confirmationService = inject(ConfirmationService);
 
   lectures = signal<any[]>([]);
   isLoading = signal(false);
@@ -155,15 +158,22 @@ export class ManageLecturesModal implements OnInit {
   }
 
   deleteLecture(lectureId: string) {
-    if (!confirm('Are you sure you want to delete this lecture?')) return;
-
-    this.adminService.deleteLecture(lectureId).subscribe({
-      next: () => {
-        this.fetchLectures();
-        this.messageService.add({ severity: 'success', summary: 'Deleted', detail: 'Lecture removed' });
-      },
-      error: (err) => {
-        this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Failed to delete lecture' });
+    this.confirmationService.confirm({
+      message: 'Are you sure you want to delete this lecture?',
+      header: 'Delete Confirmation',
+      icon: 'bi bi-exclamation-triangle-fill',
+      acceptButtonStyleClass: 'p-button-danger',
+      rejectButtonStyleClass: 'p-button-text',
+      accept: () => {
+        this.adminService.deleteLecture(lectureId).subscribe({
+          next: () => {
+            this.fetchLectures();
+            this.messageService.add({ severity: 'success', summary: 'Deleted', detail: 'Lecture removed' });
+          },
+          error: (err) => {
+            this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Failed to delete lecture' });
+          }
+        });
       }
     });
   }

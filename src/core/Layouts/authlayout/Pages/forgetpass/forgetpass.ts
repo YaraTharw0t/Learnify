@@ -204,7 +204,7 @@ export class Forgetpass implements OnInit, AfterViewInit {
     this.section3 = false;
 
     this.errorMessage.set('');
-    this.successMessage.set('');
+    // this.successMessage.set(''); // Keep success message so user can see the OTP in section 2
 
     setTimeout(() => {
       this.startAnimation();
@@ -257,10 +257,17 @@ export class Forgetpass implements OnInit, AfterViewInit {
       ).subscribe({
         next: (res: any) => {
           console.log('OTP Sent!', res);
-          this.successMessage.set(res.message || 'OTP Sent Successfully');
+          const actCode = res.data?.resetCode || res.resetCode || res.data?.activationCode || res.activationCode || res.data?.otp || res.otp;
+          
+          if (actCode) {
+              this.successMessage.set(`OTP Code is: ${actCode} (Email sending is currently delayed)`);
+          } else {
+              this.successMessage.set(res.message || 'OTP Sent Successfully');
+          }
+          
           this.Forgetpass.get('currentemailOrId')?.setValue(this.Forgetpass.get('emailOrId')?.value);
 
-          // تأخير التنقل لشاشة الـ OTP بـ 2 ثانية عشان اليوزر يلحق يقرا الـ Success Message
+          // تأخير التنقل لشاشة الـ OTP عشان اليوزر يلحق يقرا الـ Success Message
           setTimeout(() => {
             this.goTOotp();
           }, 500);
@@ -343,8 +350,14 @@ export class Forgetpass implements OnInit, AfterViewInit {
         this.isLoading.set(false);
       })
     ).subscribe({
-      next: (res: any) => {
-        this.successMessage.set(res.message || 'OTP code sent to your email!');
+        next: (res: any) => {
+        const actCode = res.data?.resetCode || res.resetCode || res.data?.activationCode || res.activationCode || res.data?.otp || res.otp;
+        
+        if (actCode) {
+            this.successMessage.set(`OTP Code is: ${actCode} (Email sending is currently delayed)`);
+        } else {
+            this.successMessage.set(res.message || 'OTP code sent to your email!');
+        }
 
         // تشغيل التايمر من الـ Response لو موجود (ولو مش موجود نشغله افتراضياً 30 ثانية)
         const retrySeconds = res.data?.retryAfterSeconds || res.retryAfterSeconds || 30;
