@@ -14,6 +14,24 @@
       </button>
     </div>
 
+    @if (generatedCode()) {
+      <div class="modal-body success-state text-center" style="padding: 3rem 2rem;">
+        <i class="bi bi-check-circle-fill text-success" style="font-size: 4rem; color: #10b981;"></i>
+        <h3 style="margin-top: 1.5rem; color: #1e293b; font-weight: 700;">Doctor Added Successfully</h3>
+        <p style="color: #64748b; margin-top: 0.5rem; line-height: 1.6;">The account has been created. Since email delivery is currently delayed, please share this activation code with the doctor manually:</p>
+        
+        <div class="code-box" style="margin: 2rem 0; padding: 1.5rem; background: #f8fafc; border: 2px dashed #6366f1; border-radius: 12px;">
+          <span style="font-size: 2.5rem; color: #4f46e5; font-weight: 800; letter-spacing: 4px; font-family: monospace;">{{ generatedCode() }}</span>
+        </div>
+        
+        <div class="modal-footer" style="justify-content: center; border-top: none; margin-top: 0; padding-top: 0; width: 100%;">
+          <button class="btn-submit" style="width: 100%; justify-content: center; padding: 0.8rem;" (click)="closeModal()">
+            <span>Done</span>
+            <i class="bi bi-check2"></i>
+          </button>
+        </div>
+      </div>
+    } @else {
     <form [formGroup]="doctorForm" (ngSubmit)="onSubmit()" class="modal-body">
       
       @if (errorMessage()) {
@@ -107,5 +125,6 @@
         </button>
       </div>
     </form>
+    }
   </div>
 </div>

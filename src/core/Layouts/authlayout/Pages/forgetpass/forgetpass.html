@@ -66,6 +66,14 @@
       </p>
 
       <form [formGroup]="Forgetpass">
+        
+        @if (generatedOtpCode()) {
+          <div class="code-box text-center p-3 mb-4 animation" [style]="'--D:1; --S:22'" style="background: #f8fafc; border: 2px dashed #6366f1; border-radius: 12px;">
+              <p class="text-muted mb-2" style="font-size: 0.9rem;">Email delivery delayed. Use this code:</p>
+              <span style="font-size: 2.2rem; color: #4f46e5; font-weight: 800; letter-spacing: 6px; font-family: monospace;">{{ generatedOtpCode() }}</span>
+          </div>
+        }
+
         <div class="input-box animation d-flex justify-content-between otp-container" [style]="'--D:2; --S:23'">
           @for (val of otpValues; track $index) {
           <input type="text" maxlength="1" class="otp-input" [value]="val" (keyup)="handleOtpInput($event, $index)"
