@@ -65,6 +65,7 @@ export class LectureDetails implements OnInit {
   
   // Quiz State
   isQuizOpen = signal(false);
+  isSubmittingQuiz = signal(false);
   selectedAnswers: { [questionId: string]: any } = {};
 
   getOptionText(opt: any, index: number): string {
@@ -205,10 +206,16 @@ export class LectureDetails implements OnInit {
       }
     });
 
-    // Quiz
     this.courseService.getLectureQuiz(lId).pipe(catchError(() => of(null))).subscribe(res => {
-      if (res && res.questions) {
-        res.questions.forEach((q: any) => {
+      let normalizedQuiz = res;
+      if (res && Array.isArray(res)) {
+        normalizedQuiz = { questions: res, id: lId };
+      } else if (res && res.items) {
+        normalizedQuiz = { questions: res.items, ...res };
+      }
+      
+      if (normalizedQuiz && normalizedQuiz.questions) {
+        normalizedQuiz.questions.forEach((q: any) => {
           if (q.options && Array.isArray(q.options)) {
             q.options.sort((a: any, b: any) => {
               const textA = this.getOptionText(a, 0);
@@ -218,7 +225,7 @@ export class LectureDetails implements OnInit {
           }
         });
       }
-      this.quizData.set(res);
+      this.quizData.set(normalizedQuiz);
       this.checkQuizStatus(lId);
     });
 
@@ -329,12 +336,19 @@ export class LectureDetails implements OnInit {
       this.courseService.getLectureQuiz(this.lectureId()!).subscribe({
         next: (res) => {
           this.isLoading.set(false);
-          if (res && res.questions) {
-            this.quizData.set(res);
+          let normalizedQuiz = res;
+          if (res && Array.isArray(res)) {
+            normalizedQuiz = { questions: res, id: this.lectureId() };
+          } else if (res && res.items) {
+            normalizedQuiz = { questions: res.items, ...res };
+          }
+
+          if (normalizedQuiz && normalizedQuiz.questions) {
+            this.quizData.set(normalizedQuiz);
             this.isQuizOpen.set(true);
             this.selectedAnswers = {};
           } else {
-            this.messageService.add({ severity: 'warn', summary: 'Info', detail: 'No quiz available for this module.' });
+            this.messageService.add({ severity: 'warn', summary: 'Info', detail: 'No quiz available for this module yet.' });
           }
         },
         error: (err) => {
@@ -351,6 +365,11 @@ export class LectureDetails implements OnInit {
   }
 
   closeQuiz() {
+    this.isQuizOpen.set(false);
+  }
+
+  closeQuizAndResult() {
+    this.quizResult.set(null);
     this.isQuizOpen.set(false);
   }
 
@@ -398,14 +417,17 @@ export class LectureDetails implements OnInit {
 
   private _performQuizSubmission(payload: any) {
     console.log('🚀 [STUDENT] Submitting Quiz Payload (Strict Swagger Mode):', JSON.stringify(payload));
+    this.isSubmittingQuiz.set(true);
     
     this.courseService.submitQuiz(this.lectureId()!, payload).subscribe({
       next: (res) => {
         console.log('✅ [STUDENT] Quiz Submit Response:', res);
+        this.isSubmittingQuiz.set(false);
         this.messageService.add({ severity: 'success', summary: 'Success', detail: 'Quiz submitted successfully!' });
         this.fetchQuizResult(); // Load and show results
       },
       error: (err) => {
+        this.isSubmittingQuiz.set(false);
         console.error('❌ [STUDENT] Quiz Submit Full Error Object:', err);
         
         // لو الطالب حل الامتحان قبل كده، نعتبرها نجاح ونعرض النتيجة
@@ -420,7 +442,6 @@ export class LectureDetails implements OnInit {
         this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Failed to submit quiz. Check console.' });
       }
     });
-    // this.closeQuiz(); // Don't close immediately so user can see error if any
   }
 
   quizResult = signal<any>(null);
@@ -461,9 +482,8 @@ export class LectureDetails implements OnInit {
         // Attempt tracking logic
         let attemptsUsed = res?.attemptsUsed ?? res?.attempts ?? res?.AttemptsUsed ?? res?.attemptCount ?? res?.AttemptCount ?? res?.usedAttempts ?? res?.studentAttempts ?? res?.currentAttempt ?? 0;
         
-        // BACKEND OVERRIDE: The backend developer insists on only allowing 1 attempt.
-        // Even if the backend sends maxAttempts = 3, we force it to 1 so the UI isn't confusing.
-        const maxAttempts = 1; 
+        // Allow multiple attempts for testing (or read from backend)
+        const maxAttempts = res?.maxAttempts ?? res?.MaxAttempts ?? res?.allowedAttempts ?? 100; 
         
         let hasSubmitted = !!(res?.isSubmitted || res?.IsSubmitted || res?.isSolved || res?.submitted || res?.hasAttempt);
         
@@ -478,40 +498,16 @@ export class LectureDetails implements OnInit {
         const exhausted = attemptsUsed >= maxAttempts;
         this.canAttemptQuiz.set(!exhausted);
 
-        if (hasSubmitted || exhausted) {
+        if (hasSubmitted || exhausted || attemptsUsed > 0) {
           this.quizStatus.set({ isSubmitted: true, ...res });
-        } else {
-          this.checkResultAsFallback(lId, maxAttempts);
-        }
-      },
-      error: (err) => {
-        console.warn('⚠️ [QUIZ DEBUG] Status API Failed, trying Result API...', err);
-        this.checkResultAsFallback(lId, 1);
-      }
-    });
-  }
-
-  private checkResultAsFallback(lId: string, maxAttempts: number = 1) {
-    this.courseService.getQuizResult(lId).subscribe({
-      next: (resultRes) => {
-        console.log('📊 [QUIZ DEBUG] Result API Response:', resultRes);
-        if (resultRes && (resultRes.score !== undefined || resultRes.totalScore !== undefined || resultRes.id)) {
-          console.log('✅ [QUIZ DEBUG] Found existing result, force-locking the quiz');
-          this.quizStatus.set({ isSubmitted: true });
-          
-          // If we found a result, they used at least 1 attempt
-          let attempts = this.quizAttemptsUsed();
-          if (attempts === 0) {
-              this.quizAttemptsUsed.set(1);
-              if (maxAttempts === 1) {
-                  this.canAttemptQuiz.set(false); // exhausted
-              }
-          }
         } else {
           this.quizStatus.set({ isSubmitted: false });
         }
       },
-      error: () => this.quizStatus.set({ isSubmitted: false })
+      error: (err) => {
+        console.warn('⚠️ [QUIZ DEBUG] Status API Failed.', err);
+        this.quizStatus.set({ isSubmitted: false });
+      }
     });
   }
 
@@ -525,13 +521,18 @@ export class LectureDetails implements OnInit {
       if (fullQuiz && fullQuiz.questions && Array.isArray(fullQuiz.questions)) {
         const mergedReview = fullQuiz.questions.map((q: any) => {
           const reviewData = reviewQuestions.find((rq: any) => (rq.questionId || rq.id) === q.id);
+          
+          // Find correct option from the quiz data options array
+          const correctOption = q.options?.find((o: any) => o.isCorrect === true || o.IsCorrect === true);
+          const correctAnswerText = correctOption ? (correctOption.text || correctOption.Text || correctOption.content || correctOption.optionText) : null;
+
           return {
             ...q,
             ...reviewData,
             isCorrect: reviewData?.isCorrect ?? false,
             // تحديث قراءة الحقل ليتوافق مع السيرفر (answerText)
             userAnswer: reviewData?.answerText ?? reviewData?.AnswerText ?? reviewData?.userAnswer ?? reviewData?.UserAnswer ?? 'Not Answered',
-            correctAnswer: reviewData?.correctAnswer ?? reviewData?.CorrectAnswer ?? 'See doctor'
+            correctAnswer: correctAnswerText ?? reviewData?.correctAnswer ?? reviewData?.CorrectAnswer ?? 'See Instructor'
           };
         });
         

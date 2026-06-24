@@ -210,6 +210,11 @@ export class CourseService {
 
   // --- Grades (Grade Service) ---
 
+  getMyCoursesGrades(): Observable<any> {
+    const url = `${this.gradeUrl}/api/v1/grade/my-courses`;
+    return this.http.get<any>(url).pipe(map(res => res?.data || res));
+  }
+
   getMidtermGrade(courseId: string): Observable<any> {
     const url = `${this.gradeUrl}${GradeEndpoints.STUDENT_MIDTERM.replace('{courseId}', courseId)}`;
     return this.http.get<any>(url).pipe(map(res => res?.data || res));

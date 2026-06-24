@@ -39,12 +39,18 @@
                     <div class="grade-card animate-in">
                         <div class="card-header">
                             <h3 class="course-name">{{ course.name }}</h3>
-                            <span class="status-badge" [class]="getGradeStatus(course.total).toLowerCase()">
-                                {{ getGradeStatus(course.total) }}
+                            <span class="status-badge" [class]="(course.gradeLetter || getGradeStatus(course.total)).toLowerCase()">
+                                {{ course.gradeLetter || getGradeStatus(course.total) }}
                             </span>
                         </div>
                         
                         <div class="grades-body">
+                            @if (course.doctorName) {
+                            <div class="grade-item doctor-info mb-3">
+                                <span class="label"><i class="bi bi-person-badge me-1"></i> Instructor</span>
+                                <span class="score fs-6 text-primary">{{ course.doctorName }}</span>
+                            </div>
+                            }
                             <div class="grade-item">
                                 <span class="label">Midterm</span>
                                 <span class="score midterm">{{ course.midterm }} <small>/ 100</small></span>

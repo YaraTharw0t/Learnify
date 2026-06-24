@@ -248,7 +248,7 @@
                   </button>
                </div>
              } @else {
-               <button class="btn-action mb-2" (click)="startQuiz()" [disabled]="!quizData() && !lecture()?.quiz">
+               <button class="btn-action mb-2" (click)="startQuiz()">
                   <i class="bi bi-lightning-charge-fill"></i>
                   Take Module Quiz
                </button>
@@ -270,7 +270,7 @@
 
 <!-- Quiz Modal Overlay -->
 @if (isQuizOpen() || quizResult()) {
-  <div class="quiz-modal-overlay-v2" (click)="quizResult() ? quizResult.set(null) : closeQuiz()">
+  <div class="quiz-modal-overlay-v2" (click)="closeQuizAndResult()">
     <div class="quiz-container-premium" (click)="$event.stopPropagation()">
       
       @if (quizResult()) {
@@ -283,7 +283,7 @@
               <p>You scored {{ quizResult().score }}/{{ quizResult().totalPoints }} ({{ quizResult().percentage }}%)</p>
             </div>
           </div>
-          <button class="close-btn" (click)="quizResult.set(null)"><i class="bi bi-x-lg"></i></button>
+          <button class="close-btn" (click)="closeQuizAndResult()"><i class="bi bi-x-lg"></i></button>
         </div>
 
         <div class="quiz-body scroll-custom">
@@ -365,7 +365,7 @@
         </div>
 
         <div class="quiz-footer">
-          <button class="btn-submit-premium w-100" (click)="quizResult.set(null)">Done</button>
+          <button class="btn-submit-premium w-100" (click)="closeQuizAndResult()">Done</button>
         </div>
 
       } @else {
@@ -381,6 +381,13 @@
           <button class="close-btn" (click)="closeQuiz()"><i class="bi bi-x-lg"></i></button>
         </div>
         
+        @if (quizAttemptsUsed() > 0) {
+          <div class="alert alert-warning m-3 border-0 rounded-3" style="background-color: #fff3cd; color: #856404; font-size: 0.9rem;">
+            <i class="bi bi-info-circle-fill me-2"></i>
+            <strong>ملاحظة هامة:</strong> يمكنك إعادة حل الامتحان كتدريب، ولكن <b>النتيجة المعتمدة في النظام هي نتيجة محاولتك الأولى فقط</b>.
+          </div>
+        }
+
         <div class="quiz-body scroll-custom">
           @for (q of quizData()?.questions; track $index; let i = $index) {
             <div class="question-item">
@@ -403,7 +410,9 @@
 
         <div class="quiz-footer">
           <button class="btn btn-link text-muted text-decoration-none" (click)="closeQuiz()">Discard</button>
-          <button class="btn-submit-premium" (click)="submitQuiz()">Finish Quiz</button>
+          <button class="btn-submit-premium" [disabled]="isSubmittingQuiz()" (click)="submitQuiz()">
+            {{ isSubmittingQuiz() ? 'Submitting...' : 'Finish Quiz' }}
+          </button>
         </div>
       }
     </div>

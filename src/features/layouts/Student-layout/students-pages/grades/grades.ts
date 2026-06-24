@@ -33,56 +33,37 @@ export class StudentGrades implements OnInit {
   fetchGrades(showLoader: boolean = true) {
     if (showLoader) this.isLoading.set(true);
     
-    // 1. Get all student courses
-    this.courseService.getAllCourses().subscribe({
-      next: (courses) => {
-        console.log('--- Student Courses ---', courses);
-        if (!courses || courses.length === 0) {
-          this.isLoading.set(false);
-          return;
+    // 1. Get student courses and grades from the new unified endpoint
+    this.courseService.getMyCoursesGrades().subscribe({
+      next: (res) => {
+        const data = Array.isArray(res) ? res : (res?.items || []);
+        console.log('--- My Courses Grades Response ---', data);
+        
+        const processedData = data.map((item: any) => {
+          return {
+            id: item.courseId,
+            name: item.courseName,
+            doctorName: item.doctorName,
+            gradeLetter: item.grades?.gradeLetter,
+            midterm: item.grades?.midterm || 0,
+            final: item.grades?.final || 0,
+            total: item.grades?.total || 0,
+            coverImage: this.courseService.getFullImageUrl(item.coverImageUrl)
+          };
+        });
+        
+        this.coursesWithGrades.set(processedData);
+        this.isLoading.set(false);
+      },
+      error: (err) => {
+        if (err.status === 401) {
+          console.warn('Authentication expired for academic service. Please re-login if grades are missing.');
+        } else {
+          console.error('Error fetching my courses grades:', err);
         }
-
-        // 2. For each course, fetch midterm and final grades
-        const gradeRequests = courses.map(course => {
-          const courseId = course.id;
-          return forkJoin({
-            course: Promise.resolve(course),
-            midterm: this.courseService.getMidtermGrade(courseId),
-            final: this.courseService.getFinalGrade(courseId)
-          });
-        });
-
-        forkJoin(gradeRequests).subscribe({
-          next: (results: any[]) => {
-            console.log('--- Raw Grades Results (Detailed) ---', results);
-            
-            // Log specifically for E-Business to see what's happening
-            const eBus = results.find(r => (r.course.title || r.course.name)?.toLowerCase().includes('business'));
-            if (eBus) console.log('>>>> E-BUSINESS RAW DATA:', eBus);
-
-            const processedData = results.map(res => {
-              const m = res.midterm?.score !== undefined ? res.midterm.score : (res.midterm?.grade || res.midterm?.data?.score || 0);
-              const f = res.final?.score !== undefined ? res.final.score : (res.final?.grade || res.final?.data?.score || 0);
-              return {
-                id: res.course.id,
-                name: res.course.title || res.course.name,
-                midterm: m,
-                final: f,
-                total: m + f
-              };
-            });
-            this.coursesWithGrades.set(processedData);
-            this.isLoading.set(false);
-          },
-          error: (err) => {
-            if (err.status === 401) {
-              console.warn('Authentication expired for academic service. Please re-login if grades are missing.');
-            } else {
-              console.error('Error fetching grades:', err);
-            }
-            this.isLoading.set(false);
-          }
-        });
+        this.isLoading.set(false);
+      }
+    });
 
         // 3. Fetch Overall GPA
         this.courseService.getGPA().subscribe({
@@ -91,12 +72,6 @@ export class StudentGrades implements OnInit {
             this.totalGPA.set(res?.gpa || res?.data?.gpa || 0);
           }
         });
-      },
-      error: (err) => {
-        console.error('Error fetching courses:', err);
-        this.isLoading.set(false);
-      }
-    });
   }
 
   getGradeStatus(total: number): string {
